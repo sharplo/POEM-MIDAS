@@ -1,0 +1,12 @@
+&inputs
+	a_adv = 1.
+	length = 1.
+	t_f = 1.
+	nx_i = 8
+	sigma_i = 1.8
+	r_t = 2.
+	r_w = 1. ! no source corresponds to 1.
+	pt = 10
+	pt_vis = 2
+	scheme = "c"
+/
