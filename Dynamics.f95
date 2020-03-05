@@ -52,6 +52,7 @@ CONTAINS
 		REAL, INTENT(OUT) :: time
 
 		INTEGER :: n, nTStep, i
+		REAL :: temp
 		REAL, ALLOCATABLE :: solArr(:,:)
 		CHARACTER(3) :: label(6)
 
@@ -59,46 +60,62 @@ CONTAINS
 		ALLOCATE(solArr(6,n))
 
 		time = 0; nTStep = 0
-		DO WHILE(time < t_f)
+		DO WHILE(time < t_f - dt)
 
 			phi(:) = phi(:) + Update(phi, time)
 			time = time + dt
 			nTStep = nTStep + 1
 
 			IF (time >= 0.2*t_f .AND. time < 0.2*t_f+dt) THEN
-				WRITE(*,*) "Time step", nTStep, "time", time, "phi(5)", phi(5)
+				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
 				DO i = 1,n
 					solArr(1,i) = REAL(i-1)*dx
 					solArr(2,i) = phi(i)
 				END DO
 			ELSE IF (time >= 0.4*t_f .AND. time < 0.4*t_f+dt) THEN
-				WRITE(*,*) "Time step", nTStep, "time", time, "phi(5)", phi(5)
+				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
 				DO i = 1,n
 					solArr(3,i) = phi(i)
 				END DO
 			ELSE IF (time >= 0.6*t_f .AND. time < 0.6*t_f+dt) THEN
-				WRITE(*,*) "Time step", nTStep, "time", time, "phi(5)", phi(5)
+				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
 				DO i = 1,n
 					solArr(4,i) = phi(i)
 				END DO
 			ELSE IF (time >= 0.8*t_f .AND. time < 0.8*t_f+dt) THEN
-				WRITE(*,*) "Time step", nTStep, "time", time, "phi(5)", phi(5)
+				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
 				DO i = 1,n
 					solArr(5,i) = phi(i)
 				END DO
-			ELSE IF (time >= t_f) THEN
-				WRITE(*,*) "Time step", nTStep, "time", time, "phi(5)", phi(5)
-				DO i = 1,n
-					solArr(6,i) = phi(i)
-				END DO
 			END IF
 
+		END DO
+
+		! Take smaller time step in order to end at exactly t_f
+		temp = dt
+		dt = t_f - time
+		sigma = a_adv*dt/dx
+		IF (dt > 0.) THEN
+			WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
+			WRITE(*,*) "A tiny time step", dt, "is used."
+		END IF
+		phi(:) = phi(:) + Update(phi, time)
+		time = time + dt
+		nTStep = nTStep + 1
+	
+		! Recover original dt
+		dt = temp
+		sigma = a_adv*dt/dx
+		
+		WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
+		DO i = 1,n
+			solArr(6,i) = phi(i)
 		END DO
 		
 		label(1) = "x_i"; label(2) = "T1"; label(3) = "T2"; label(4) = "T3"
 		label(5) = "T4"; label(6) = "T5"
 		CALL PlotFigure(1, "phi_T.dat", "x", "phi", label, 6, n, solArr)	
-		WRITE(*,"(A,1X,I5,1X,A,1X,F18.16)") &
+		WRITE(*,"(A,1X,I6,1X,A,1X,F18.16)") &
 			"After number of time steps", nTStep, "the time is", time
 		WRITE(*,"(A)")
 

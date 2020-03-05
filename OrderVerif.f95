@@ -12,7 +12,7 @@ CONTAINS
 
 		CHARACTER(LEN=1), INTENT(IN) :: scheme
 	
-		REAL :: time, discErr(4)
+		REAL :: x_adv, time, discErr(4)
 		REAL, ALLOCATABLE :: manSol(:), phi(:), errArr(:,:), locArr(:,:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
 		CHARACTER(LEN=6) :: label1(3), label2(4), label3(2)
@@ -58,14 +58,15 @@ CONTAINS
 
 			! Manufactured solution at t_f (precisely time)
 			DO j = 1,nx
-!				manSol(j) = 2. + cos(k*dx*REAL(j-1) - w*time) ! phi(x,t) = 2 + cos(kx-wt)
-				manSol(j) = 1./4. + 1./4.*exp(-30.*(dx*REAL(j-1) - a_adv*time + 1./2.)**2)
+				x_adv = MODULO(dx*REAL(j-1) - a_adv*time, length)
+!				manSol(j) = 2. + cos(k*x_adv - w*time)
+				manSol(j) = 1./4. + 1./4.*exp(-30.*(x_adv - 1./2.)**2)
 			END DO
 			
-			! Calculate the difference between approximate solution and manufactured solution
+			! Calculate the difference between approximate and manufactured solution
 			discErr(:) = ErrorNorms(nx, phi, manSol, .TRUE.)
 			
-			! Visualize approximate solution and manufactured solution
+			! Visualize approximate and manufactured solution
 			IF (i == pt_vis) THEN
 				DO j = 1,nx
 					solArr(1,j) = REAL(j-1)*dx

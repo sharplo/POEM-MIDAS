@@ -8,9 +8,10 @@ PROGRAM Advection_1D
 
 	INTEGER :: errorFlag
 	CHARACTER :: scheme
+	CHARACTER(LEN=6) :: method
 
 	NAMELIST /inputs/ a_adv, length, t_f, sigma_i, nx_i, &
-		pt, pt_vis, r_t, r_w, scheme
+		pt, pt_vis, r_t, r_w, scheme, method
 	
 	OPEN(1, FILE="par.txt", STATUS="old", IOSTAT=errorFLAG)
 	IF (errorFlag /= 0) THEN
@@ -27,7 +28,13 @@ PROGRAM Advection_1D
 
 	k = 2.*Pi/length; w = a_adv*k*r_w
 
-	CALL GridRefinement(scheme)
-!	CALL RichardsonGRS(scheme)
+	IF (method == "normal") THEN
+		CALL GridRefinement(scheme)
+	ELSE IF (method == "richex") THEN
+		CALL RichardsonGRS(scheme)
+	ELSE
+		WRITE(*,*) "Error: method has no this option!"
+		STOP
+	END IF
 
 END PROGRAM Advection_1D

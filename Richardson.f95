@@ -39,7 +39,6 @@ CONTAINS
 				ELSE IF (p_es(i) > 2.) THEN
 					p_es(i) = 2.
 				END IF
-				p_es(i) = 2.
 				phi_es(i) = phi_1(i) - e21/(1./2.**p_es(i) - 1.)
 			END DO
 
@@ -49,15 +48,21 @@ CONTAINS
 				STOP
 			END IF
 
-			p_es(:) = -LOG((phi_3 - phi_2)/(phi_2 - phi_1))/LOG(r_t)
 			DO i = 1,n
+				e21 = phi_2(i) - phi_1(i)
+				e32 = phi_3(i) - phi_2(i)
+				IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) .OR. (e21 > 0 .AND. e32 <= 0)) THEN
+					p_es(i) = 2.
+				ELSE
+					p_es(i) = -LOG(e32/e21)/LOG(r_t)
+				END IF
 				IF (p_es(i) < 0.5) THEN
 					p_es(i) = 0.5
-				ELSE IF (p_es(i) > 2.) THEN
-					p_es(i) = 2.
+				ELSE IF (p_es(i) > 2.5) THEN
+					p_es(i) = 2.5
 				END IF
+				phi_es(i) = phi_1(i) - e21/((1./r_t)**p_es(i) - 1.)
 			END DO
-			phi_es(:) = phi_1(:) - (phi_1 - phi_2)/((1./r_t)**p_es - 1.)
 
 		END IF
 
@@ -69,10 +74,10 @@ CONTAINS
 	
 		CHARACTER(LEN=1), INTENT(IN) :: scheme
 	
-		REAL :: time, discErr(4)
+		REAL :: x_adv, time, discErr(4)
 		REAL, ALLOCATABLE :: phi_1(:), phi_2(:), phi_3(:), phi_es(:), p_es(:), &
 			exSol(:), errArr(:,:), locArr(:,:), solArr(:,:), pArr(:,:)
-		INTEGER :: errorFlag, i, j, r_x
+		INTEGER :: errorFlag, i, j
 		CHARACTER(LEN=6) :: label1(3), label2(4), label3(2)
 
 		sigma = sigma_i
@@ -88,61 +93,51 @@ CONTAINS
 			STOP
 		END IF
 
-		ALLOCATE(errArr(4,pt), locArr(2,pt), STAT=errorFlag)
+		ALLOCATE(phi_1(nx), phi_es(nx), p_es(nx), errArr(4,pt), locArr(2,pt), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
-			WRITE(*,*) "Error: Could not allocate errArr, locArr!"
+			WRITE(*,*) "Error: Could not allocate phi_1, errArr, locArr!"
 			STOP
 		END IF
 
-		! Prepare phi at level 1 and 2
-		IF (scheme == "c" .OR. scheme == "x") THEN
-			
-			ALLOCATE(phi_1(nx), phi_2(nx*2), phi_es(nx), p_es(nx), STAT=errorFlag)
-			IF (errorFlag /= 0) THEN
-				WRITE(*,*) "Error: Could not allocate phi_1,2,es, p_es!"
-				STOP
-			END IF
-
-			! Level 1
-			DO j = 1,nx
-				phi_1(j) = 1./4. + 1./4.*exp(-30.*(dx*REAL(j-1) - 1./2.)**2)
-			END DO
-			CALL BeamWarming(phi_1, time)
-		
-			! Level 2
-			CALL RefineLevel(scheme, "next")	
-			DO j = 1,nx
-				phi_2(j) = 1./4. + 1./4.*exp(-30.*(dx*REAL(j-1) - 1./2.)**2)
-			END DO
-			CALL BeamWarming(phi_2, time)
-			CALL RefineLevel(scheme, "prev")
-
-		ELSE IF (scheme == "t") THEN
-			ALLOCATE(phi_1(nx), phi_2(nx), STAT=errorFlag)
-			IF (errorFlag /= 0) THEN
-				WRITE(*,*) "Error: Could not allocate phi_1,2,es!"
-				STOP
-			END IF
-		ELSE
-			WRITE(*,*) "Error: scheme can only be 'c', 't' or 'x'!"
+		! Prepare phi at level 1 and 2	
+		! Level 1
+		DO j = 1,nx
+			phi_1(j) = 1./4. + 1./4.*exp(-30.*(dx*REAL(j-1) - 1./2.)**2)
+		END DO
+		CALL BeamWarming(phi_1, time)
+	
+		! Level 2
+		CALL RefineLevel(scheme, "next")	
+		ALLOCATE(phi_2(nx), STAT=errorFlag)
+		IF (errorFlag /= 0) THEN
+			WRITE(*,*) "Error: Could not allocate phi_2!"
 			STOP
 		END IF
+		DO j = 1,nx
+			phi_2(j) = 1./4. + 1./4.*exp(-30.*(dx*REAL(j-1) - 1./2.)**2)
+		END DO
+		CALL BeamWarming(phi_2, time)
+		CALL RefineLevel(scheme, "prev")
 
 		! Main loop
 		DO i = 1, pt
-
 			WRITE(*,"(A,1X,I2,1X,A,1X,I5,1X,A,1X,F6.4,1X,A,1X,F18.16)") &
 				"Refinement level", i, "nx=", nx, "dt=", dt, "sigma=", sigma
 
-			ALLOCATE(exSol(nx), phi_3(nx*4), solArr(3,nx), pArr(2,nx), STAT=errorFlag)
+			ALLOCATE(exSol(nx), solArr(3,nx), pArr(2,nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
-				WRITE(*,*) "Error: Could not allocate exSol, phi_3, solArr!"
+				WRITE(*,*) "Error: Could not allocate exSol, solArr, pArr!"
 				STOP
 			END IF
 
 			! Level 3
 			CALL RefineLevel(scheme, "next")
 			CALL RefineLevel(scheme, "next")
+			ALLOCATE(phi_3(nx), STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not allocate phi_3!"
+				STOP
+			END IF
 			DO j = 1,nx
 				phi_3(j) = 1./4. + 1./4.*exp(-30.*(dx*REAL(j-1) - 1./2.)**2)
 			END DO
@@ -155,13 +150,14 @@ CONTAINS
 			
 			! Exact solution of advection equation at t_f accounting for periodic bc
 			DO j = 1,nx
-				exSol(j) = 1./4. + 1./4.*exp(-30.*(dx*REAL(j-1) - a_adv*time + 1./2.)**2)
+				x_adv = MODULO(dx*REAL(j-1) - a_adv*t_f, length)
+				exSol(j) = 1./4. + 1./4.*exp(-30.*(x_adv - 1./2.)**2)
 			END DO
 			
-			! Calculate the difference between approximate solution and exact solution
+			! Calculate the difference between approximate and exact solution
 			discErr(:) = ErrorNorms(nx, phi_es, exSol, .TRUE.)
 			
-			! Visualize approximate solution and exact solution
+			! Visualize approximate and exact solution
 			IF (i == pt_vis) THEN
 				DO j = 1,nx
 					solArr(1,j) = REAL(j-1)*dx
@@ -196,11 +192,19 @@ CONTAINS
 			CALL RefineLevel(scheme, "next")
 
 			! phi_2 -> phi_1, phi_3 -> phi_2
-			ALLOCATE(phi_es(nx), p_es(nx*2), STAT=errorFlag)
+			ALLOCATE(phi_es(nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
-				WRITE(*,*) "Error: Could not allocate phi_es, p_es!"
+				WRITE(*,*) "Error: Could not allocate phi_es!"
 				STOP
 			END IF
+			
+			CALL RefineLevel(scheme, "next")
+			ALLOCATE(p_es(nx), STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not allocate p_es!"
+				STOP
+			END IF
+			CALL RefineLevel(scheme, "prev")
 
 			! Temporarily dummy arrays
 			phi_es(:) = phi_2(:)
@@ -212,11 +216,19 @@ CONTAINS
 				STOP
 			END IF
 
-			ALLOCATE(phi_1(nx), phi_2(nx*2), STAT=errorFlag)
+			ALLOCATE(phi_1(nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
-				WRITE(*,*) "Error: Could not allocate phi_1,2!"
+				WRITE(*,*) "Error: Could not allocate phi_1!"
 				STOP
 			END IF
+			
+			CALL RefineLevel(scheme, "next")
+			ALLOCATE(phi_2(nx), STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not allocate phi_2!"
+				STOP
+			END IF
+			CALL RefineLevel(scheme, "prev")
 
 			phi_1(:) = phi_es(:)
 			phi_2(:) = p_es(:)

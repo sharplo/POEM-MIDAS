@@ -1,12 +1,15 @@
 &inputs
-	a_adv = 1.
+! Higher precision: a_adv as dependent variable
+! Without source: r_w = 1.
+	a_adv = 1.8
 	length = 1.
 	t_f = 1.
-	nx_i = 8
+	nx_i = 100
 	sigma_i = 1.8
 	r_t = 2.
-	r_w = 1. ! no source corresponds to 1.
+	r_w = 1.
 	pt = 10
-	pt_vis = 2
-	scheme = "c"
+	pt_vis = 10
+	scheme = "t"
+	method = "richex"
 /
