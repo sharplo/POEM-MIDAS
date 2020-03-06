@@ -48,7 +48,7 @@ CONTAINS
 			STOP
 		END IF
 			
-		WRITE(*,"(A,1X,I5,1X,A,1X,F6.4,1X,A,1X,F6.4,1X,A,1X,F18.16)") &
+		WRITE(*,"(A,1X,I5,1X,A,1X,E13.6,1X,A,1X,E13.6,1X,A,1X,E13.6)") &
 			"Level refined as nx=", nx, "dx=", dx, "dt=", dt, "sigma=", sigma
 		IF (sigma > 2.) THEN
 			WRITE(*,*) "CFL number greater than 2 will lead to instability!"

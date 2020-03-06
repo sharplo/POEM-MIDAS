@@ -9,7 +9,7 @@
 	r_t = 2.
 	r_w = 1.
 	pt = 10
-	pt_vis = 10
+	pt_vis = 1
 	scheme = "t"
 	method = "richex"
 /

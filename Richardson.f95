@@ -30,14 +30,14 @@ CONTAINS
 				e21 = phi_2((i-1)*2+1) - phi_1(i)
 				e32 = phi_3((i-1)*4+1) - phi_2((i-1)*2+1)
 				IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) .OR. (e21 > 0 .AND. e32 <= 0)) THEN
-					p_es(i) = 2.
+					p_es(i) = 0.5
 				ELSE
-					p_es(i) = -LOG(e32/e21)
+					p_es(i) = -LOG10(e32/e21)
 				END IF
 				IF (p_es(i) < 0.5) THEN
 					p_es(i) = 0.5
-				ELSE IF (p_es(i) > 2.) THEN
-					p_es(i) = 2.
+				ELSE IF (p_es(i) > 2.5) THEN
+					p_es(i) = 2.5
 				END IF
 				phi_es(i) = phi_1(i) - e21/(1./2.**p_es(i) - 1.)
 			END DO
@@ -52,16 +52,16 @@ CONTAINS
 				e21 = phi_2(i) - phi_1(i)
 				e32 = phi_3(i) - phi_2(i)
 				IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) .OR. (e21 > 0 .AND. e32 <= 0)) THEN
-					p_es(i) = 2.
+					p_es(i) = 0.5 ! no reason of why this number
 				ELSE
-					p_es(i) = -LOG(e32/e21)/LOG(r_t)
+					p_es(i) = -LOG10(e32/e21)/LOG10(r_t)
 				END IF
 				IF (p_es(i) < 0.5) THEN
 					p_es(i) = 0.5
 				ELSE IF (p_es(i) > 2.5) THEN
 					p_es(i) = 2.5
 				END IF
-				phi_es(i) = phi_1(i) - e21/((1./r_t)**p_es(i) - 1.)
+				phi_es(i) = phi_3(i) + e32/(r_t**p_es(i) - 1.)
 			END DO
 
 		END IF
@@ -76,7 +76,7 @@ CONTAINS
 	
 		REAL :: x_adv, time, discErr(4)
 		REAL, ALLOCATABLE :: phi_1(:), phi_2(:), phi_3(:), phi_es(:), p_es(:), &
-			exSol(:), errArr(:,:), locArr(:,:), solArr(:,:), pArr(:,:)
+			errArr(:,:), locArr(:,:), solArr(:,:), pArr(:,:)
 		INTEGER :: errorFlag, i, j
 		CHARACTER(LEN=6) :: label1(3), label2(4), label3(2)
 
@@ -85,7 +85,7 @@ CONTAINS
 		dx = length/nx
 		dt = sigma*dx/a_adv
 
-		WRITE(*,"(A,1X,I5,1X,A,1X,F6.4,1X,A,1X,F18.16)") &
+		WRITE(*,"(A,1X,I5,1X,A,1X,E13.6,1X,A,1X,E13.6)") &
 			"Initially, nx=", nx, "dt=", dt, "sigma=", sigma
 		WRITE(*,"(A)")
 		IF (sigma > 2.) THEN
@@ -124,9 +124,9 @@ CONTAINS
 			WRITE(*,"(A,1X,I2,1X,A,1X,I5,1X,A,1X,F6.4,1X,A,1X,F18.16)") &
 				"Refinement level", i, "nx=", nx, "dt=", dt, "sigma=", sigma
 
-			ALLOCATE(exSol(nx), solArr(3,nx), pArr(2,nx), STAT=errorFlag)
+			ALLOCATE(solArr(3,nx), pArr(2,nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
-				WRITE(*,*) "Error: Could not allocate exSol, solArr, pArr!"
+				WRITE(*,*) "Error: Could not allocate solArr, pArr!"
 				STOP
 			END IF
 
@@ -148,27 +148,25 @@ CONTAINS
 			! Standard Richardson extrapolation to estimate phi by local order of accuracy p
 			CALL Extrapolation(scheme, phi_1, phi_2, phi_3, phi_es, p_es)
 			
-			! Exact solution of advection equation at t_f accounting for periodic bc
-			DO j = 1,nx
-				x_adv = MODULO(dx*REAL(j-1) - a_adv*t_f, length)
-				exSol(j) = 1./4. + 1./4.*exp(-30.*(x_adv - 1./2.)**2)
-			END DO
-			
-			! Calculate the difference between approximate and exact solution
-			discErr(:) = ErrorNorms(nx, phi_es, exSol, .TRUE.)
+			! Calculate the difference between approximate and estimated exact solution
+			IF (scheme == "c" .OR. scheme == "x") THEN
+				discErr(:) = ErrorNorms(nx, phi_1, phi_es, .TRUE.)
+			ELSE IF (scheme == "t") THEN
+				discErr(:) = ErrorNorms(nx, phi_3, phi_es, .TRUE.)
+			END IF
 			
 			! Visualize approximate and exact solution
 			IF (i == pt_vis) THEN
 				DO j = 1,nx
 					solArr(1,j) = REAL(j-1)*dx
-					solArr(2,j) = exSol(j)
+					solArr(2,j) = phi_1(j)
 					solArr(3,j) = phi_es(j)
 				END DO
 				DO j = 1,nx
 					pArr(1,j) = REAL(j-1)*dx
 					pArr(2,j) = p_es(j)
 				END DO
-				label1(1) = "x_i"; label1(2) = "exSol"; label1(3) = "appSol"
+				label1(1) = "x_i"; label1(2) = "phi_1"; label1(3) = "phi_es"
 				label3(1) = "x_i"; label3(2) = "p_es"
 				CALL PlotFigure(1, "phi.dat", "x", "phi_es", label1, 3, nx, solArr)	
 				CALL PlotFigure(2, "p_es.dat", "x", "p_es", label3, 2, nx, pArr)
@@ -182,9 +180,9 @@ CONTAINS
 			locArr(1,i) = errArr(1,i)
 			locArr(2,i) = (discErr(4)-1.)*dx
 			
-			DEALLOCATE(exSol, phi_1, phi_es, p_es, solArr, pArr, STAT=errorFlag)
+			DEALLOCATE(phi_1, phi_es, p_es, solArr, pArr, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
-				WRITE(*,*) "Error: Could not deallocate exSol, phi, p_es, solArr, pArr!"
+				WRITE(*,*) "Error: Could not deallocate phi, p_es, solArr, pArr!"
 				STOP
 			END IF
 
