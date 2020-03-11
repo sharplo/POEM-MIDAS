@@ -30,7 +30,7 @@ CONTAINS
 				e21 = phi_2((i-1)*2+1) - phi_1(i)
 				e32 = phi_3((i-1)*4+1) - phi_2((i-1)*2+1)
 				IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) .OR. (e21 > 0 .AND. e32 <= 0)) THEN
-					p_es(i) = 0.5
+					p_es(i) = 2.
 				ELSE
 					p_es(i) = -LOG10(e32/e21)
 				END IF
@@ -121,7 +121,7 @@ CONTAINS
 
 		! Main loop
 		DO i = 1, pt
-			WRITE(*,"(A,1X,I2,1X,A,1X,I5,1X,A,1X,F6.4,1X,A,1X,F18.16)") &
+			WRITE(*,"(A,1X,I2,1X,A,1X,I5,1X,A,1X,E13.6,1X,A,1X,E13.6)") &
 				"Refinement level", i, "nx=", nx, "dt=", dt, "sigma=", sigma
 
 			ALLOCATE(solArr(3,nx), pArr(2,nx), STAT=errorFlag)
@@ -149,11 +149,7 @@ CONTAINS
 			CALL Extrapolation(scheme, phi_1, phi_2, phi_3, phi_es, p_es)
 			
 			! Calculate the difference between approximate and estimated exact solution
-			IF (scheme == "c" .OR. scheme == "x") THEN
-				discErr(:) = ErrorNorms(nx, phi_1, phi_es, .TRUE.)
-			ELSE IF (scheme == "t") THEN
-				discErr(:) = ErrorNorms(nx, phi_3, phi_es, .TRUE.)
-			END IF
+			discErr(:) = ErrorNorms(nx, phi_1, phi_es, .FALSE.)
 			
 			! Visualize approximate and exact solution
 			IF (i == pt_vis) THEN
