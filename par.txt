@@ -10,6 +10,7 @@
 	r_w = 1.
 	pt = 10
 	pt_vis = 10
+	init = "gauss"
 	scheme = "t"
 	method = "richex"
 /

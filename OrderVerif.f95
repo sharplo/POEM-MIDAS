@@ -1,6 +1,7 @@
 MODULE Order_Verification
 	
 	USE Input_Output
+	USE Refinement_Tools
 	USE Measurements
 	USE Dynamics
 
@@ -54,12 +55,12 @@ CONTAINS
 			END DO
 
 			! Evolve phi in time until t_f (stopped at time)
-			CALL BeamWarming(phi, time)
+			CALL BeamWarming(phi)
 
 			! Manufactured solution at t_f (precisely time)
 			DO j = 1,nx
-				x_adv = MODULO(dx*REAL(j-1) - a_adv*time, length)
-!				manSol(j) = 2. + cos(k*x_adv - w*time)
+				x_adv = MODULO(dx*REAL(j-1) - a_adv*t_f, length)
+!				manSol(j) = 2. + cos(k*dx*REAL(j-1) - w*t_f)
 				manSol(j) = 1./4. + 1./4.*exp(-30.*(x_adv - 1./2.)**2)
 			END DO
 			
@@ -74,7 +75,7 @@ CONTAINS
 					solArr(3,j) = phi(j)
 				END DO
 				label1(1) = "x_i"; label1(2) = "manSol"; label1(3) = "appSol"
-				CALL PlotFigure(1, "phi.dat", "x", "phi", label1, 3, nx, solArr)	
+				CALL PlotFigure(1, "phi.dat", "x", "phi", label1, solArr)	
 			END IF
 
 			! Store the error norms for plotting later
@@ -99,8 +100,8 @@ CONTAINS
 	
 		label2(1) = "dt"; label2(2) = "L1"; label2(3) = "L2"; label2(4) = "Inf"
 		label3(1) = "dt"; label3(2) = "Inf"
-		CALL PlotFigure(3, "XErr.dat", "log10(dt)", "log10(error)", label2, 4, pt, errArr)
-		CALL PlotFigure(4, "XLoc.dat", "log10(dt)", "x", label3, 2, pt, locArr)
+		CALL PlotFigure(3, "XErr.dat", "log10(dt)", "log10(error)", label2, errArr)
+		CALL PlotFigure(4, "XLoc.dat", "log10(dt)", "x", label3, locArr)
 		
 	END SUBROUTINE GridRefinement
 

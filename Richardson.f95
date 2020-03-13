@@ -1,72 +1,11 @@
 MODULE Richardson_Extrapolation
 	
 	USE Input_Output
+	USE Refinement_Tools
 	USE Measurements
 	USE Dynamics
 
 CONTAINS
-
-	SUBROUTINE Extrapolation(scheme, phi_1, phi_2, phi_3, phi_es, p_es)
-
-		IMPLICIT NONE
-
-		CHARACTER, INTENT(IN) :: scheme
-		REAL, INTENT(IN) :: phi_1(:), phi_2(:), phi_3(:)
-		REAL, ALLOCATABLE, INTENT(OUT) :: phi_es(:), p_es(:)
-
-		INTEGER :: n, i
-		REAL :: e21, e32
-
-		n = SIZE(phi_1,1)
-		ALLOCATE(phi_es(n), p_es(n))
-	
-		IF (scheme == "c" .OR. scheme == "x") THEN
-			IF (SIZE(phi_2,1) /= n*2 .OR. SIZE(phi_3,1) /= n*4) THEN
-				WRITE(*,*) "Error: sizes of phi unmatched!"
-				STOP
-			END IF
-		
-			DO i = 1,n
-				e21 = phi_2((i-1)*2+1) - phi_1(i)
-				e32 = phi_3((i-1)*4+1) - phi_2((i-1)*2+1)
-				IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) .OR. (e21 > 0 .AND. e32 <= 0)) THEN
-					p_es(i) = 2.
-				ELSE
-					p_es(i) = -LOG10(e32/e21)
-				END IF
-				IF (p_es(i) < 0.5) THEN
-					p_es(i) = 0.5
-				ELSE IF (p_es(i) > 2.5) THEN
-					p_es(i) = 2.5
-				END IF
-				phi_es(i) = phi_1(i) - e21/(1./2.**p_es(i) - 1.)
-			END DO
-
-		ELSE IF (scheme == "t") THEN
-			IF (SIZE(phi_2,1) /= n .OR. SIZE(phi_3,1) /= n) THEN
-				WRITE(*,*) "Error: sizes of phi unmatched!"
-				STOP
-			END IF
-
-			DO i = 1,n
-				e21 = phi_2(i) - phi_1(i)
-				e32 = phi_3(i) - phi_2(i)
-				IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) .OR. (e21 > 0 .AND. e32 <= 0)) THEN
-					p_es(i) = 0.5 ! no reason of why this number
-				ELSE
-					p_es(i) = -LOG10(e32/e21)/LOG10(r_t)
-				END IF
-				IF (p_es(i) < 0.5) THEN
-					p_es(i) = 0.5
-				ELSE IF (p_es(i) > 2.5) THEN
-					p_es(i) = 2.5
-				END IF
-				phi_es(i) = phi_3(i) + e32/(r_t**p_es(i) - 1.)
-			END DO
-
-		END IF
-
-	END SUBROUTINE Extrapolation
 
 	SUBROUTINE RichardsonGRS(scheme)
 
@@ -104,7 +43,7 @@ CONTAINS
 		DO j = 1,nx
 			phi_1(j) = 1./4. + 1./4.*exp(-30.*(dx*REAL(j-1) - 1./2.)**2)
 		END DO
-		CALL BeamWarming(phi_1, time)
+		CALL BeamWarming(phi_1)
 	
 		! Level 2
 		CALL RefineLevel(scheme, "next")	
@@ -116,7 +55,7 @@ CONTAINS
 		DO j = 1,nx
 			phi_2(j) = 1./4. + 1./4.*exp(-30.*(dx*REAL(j-1) - 1./2.)**2)
 		END DO
-		CALL BeamWarming(phi_2, time)
+		CALL BeamWarming(phi_2)
 		CALL RefineLevel(scheme, "prev")
 
 		! Main loop
@@ -141,7 +80,7 @@ CONTAINS
 			DO j = 1,nx
 				phi_3(j) = 1./4. + 1./4.*exp(-30.*(dx*REAL(j-1) - 1./2.)**2)
 			END DO
-			CALL BeamWarming(phi_3, time)
+			CALL BeamWarming(phi_3)
 			CALL RefineLevel(scheme, "prev")
 			CALL RefineLevel(scheme, "prev")
 
@@ -164,8 +103,8 @@ CONTAINS
 				END DO
 				label1(1) = "x_i"; label1(2) = "phi_1"; label1(3) = "phi_es"
 				label3(1) = "x_i"; label3(2) = "p_es"
-				CALL PlotFigure(1, "phi.dat", "x", "phi_es", label1, 3, nx, solArr)	
-				CALL PlotFigure(2, "p_es.dat", "x", "p_es", label3, 2, nx, pArr)
+				CALL PlotFigure(1, "phi.dat", "x", "phi_es", label1, solArr)	
+				CALL PlotFigure(2, "p_es.dat", "x", "p_es", label3, pArr)
 			END IF
 
 			! Store the error norms for plotting later
@@ -233,8 +172,8 @@ CONTAINS
 	
 		label2(1) = "dt"; label2(2) = "L1"; label2(3) = "L2"; label2(4) = "Inf"
 		label3(1) = "dt"; label3(2) = "Inf"
-		CALL PlotFigure(3, "XErr.dat", "log10(dt)", "log10(error)", label2, 4, pt, errArr)
-		CALL PlotFigure(4, "XLoc.dat", "log10(dt)", "x", label3, 2, pt, locArr)
+		CALL PlotFigure(3, "XErr.dat", "log10(dt)", "log10(error)", label2, errArr)
+		CALL PlotFigure(4, "XLoc.dat", "log10(dt)", "x", label3, locArr)
 
 	END SUBROUTINE RichardsonGRS
 

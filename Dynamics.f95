@@ -44,16 +44,15 @@ CONTAINS
 
 	END FUNCTION Update
 
-	SUBROUTINE BeamWarming(phi, time)
+	SUBROUTINE BeamWarming(phi)
 
 		IMPLICIT NONE
 
 		REAL, INTENT(INOUT) :: phi(:)
-		REAL, INTENT(OUT) :: time
 
 		INTEGER :: n, nTStep, i
-		REAL :: temp
 		REAL, ALLOCATABLE :: solArr(:,:)
+		REAL :: time, temp
 		CHARACTER(3) :: label(6)
 
 		n = SIZE(phi,1)
@@ -91,22 +90,20 @@ CONTAINS
 
 		END DO
 
-		! Take smaller time step in order to end at exactly t_f
+		! Tiny time difference from t_f
 		temp = dt
 		dt = t_f - time
 		sigma = a_adv*dt/dx
-		IF (dt > 0.) THEN
-			WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
-			WRITE(*,*) "A tiny time step", dt, "is used."
-		END IF
+
+		! Stop at t_f in exact
 		phi(:) = phi(:) + Update(phi, time)
 		time = time + dt
 		nTStep = nTStep + 1
-	
-		! Recover original dt
+
+		! Change back to original settings
 		dt = temp
 		sigma = a_adv*dt/dx
-		
+
 		WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
 		DO i = 1,n
 			solArr(6,i) = phi(i)
@@ -114,10 +111,10 @@ CONTAINS
 		
 		label(1) = "x_i"; label(2) = "T1"; label(3) = "T2"; label(4) = "T3"
 		label(5) = "T4"; label(6) = "T5"
-		CALL PlotFigure(1, "phi_T.dat", "x", "phi", label, 6, n, solArr)	
+		CALL PlotFigure(1, "phi_T.dat", "x", "phi", label, solArr)
 		WRITE(*,"(A,1X,I6,1X,A,1X,F18.16)") &
 			"After number of time steps", nTStep, "the time is", time
-		WRITE(*,"(A)")
+		print*, time
 
 	END SUBROUTINE BeamWarming
 

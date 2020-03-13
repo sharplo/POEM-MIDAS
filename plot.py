@@ -63,7 +63,6 @@ def Plot_Line_2(fileName_1, fileName_2):
 	plt.savefig("./figures/CompEx.png")
 	plt.close()
 
-#OVS
 Plot_Line("phi.dat")
 Plot_Line("phi_T.dat")
 Plot_Line("XErr.dat")

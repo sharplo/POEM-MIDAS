@@ -4,59 +4,6 @@ MODULE Measurements
 
 CONTAINS
 
-	SUBROUTINE RefineLevel(scheme, level)
-
-		IMPLICIT NONE
-
-		CHARACTER(LEN=1), INTENT(IN) :: scheme
-		CHARACTER(LEN=4), INTENT(IN) :: level
-
-		IF (level == "next") THEN
-			IF (scheme == "c") THEN
-				nx = nx*2
-				dx = length/nx
-				dt = sigma*dx/a_adv
-			ELSE IF (scheme == "t") THEN
-				dt = dt/r_t
-				sigma = a_adv*dt/dx
-			ELSE IF (scheme == "x") THEN
-				nx = nx*2
-				dx = length/nx
-				sigma = a_adv*dt/dx
-			ELSE
-				WRITE(*,*) "Error: scheme can only be 'c', 't' or 'x'!"
-				STOP
-			END IF
-		ELSE IF (level == "prev") THEN
-			IF (scheme == "c") THEN
-				nx = nx/2
-				dx = length/nx
-				dt = sigma*dx/a_adv
-			ELSE IF (scheme == "t") THEN
-				dt = dt*r_t
-				sigma = a_adv*dt/dx
-			ELSE IF (scheme == "x") THEN
-				nx = nx/2
-				dx = length/nx
-				sigma = a_adv*dt/dx
-			ELSE
-				WRITE(*,*) "Error: scheme can only be 'c', 't' or 'x'!"
-				STOP
-			END IF
-		ELSE
-			WRITE(*,*) "Error: level can only be 'next' or 'prev'!"
-			STOP
-		END IF
-			
-		WRITE(*,"(A,1X,I5,1X,A,1X,E13.6,1X,A,1X,E13.6,1X,A,1X,E13.6)") &
-			"Level refined as nx=", nx, "dx=", dx, "dt=", dt, "sigma=", sigma
-		IF (sigma > 2.) THEN
-			WRITE(*,*) "CFL number greater than 2 will lead to instability!"
-			STOP
-		END IF
-
-	END SUBROUTINE RefineLevel
-
 	FUNCTION ErrorNorms(nCells, arr_f, arr_i, Rel)
 		
 		IMPLICIT NONE

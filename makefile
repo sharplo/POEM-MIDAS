@@ -5,7 +5,7 @@ FLAGS = -g -fimplicit-none -fbounds-check -fbacktrace -ffpe-trap=zero,overflow,u
 #FLAGS = -fdefault-real-8 -O3
 
 # Source and object
-SRCF95 = InOut.f95 Measure.f95 Dynamics.f95 OrderVerif.f95 Richardson.f95 main.f95
+SRCF95 = InOut.f95 Measure.f95 Dynamics.f95 RefineTools.f95 GridRefine.f95 ApproxSol.f95 OrderVerif.f95 Richardson.f95 main.f95
 
 # Pattern rules
 %.o: %.f95
@@ -26,8 +26,11 @@ clean:
 	rm $(OBJF95) *.mod $(EXE)
 
 # Dependencies
-main.o: InOut.o OrderVerif.o
-Richardson.o: InOut.o Measure.o Dynamics.o
-OrderVerif.o: InOut.o Measure.o Dynamics.o
-Dynamics.o: InOut.o Measure.o
+main.o: InOut.o ApproxSol.o GridRefine.o OrderVerif.o Richardson.o
+ApproxSol.o: InOut.o Dynamics.o RefineTools.o
+GridRefine.o: InOut.o Measure.o RefineTools.o
+Richardson.o: InOut.o RefineTools.o Measure.o Dynamics.o
+OrderVerif.o: InOut.o RefineTools.o Measure.o Dynamics.o
+RefineTools.o: InOut.o
+Dynamics.o: InOut.o
 Measure.o: InOut.o
