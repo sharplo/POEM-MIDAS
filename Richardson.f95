@@ -1,6 +1,7 @@
 MODULE Richardson_Extrapolation
 	
 	USE Input_Output
+	USE Exact_Solution
 	USE Refinement_Tools
 	USE Measurements
 	USE Dynamics

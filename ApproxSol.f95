@@ -61,7 +61,7 @@ CONTAINS
 			CALL BeamWarming(phi)
 
 			! Write phi on file
-			WRITE(fileName, "(A,I0.2,A)") "phi_",  i, ".dat"
+			WRITE(fileName, "(A,I0.2,A)") "phi-",  i, ".dat"
 			DO j = 1,nx
 				solArr(1,j) = REAL(j-1)*dx
 				solArr(2,j) = phi(j)

@@ -114,7 +114,6 @@ CONTAINS
 		CALL PlotFigure(1, "phi_T.dat", "x", "phi", label, solArr)
 		WRITE(*,"(A,1X,I6,1X,A,1X,F18.16)") &
 			"After number of time steps", nTStep, "the time is", time
-		print*, time
 
 	END SUBROUTINE BeamWarming
 

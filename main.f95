@@ -60,7 +60,8 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "-------------------------------------------------------------&
 			-----------------------------"
 !		CALL RichardsonGRS(scheme)
-		CALL RichGRS(init, scheme)
+!		CALL RichGRS(init, scheme)
+		CALL CoefGRS(init, scheme)
 
 	ELSE
 		WRITE(*,*) "Error: method has no this option!"
