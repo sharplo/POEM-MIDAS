@@ -60,7 +60,22 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "-------------------------------------------------------------&
 			-----------------------------"
 !		CALL RichardsonGRS(scheme)
-!		CALL RichGRS(init, scheme)
+		CALL RichGRS(init, scheme)
+
+	ELSE IF (method == "coef_2") THEN
+	
+		pt = pt + 2 ! calculate 2 more levels for extrapolation
+		WRITE(*,"(A)") "Calculate Approximate Solutions"
+		WRITE(*,"(A)") "-------------------------------------------------------------&
+			-----------------------------"
+		CALL ApproxSolution(init, scheme)
+
+		pt = pt - 2 ! change back to original number
+		WRITE(*,"(A)") "Grid Refinement Studies"
+		WRITE(*,"(A)") "where errors are calculated from &
+			Estimated Exact Solutions Using Coefficients"
+		WRITE(*,"(A)") "-------------------------------------------------------------&
+			-----------------------------"
 		CALL CoefGRS(init, scheme)
 
 	ELSE

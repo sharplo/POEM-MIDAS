@@ -4,45 +4,45 @@ MODULE Dynamics
 
 CONTAINS
 
-	FUNCTION Update(phi, time)
+	FUNCTION BWUpdate(phi, time)
 
 		IMPLICIT NONE
 
-		REAL, ALLOCATABLE :: Update(:)
+		REAL, ALLOCATABLE :: BWUpdate(:)
 		REAL, INTENT(IN) :: phi(:), time
 
 		INTEGER :: n, i
 		REAL :: c1, c2, temp, source
 
 		n = SIZE(phi,1)
-		ALLOCATE(Update(n))
+		ALLOCATE(BWUpdate(n))
 
 		! Constants
 		c1 = (w - a_adv*k)*dt
 		c2 = (w*w - a_adv*a_adv*k*k)*dt*dt/2.
 		
-		Update(:) = 0; source = 0
+		BWUpdate(:) = 0; source = 0
 		
 		! Left boundary faces with periodic bc
 		temp = - sigma/2.*(3.*phi(1) - 4.*phi(n) + phi(n-1)) &
 			+ sigma*sigma/2.*(phi(1) - 2.*phi(n) + phi(n-1))
 		source = c1*sin(- w*time) - c2*cos(- w*time)
-		Update(1) = Update(1) + temp + source
+		BWUpdate(1) = BWUpdate(1) + temp + source
 		
 		temp = - sigma/2.*(3.*phi(2) - 4.*phi(1) + phi(n)) &
 			+ sigma*sigma/2.*(phi(2) - 2.*phi(1) + phi(n))
 		source = c1*sin(k*dx - w*time) - c2*cos(k*dx - w*time)
-		Update(2) = Update(2) + temp + source
+		BWUpdate(2) = BWUpdate(2) + temp + source
 		
 		! Interior faces
 		DO i = 3,n
 			temp = - sigma/2.*(3.*phi(i) - 4.*phi(i-1) + phi(i-2)) &
 				+ sigma*sigma/2.*(phi(i) - 2.*phi(i-1) + phi(i-2))
 			source = c1*sin(k*dx*REAL(i-1) - w*time) - c2*cos(k*dx*REAL(i-1) - w*time)
-			Update(i) = Update(i) + temp + source
+			BWUpdate(i) = BWUpdate(i) + temp + source
 		END DO
 
-	END FUNCTION Update
+	END FUNCTION BWUpdate
 
 	SUBROUTINE BeamWarming(phi)
 
@@ -61,7 +61,7 @@ CONTAINS
 		time = 0; nTStep = 0
 		DO WHILE(time < t_f - dt)
 
-			phi(:) = phi(:) + Update(phi, time)
+			phi(:) = phi(:) + BWUpdate(phi, time)
 			time = time + dt
 			nTStep = nTStep + 1
 
@@ -96,7 +96,7 @@ CONTAINS
 		sigma = a_adv*dt/dx
 
 		! Stop at t_f in exact
-		phi(:) = phi(:) + Update(phi, time)
+		phi(:) = phi(:) + BWUpdate(phi, time)
 		time = time + dt
 		nTStep = nTStep + 1
 

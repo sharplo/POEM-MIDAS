@@ -9,8 +9,8 @@
 	r_t = 2.
 	r_w = 1.
 	pt = 10
-	pt_vis = 10
+	pt_vis = 3
 	init = "gauss"
 	scheme = "t"
-	method = "richex"
+	method = "coef_2"
 /

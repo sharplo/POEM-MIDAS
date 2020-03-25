@@ -67,18 +67,11 @@ CONTAINS
 		REAL, ALLOCATABLE, INTENT(OUT) :: phi_es(:), coef(:,:)
 
 		INTEGER :: n, i
-		REAL :: e21, e32, rp, rp1, k1, k2, k3, k4
+		REAL :: e21, e32, h, rp, rp1, k1, k2, k3, k4
 
 		n = SIZE(phi_1,1)
 		ALLOCATE(phi_es(n), coef(2,n))
 
-		! Temporary variables for calculating coef
-		rp = r_t**p; rp1 = rp*r_t
-		k1 = rp/( (rp - 1.)*(r_t - 1.)*dx**p )
-		k2 = rp1*r_t/( (rp1 - 1.)*(r_t - 1.)*dx**(p+1) )
-		k3 = 1./( rp*(rp - 1.)*(r_t - 1.) )
-		k4 = 1./( rp*(rp1 - 1.)*(r_t - 1.) )
-	
 		IF (scheme == "c" .OR. scheme == "x") THEN
 			
 			DO i = 1,n
@@ -88,6 +81,14 @@ CONTAINS
 
 		ELSE IF (scheme == "t") THEN
 			
+			! Temporary variables for calculating coef
+			h = dt
+			rp = r_t**p; rp1 = rp*r_t
+			k1 = rp/( (rp - 1.)*(r_t - 1.)*h**p )
+			k2 = rp1*r_t/( (rp1 - 1.)*(r_t - 1.)*h**(p+1) )
+			k3 = 1./( rp*(rp - 1.)*(r_t - 1.) )
+			k4 = 1./( rp*(rp1 - 1.)*(r_t - 1.) )
+	
 			DO i = 1,n
 				e21 = phi_2(i) - phi_1(i)
 				e32 = phi_3(i) - phi_2(i)

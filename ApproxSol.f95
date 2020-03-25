@@ -17,7 +17,7 @@ CONTAINS
 		REAL, ALLOCATABLE :: phi(:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
 		CHARACTER(LEN=6) :: label(2)
-		CHARACTER(LEN=10) :: fileName
+		CHARACTER(LEN=14) :: fileName
 
 		sigma = sigma_i
 		nx = nx_i
@@ -61,7 +61,7 @@ CONTAINS
 			CALL BeamWarming(phi)
 
 			! Write phi on file
-			WRITE(fileName, "(A,I0.2,A)") "phi-",  i, ".dat"
+			WRITE(fileName, "(A,I0.2,A)") "phi_app-",  i, ".dat"
 			DO j = 1,nx
 				solArr(1,j) = REAL(j-1)*dx
 				solArr(2,j) = phi(j)
