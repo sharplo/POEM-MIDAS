@@ -3,8 +3,6 @@ PROGRAM Advection_1D
 	USE Input_Output
 	USE Approx_Solution
 	USE Grid_Refinement_Study
-	USE Order_Verification
-	USE Richardson_Extrapolation
 
 	IMPLICIT NONE
 
@@ -42,7 +40,6 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "where errors are calculated from Analytical Solutions"
 		WRITE(*,"(A)") "-------------------------------------------------------------&
 			-----------------------------"
-!		CALL GridRefinement(scheme)
 		CALL NormalGRS(init, scheme)
 
 	ELSE IF (method == "richex") THEN
@@ -59,7 +56,6 @@ PROGRAM Advection_1D
 			Estimated Exact Solutions by Richardson Extrapolation"
 		WRITE(*,"(A)") "-------------------------------------------------------------&
 			-----------------------------"
-!		CALL RichardsonGRS(scheme)
 		CALL RichGRS(init, scheme)
 
 	ELSE IF (method == "coef_2") THEN

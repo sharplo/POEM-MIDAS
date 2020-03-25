@@ -1,6 +1,7 @@
 MODULE Approx_Solution
 
 	USE Input_Output
+	USE Exact_Solution
 	USE Dynamics
 	USE Refinement_Tools
 
@@ -13,10 +14,9 @@ CONTAINS
 		CHARACTER(LEN=5), INTENT(IN) :: init
 		CHARACTER(LEN=1), INTENT(IN) :: scheme
 	
-		REAL :: x_adv, time
-		REAL, ALLOCATABLE :: phi(:), solArr(:,:)
+		REAL, ALLOCATABLE :: phi(:), exSol(:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=6) :: label(2)
+		CHARACTER(LEN=8) :: label2(2)
 		CHARACTER(LEN=14) :: fileName
 
 		sigma = sigma_i
@@ -37,41 +37,42 @@ CONTAINS
 			WRITE(*,"(A,1X,I2,1X,A,1X,I5,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
 				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
 
-			ALLOCATE(phi(nx), solArr(2,nx), STAT=errorFlag)
+			ALLOCATE(phi(nx), exSol(nx), solArr(2,nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
-				WRITE(*,*) "Error: Could not allocate phi, solArr!"
+				WRITE(*,*) "Error: Could not allocate phi, exSol, solArr!"
 				STOP
 			END IF
 
 			! Initialize phi at time = 0, phi(x,0)
-			IF (TRIM(init) == "cos") THEN
-				DO j = 1,nx
-					phi(j) = 2. + cos(k*dx*REAL(j-1))
-				END DO
-			ELSE IF (TRIM(init) == "gauss") THEN
-				DO j = 1,nx
-					phi(j) = 1./4. + 1./4.*exp(-30.*(dx*REAL(j-1) - 1./2.)**2)
-				END DO
-			ELSE
-				WRITE(*,*) "Error: init can only be 'cos' or 'gauss'!"
-				STOP
-			END IF
+			CALL ExactSolution(init, 0., phi)
 
 			! Evolve phi in time until t_f
-			CALL BeamWarming(phi)
+!			CALL BeamWarming(phi)
+			CALL RK2_U2(phi)
 
-			! Write phi on file
-			WRITE(fileName, "(A,I0.2,A)") "phi_app-",  i, ".dat"
+			! Write approximate solution on file
+			WRITE(fileName, "(A,I0.2,A)") "appSol-",  i, ".dat"
 			DO j = 1,nx
 				solArr(1,j) = REAL(j-1)*dx
 				solArr(2,j) = phi(j)
 			END DO
-			label(1) = "x_i"; label(2) = "appSol"
-			CALL PlotFigure(1, fileName, "x", "phi", label, solArr)	
+			label2(1) = "x_i"; label2(2) = "appSol"
+			CALL PlotFigure(1, fileName, "x", "phi", label2, solArr)	
 			
-			DEALLOCATE(phi, solArr, STAT=errorFlag)
+			! Computep exact solution (or manufactured solution) at t_f
+			CALL ExactSolution(init, t_f, exSol)
+			
+			! Wirte exact solution on file
+			WRITE(fileName, "(A,I0.2,A)") "exSol-",  i, ".dat"
+			DO j = 1,nx
+				solArr(2,j) = exSol(j)
+			END DO
+			label2(1) = "x_i"; label2(2) = "exSol"
+			CALL PlotFigure(2, fileName, "x", "phi", label2, solArr)
+			
+			DEALLOCATE(phi, exSol, solArr, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
-				WRITE(*,*) "Error: Could not deallocate phi, solArr!"
+				WRITE(*,*) "Error: Could not deallocate phi, exSol, solArr!"
 				STOP
 			END IF
 

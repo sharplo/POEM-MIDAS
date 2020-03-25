@@ -4,6 +4,35 @@ MODULE Exact_Solution
 
 CONTAINS
 
+	SUBROUTINE ExactSolution(init, time, exSol)
+
+		IMPLICIT NONE
+
+		CHARACTER(LEN=*), INTENT(IN) :: init
+		REAL, INTENT(IN) :: time
+		REAL, INTENT(INOUT) :: exSol(:)
+
+		INTEGER :: n, i
+		REAL :: x_adv
+
+		n = SIZE(exSol,1)
+
+		IF (TRIM(init) == "cos") THEN
+			DO i = 1,n
+				exSol(i) = 2. + cos(k*dx*REAL(i-1) - w*time)
+			END DO
+		ELSE IF (TRIM(init) == "gauss") THEN
+			DO i = 1,n
+				x_adv = MODULO(dx*REAL(i-1) - a_adv*time, length)
+				exSol(i) = 1./4. + 1./4.*exp(-30.*(x_adv - 1./2.)**2)
+			END DO
+		ELSE
+			WRITE(*,*) "Error: init can only be 'cos' or 'gauss'!"
+			STOP
+		END IF
+
+	END SUBROUTINE ExactSolution
+
 	SUBROUTINE Extrapolation(scheme, phi_1, phi_2, phi_3, phi_es, p_es)
 
 		IMPLICIT NONE
@@ -58,7 +87,7 @@ CONTAINS
 
 	END SUBROUTINE Extrapolation
 
-	SUBROUTINE LinearSystem(scheme, p, phi_1, phi_2, phi_3, phi_es, coef)
+	SUBROUTINE Coef_2(scheme, p, phi_1, phi_2, phi_3, phi_es, coef)
 
 		IMPLICIT NONE
 
@@ -99,6 +128,6 @@ CONTAINS
 
 		END IF
 
-	END SUBROUTINE LinearSystem
+	END SUBROUTINE Coef_2
 
 END MODULE Exact_Solution

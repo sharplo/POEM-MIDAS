@@ -117,4 +117,100 @@ CONTAINS
 
 	END SUBROUTINE BeamWarming
 
+	FUNCTION RK2rhs(arr)
+
+		IMPLICIT NONE
+
+		REAL, ALLOCATABLE :: RK2rhs(:)
+		REAL, INTENT(IN) :: arr(:)
+
+		INTEGER :: n, i
+
+		n = SIZE(arr,1)
+		ALLOCATE(RK2rhs(n))
+
+		RK2rhs(1) = - a_adv*(3.*arr(1) - 4.*arr(n) + arr(n-1))/(2.*dx)
+		RK2rhs(2) = - a_adv*(3.*arr(2) - 4.*arr(1) + arr(n))/(2.*dx)
+
+		DO i = 3,n
+			RK2rhs(i) = - a_adv*(3.*arr(i) - 4.*arr(i-1) + arr(i-2))/(2.*dx)
+		END DO
+
+	END FUNCTION RK2rhs
+
+	SUBROUTINE RK2_U2(phi)
+
+		IMPLICIT NONE
+
+		REAL, INTENT(INOUT) :: phi(:)
+
+		INTEGER :: n, nTStep, i
+		REAL, ALLOCATABLE :: old(:), solArr(:,:)
+		REAL :: time, temp
+		CHARACTER(3) :: label(6)
+
+		n = SIZE(phi,1)
+		ALLOCATE(old(n), solArr(6,n))
+		
+		time = 0; nTStep = 0
+		DO WHILE(time < t_f - dt)
+
+			old(:) = phi(:)
+			phi(:) = old(:) + 0.5*dt*RK2rhs(phi)
+			phi(:) = old(:) + dt*RK2rhs(phi)
+			time = time + dt
+			nTStep = nTStep + 1
+
+			IF (time >= 0.2*t_f .AND. time < 0.2*t_f+dt) THEN
+				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
+				DO i = 1,n
+					solArr(1,i) = REAL(i-1)*dx
+					solArr(2,i) = phi(i)
+				END DO
+			ELSE IF (time >= 0.4*t_f .AND. time < 0.4*t_f+dt) THEN
+				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
+				DO i = 1,n
+					solArr(3,i) = phi(i)
+				END DO
+			ELSE IF (time >= 0.6*t_f .AND. time < 0.6*t_f+dt) THEN
+				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
+				DO i = 1,n
+					solArr(4,i) = phi(i)
+				END DO
+			ELSE IF (time >= 0.8*t_f .AND. time < 0.8*t_f+dt) THEN
+				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
+				DO i = 1,n
+					solArr(5,i) = phi(i)
+				END DO
+			END IF
+
+		END DO
+
+		! Tiny time difference from t_f
+		temp = dt
+		dt = t_f - time
+		sigma = a_adv*dt/dx
+
+		! Stop at t_f in exact
+		phi(:) = phi(:) + BWUpdate(phi, time)
+		time = time + dt
+		nTStep = nTStep + 1
+
+		! Change back to original settings
+		dt = temp
+		sigma = a_adv*dt/dx
+
+		WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
+		DO i = 1,n
+			solArr(6,i) = phi(i)
+		END DO
+		
+		label(1) = "x_i"; label(2) = "T1"; label(3) = "T2"; label(4) = "T3"
+		label(5) = "T4"; label(6) = "T5"
+		CALL PlotFigure(1, "phi_T.dat", "x", "phi", label, solArr)
+		WRITE(*,"(A,1X,I6,1X,A,1X,F18.16)") &
+			"After number of time steps", nTStep, "the time is", time
+
+	END SUBROUTINE RK2_U2
+
 END MODULE Dynamics

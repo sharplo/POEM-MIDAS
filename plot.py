@@ -14,7 +14,7 @@ def Plot_Line(fileName):
 	plt.ylabel(axisLabel[1])
 	plt.legend(lineLabel[1:])
 
-	plt.savefig("./figures/"+ fileName[0:-4] + ".png")
+	plt.savefig("./figures/" + fileName[0:-4] + ".png")
 	plt.close()
 
 def Plot_LineSlope(fileName):
@@ -36,39 +36,56 @@ def Plot_LineSlope(fileName):
 	plt.ylabel(r"$\Delta$" + axisLabel[1] + r"/$\Delta$" + axisLabel[0])
 	plt.legend(lineLabel[1:])
 	
-	plt.savefig("./figures/"+ fileName[0:-4] + "_slope.png")
+	plt.savefig("./figures/" + fileName[0:-4] + "_slope.png")
 	plt.close()
 
 	with open(fileName[0:-4] + "_slope.dat", "w") as f2:
 		f2.write(np.array2string(xySlope))
 
-def Plot_Line_2(fileName_1, fileName_2):
+def Plot_Compare(fileName_1, fileName_2, figName):
 	with open(fileName_1, "r") as f1:
 		axisLabel_1 = f1.readline().split()
 		lineLabel_1 = f1.readline().split()
 		xy_1 = np.loadtxt(f1, usecols = np.arange(0, len(lineLabel_1) ))
 	
 	with open(fileName_2, "r") as f2:
+		axisLabel_2 = f2.readline().split()
 		lineLabel_2 = f2.readline().split()
 		xy_2 = np.loadtxt(f2, usecols = np.arange(0, len(lineLabel_2) ))
 	
 	for i in range(1,len(lineLabel_1)):
-		plt.plot(xy_1[:,0], xy_1[:,i], "-")
-		plt.plot(xy_2[:,0], xy_2[:,i], ":")
+		plt.plot(xy_1[:,0], xy_1[:,i], ".-")
+		plt.plot(xy_2[:,0], xy_2[:,i], ".-")
 
 	plt.xlabel(axisLabel_1[0])
 	plt.ylabel(axisLabel_1[1])
-	plt.legend(["appSol_f", "exSol_f", "appSol_s", "exSol_s"])
+	plt.legend([lineLabel_1[1], lineLabel_2[1]])
 
-	plt.savefig("./figures/CompEx.png")
+	plt.savefig("./figures/" + figName + ".png")
 	plt.close()
 
-Plot_Line("phi.dat")
+	if (xy_1.shape[0] == xy_2.shape[0]):
+
+		for i in range(1,len(lineLabel_1)):
+			plt.plot(xy_1[:,0], xy_1[:,i] - xy_2[:,i], ".-")
+
+		plt.xlabel(axisLabel_1[0])
+		plt.ylabel("difference")
+		plt.legend([lineLabel_1[1] + "-" + lineLabel_2[1]])
+
+		plt.savefig("./figures/" + figName + "_dif.png")
+		plt.close()
+		
+
 Plot_Line("phi_T.dat")
 Plot_Line("XErr.dat")
 Plot_LineSlope("XErr.dat")
 Plot_Line("XLoc.dat")
-#Plot_Line("p_es.dat")
-Plot_Line("coef.dat")
-Plot_Line("err.dat")
-Plot_Line("order-pgf-10.txt")
+Plot_Line("c1norm.dat")
+Plot_Line("c2norm.dat")
+Plot_Line("esDif.dat")
+Plot_LineSlope("esDif.dat")
+Plot_Compare("exSol-10.dat", "appSol-10.dat", "phi")
+Plot_Compare("p_es-10.dat", "order-pgf-10.txt", "p_es")
+Plot_Compare("c1-10.dat", "c2-10.dat", "coef")
+Plot_Compare("richSol-10.dat", "coefSol-10.dat", "phi_es")

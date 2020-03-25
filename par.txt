@@ -1,16 +1,16 @@
 &inputs
 ! Higher precision: a_adv as dependent variable
 ! Without source: r_w = 1.
-	a_adv = 1.8
+	a_adv = 0.5
 	length = 1.
 	t_f = 1.
 	nx_i = 100
-	sigma_i = 1.8
+	sigma_i = 0.5
 	r_t = 2.
 	r_w = 1.
 	pt = 10
 	pt_vis = 3
 	init = "gauss"
 	scheme = "t"
-	method = "coef_2"
+	method = "richex"
 /
