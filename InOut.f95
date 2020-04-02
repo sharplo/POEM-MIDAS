@@ -4,8 +4,11 @@ MODULE Input_Output
 	
 	REAL, PARAMETER :: Pi = 4.*ATAN(1.)
 
-	INTEGER :: nx_i, pt, pt_vis, nx
-	REAL :: a_adv, length, t_f, sigma_i, r_t, r_w, sigma, dx, dt, k, w
+	INTEGER :: nx_i, pt, nx
+	REAL :: a_adv, length, t_f, sigma_i, r_t, sigma, dx, dt, k, w
+	CHARACTER(LEN=5) :: init
+	CHARACTER(LEN=2) :: numSch
+	CHARACTER :: refine
 
 CONTAINS
 

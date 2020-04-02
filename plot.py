@@ -13,6 +13,7 @@ def Plot_Line(fileName):
 	plt.xlabel(axisLabel[0])
 	plt.ylabel(axisLabel[1])
 	plt.legend(lineLabel[1:])
+	plt.ticklabel_format(axis="y", style="sci")
 
 	plt.savefig("./figures/" + fileName[0:-4] + ".png")
 	plt.close()
@@ -35,6 +36,7 @@ def Plot_LineSlope(fileName):
 	plt.xlabel(axisLabel[0])
 	plt.ylabel(r"$\Delta$" + axisLabel[1] + r"/$\Delta$" + axisLabel[0])
 	plt.legend(lineLabel[1:])
+	plt.ticklabel_format(axis="y", style="sci", scilimits=(0,0))
 	
 	plt.savefig("./figures/" + fileName[0:-4] + "_slope.png")
 	plt.close()
@@ -53,39 +55,61 @@ def Plot_Compare(fileName_1, fileName_2, figName):
 		lineLabel_2 = f2.readline().split()
 		xy_2 = np.loadtxt(f2, usecols = np.arange(0, len(lineLabel_2) ))
 	
+	lineLabel = []
 	for i in range(1,len(lineLabel_1)):
 		plt.plot(xy_1[:,0], xy_1[:,i], ".-")
 		plt.plot(xy_2[:,0], xy_2[:,i], ".-")
+		lineLabel.append(lineLabel_1[i])
+		lineLabel.append(lineLabel_2[i])
 
 	plt.xlabel(axisLabel_1[0])
 	plt.ylabel(axisLabel_1[1])
-	plt.legend([lineLabel_1[1], lineLabel_2[1]])
-
+	plt.legend(lineLabel[0:])
+	plt.ticklabel_format(axis="y", style="sci", scilimits=(0,0))
 	plt.savefig("./figures/" + figName + ".png")
 	plt.close()
 
-	if (xy_1.shape[0] == xy_2.shape[0]):
+def Plot_Diff(fileName_1, fileName_2, figName):
+	with open(fileName_1, "r") as f1:
+		axisLabel_1 = f1.readline().split()
+		lineLabel_1 = f1.readline().split()
+		xy_1 = np.loadtxt(f1, usecols = np.arange(0, len(lineLabel_1) ))
+	
+	with open(fileName_2, "r") as f2:
+		axisLabel_2 = f2.readline().split()
+		lineLabel_2 = f2.readline().split()
+		xy_2 = np.loadtxt(f2, usecols = np.arange(0, len(lineLabel_2) ))
 
 		for i in range(1,len(lineLabel_1)):
 			plt.plot(xy_1[:,0], xy_1[:,i] - xy_2[:,i], ".-")
 
-		plt.xlabel(axisLabel_1[0])
-		plt.ylabel("difference")
-		plt.legend([lineLabel_1[1] + "-" + lineLabel_2[1]])
+	plt.xlabel(axisLabel_1[0])
+	plt.ylabel("difference")
+	plt.legend([lineLabel_1[1] + "-" + lineLabel_2[1]])
+	plt.ticklabel_format(axis="y", style="sci", scilimits=(0,0))
 
-		plt.savefig("./figures/" + figName + "_dif.png")
-		plt.close()
-		
+	plt.savefig("./figures/" + figName + ".png")
+	plt.close()
 
+# For any study
 Plot_Line("phi_T.dat")
 Plot_Line("XErr.dat")
 Plot_LineSlope("XErr.dat")
 Plot_Line("XLoc.dat")
-Plot_Line("c1norm.dat")
-Plot_Line("c2norm.dat")
-Plot_Line("esDif.dat")
-Plot_LineSlope("esDif.dat")
-Plot_Compare("exSol-10.dat", "appSol-10.dat", "phi")
-Plot_Compare("p_es-10.dat", "order-pgf-10.txt", "p_es")
-Plot_Compare("c1-10.dat", "c2-10.dat", "coef")
-Plot_Compare("richSol-10.dat", "coefSol-10.dat", "phi_es")
+#Plot_Compare("exSol-10.dat", "appSol-10.dat", "phi")
+
+# For richex
+#Plot_Line("p_es-10.dat")
+#Plot_Compare("p_es-10.dat", "order-pgf-10.txt", "p_es")
+
+# For coef_2
+Plot_LineSlope("c1norm.dat")
+Plot_LineSlope("c2norm.dat")
+Plot_Compare("c1-10.dat", "c2-10.dat", "c1c2-10")
+Plot_Compare("c1-03.dat", "c2-03.dat", "c1c2-03")
+Plot_Compare("exSol-10.dat", "coefSol-10.dat", "phi")
+
+# For comparing richex and coef_2
+Plot_Line("esErr.dat")
+Plot_LineSlope("esErr.dat")
+Plot_Compare("esErr.dat", "XErr.dat", "coef-rich")

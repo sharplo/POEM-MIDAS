@@ -4,11 +4,10 @@ MODULE Exact_Solution
 
 CONTAINS
 
-	SUBROUTINE ExactSolution(init, time, exSol)
+	SUBROUTINE ExactSolution(time, exSol)
 
 		IMPLICIT NONE
 
-		CHARACTER(LEN=*), INTENT(IN) :: init
 		REAL, INTENT(IN) :: time
 		REAL, INTENT(INOUT) :: exSol(:)
 
@@ -33,11 +32,10 @@ CONTAINS
 
 	END SUBROUTINE ExactSolution
 
-	SUBROUTINE Extrapolation(scheme, phi_1, phi_2, phi_3, phi_es, p_es)
+	SUBROUTINE Extrapolation(phi_1, phi_2, phi_3, phi_es, p_es)
 
 		IMPLICIT NONE
 
-		CHARACTER, INTENT(IN) :: scheme
 		REAL, INTENT(IN) :: phi_1(:), phi_2(:), phi_3(:)
 		REAL, ALLOCATABLE, INTENT(OUT) :: phi_es(:), p_es(:)
 
@@ -47,7 +45,7 @@ CONTAINS
 		n = SIZE(phi_1,1)
 		ALLOCATE(phi_es(n), p_es(n))
 	
-		IF (scheme == "c" .OR. scheme == "x") THEN
+		IF (refine == "c" .OR. refine == "x") THEN
 			
 			DO i = 1,n
 				e21 = phi_2((i-1)*2+1) - phi_1(i)
@@ -65,7 +63,7 @@ CONTAINS
 				phi_es(i) = phi_1(i) - e21/(1./2.**p_es(i) - 1.)
 			END DO
 
-		ELSE IF (scheme == "t") THEN
+		ELSE IF (refine == "t") THEN
 			
 			DO i = 1,n
 				e21 = phi_2(i) - phi_1(i)
@@ -87,12 +85,12 @@ CONTAINS
 
 	END SUBROUTINE Extrapolation
 
-	SUBROUTINE Coef_2(scheme, p, phi_1, phi_2, phi_3, phi_es, coef)
+	SUBROUTINE Coef_2(p, phi_1, phi_2, phi_3, phi_es, coef)
 
 		IMPLICIT NONE
 
-		CHARACTER, INTENT(IN) :: scheme
-		REAL, INTENT(IN) :: p, phi_1(:), phi_2(:), phi_3(:)
+		INTEGER, INTENT(IN) :: p
+		REAL, INTENT(IN) :: phi_1(:), phi_2(:), phi_3(:)
 		REAL, ALLOCATABLE, INTENT(OUT) :: phi_es(:), coef(:,:)
 
 		INTEGER :: n, i
@@ -100,15 +98,15 @@ CONTAINS
 
 		n = SIZE(phi_1,1)
 		ALLOCATE(phi_es(n), coef(2,n))
-
-		IF (scheme == "c" .OR. scheme == "x") THEN
+		print*, p
+		IF (refine == "c" .OR. refine == "x") THEN
 			
 			DO i = 1,n
 				e21 = phi_2((i-1)*2+1) - phi_1(i)
 				e32 = phi_3((i-1)*4+1) - phi_2((i-1)*2+1)
 			END DO
 
-		ELSE IF (scheme == "t") THEN
+		ELSE IF (refine == "t") THEN
 			
 			! Temporary variables for calculating coef
 			h = dt

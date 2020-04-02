@@ -11,11 +11,15 @@ CONTAINS
 		REAL, ALLOCATABLE :: BWUpdate(:)
 		REAL, INTENT(IN) :: phi(:), time
 
-		INTEGER :: n, i
+		INTEGER :: n, i, errorFlag
 		REAL :: c1, c2, temp, source
 
 		n = SIZE(phi,1)
-		ALLOCATE(BWUpdate(n))
+		ALLOCATE(BWUpdate(n), STAT=errorFlag)
+		IF (errorFlag /= 0) THEN
+			WRITE(*,*) "Error: Could not allocate BWUpdate!"
+			STOP
+		END IF
 
 		! Constants
 		c1 = (w - a_adv*k)*dt
@@ -50,13 +54,17 @@ CONTAINS
 
 		REAL, INTENT(INOUT) :: phi(:)
 
-		INTEGER :: n, nTStep, i
+		INTEGER :: n, nTStep, i, errorFlag
 		REAL, ALLOCATABLE :: solArr(:,:)
 		REAL :: time, temp
 		CHARACTER(3) :: label(6)
 
 		n = SIZE(phi,1)
-		ALLOCATE(solArr(6,n))
+		ALLOCATE(solArr(6,n), STAT=errorFlag)
+		IF (errorFlag /= 0) THEN
+			WRITE(*,*) "Error: Could not allocate solArr!"
+			STOP
+		END IF
 
 		time = 0; nTStep = 0
 		DO WHILE(time < t_f - dt)
@@ -124,10 +132,14 @@ CONTAINS
 		REAL, ALLOCATABLE :: RK2rhs(:)
 		REAL, INTENT(IN) :: arr(:)
 
-		INTEGER :: n, i
+		INTEGER :: n, i, errorFlag
 
 		n = SIZE(arr,1)
-		ALLOCATE(RK2rhs(n))
+		ALLOCATE(RK2rhs(n), STAT=errorFlag)
+		IF (errorFlag /= 0) THEN
+			WRITE(*,*) "Error: Could not allocate RK2rhs!"
+			STOP
+		END IF
 
 		RK2rhs(1) = - a_adv*(3.*arr(1) - 4.*arr(n) + arr(n-1))/(2.*dx)
 		RK2rhs(2) = - a_adv*(3.*arr(2) - 4.*arr(1) + arr(n))/(2.*dx)
@@ -144,13 +156,17 @@ CONTAINS
 
 		REAL, INTENT(INOUT) :: phi(:)
 
-		INTEGER :: n, nTStep, i
+		INTEGER :: n, nTStep, i, errorFlag
 		REAL, ALLOCATABLE :: old(:), solArr(:,:)
 		REAL :: time, temp
 		CHARACTER(3) :: label(6)
 
 		n = SIZE(phi,1)
-		ALLOCATE(old(n), solArr(6,n))
+		ALLOCATE(old(n), solArr(6,n), STAT=errorFlag)
+		IF (errorFlag /= 0) THEN
+			WRITE(*,*) "Error: Could not allocate old, solArr!"
+			STOP
+		END IF
 		
 		time = 0; nTStep = 0
 		DO WHILE(time < t_f - dt)
@@ -189,6 +205,9 @@ CONTAINS
 		! Tiny time difference from t_f
 		temp = dt
 		dt = t_f - time
+		IF (dt /= 0) THEN
+			print*, "dt_last=", dt, "dt_old=", temp
+		end if
 		sigma = a_adv*dt/dx
 
 		! Stop at t_f in exact

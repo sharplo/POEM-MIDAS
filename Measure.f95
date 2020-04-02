@@ -45,35 +45,4 @@ CONTAINS
 
 	END FUNCTION ErrorNorms
 
-	SUBROUTINE Difference(scheme, file_1, file_2, pt_vis)
-
-		IMPLICIT NONE
-
-		CHARACTER, INTENT(IN) :: scheme
-		CHARACTER(LEN=*), INTENT(IN) :: file_1, file_2
-		INTEGER, INTENT(IN) :: pt_vis
-
-		REAL, ALLOCATABLE :: arr_1(:), arr_2(:)
-		INTEGER :: n
-		CHARACTER(LEN=14) :: fileName
-
-		IF (scheme == "c" .OR. scheme == "x") THEN
-			n = nx_i*2**(pt_vis - 1)
-		ELSE IF (scheme == "t") THEN
-			n = nx_i
-		ELSE
-			WRITE(*,*) "Error: scheme can only be 'c', 't' or 'x'!"
-			STOP
-		END IF
-
-		ALLOCATE(arr_1(n), arr_2(n))
-
-		WRITE(fileName, "(A,A,I0.2,A)") file_1, "-", pt_vis, ".dat"
-		arr_1(:) = ReadSol(1, fileName, n)
-
-		WRITE(fileName, "(A,A,I0.2,A)") file_2, "-", pt_vis, ".dat"
-		arr_2(:) = ReadSol(2, fileName, n)
-		
-	END SUBROUTINE Difference
-
 END MODULE Measurements

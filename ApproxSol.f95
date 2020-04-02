@@ -7,13 +7,10 @@ MODULE Approx_Solution
 
 CONTAINS
 
-	SUBROUTINE ApproxSolution(init, scheme)
+	SUBROUTINE ApproxSolution()
 
 		IMPLICIT NONE
 
-		CHARACTER(LEN=5), INTENT(IN) :: init
-		CHARACTER(LEN=1), INTENT(IN) :: scheme
-	
 		REAL, ALLOCATABLE :: phi(:), exSol(:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
 		CHARACTER(LEN=8) :: label2(2)
@@ -44,11 +41,17 @@ CONTAINS
 			END IF
 
 			! Initialize phi at time = 0, phi(x,0)
-			CALL ExactSolution(init, 0., phi)
+			CALL ExactSolution(0., phi)
 
 			! Evolve phi in time until t_f
-!			CALL BeamWarming(phi)
-			CALL RK2_U2(phi)
+			IF (numSch == "BW") THEN
+				CALL BeamWarming(phi)
+			ELSE IF (numSch == "RK") THEN
+				CALL RK2_U2(phi)
+			ELSE
+				WRITE(*,*) "Error: numSch has no this option!"
+				STOP
+			END IF
 
 			! Write approximate solution on file
 			WRITE(fileName, "(A,I0.2,A)") "appSol-",  i, ".dat"
@@ -60,7 +63,7 @@ CONTAINS
 			CALL PlotFigure(1, fileName, "x", "phi", label2, solArr)	
 			
 			! Computep exact solution (or manufactured solution) at t_f
-			CALL ExactSolution(init, t_f, exSol)
+			CALL ExactSolution(t_f, exSol)
 			
 			! Wirte exact solution on file
 			WRITE(fileName, "(A,I0.2,A)") "exSol-",  i, ".dat"
@@ -77,7 +80,7 @@ CONTAINS
 			END IF
 
 			! Refine grids for loop i+1
-			CALL RefineLevel(scheme, "next")
+			CALL RefineLevel("next")
 			WRITE(*,"(A)")
 
 		END DO

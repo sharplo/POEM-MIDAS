@@ -4,43 +4,42 @@ MODULE Refinement_Tools
 
 CONTAINS
 
-	SUBROUTINE RefineLevel(scheme, level)
+	SUBROUTINE RefineLevel(level)
 
 		IMPLICIT NONE
 
-		CHARACTER(LEN=1), INTENT(IN) :: scheme
 		CHARACTER(LEN=4), INTENT(IN) :: level
 
 		IF (level == "next") THEN
-			IF (scheme == "c") THEN
+			IF (refine == "c") THEN
 				nx = nx*2
 				dx = length/nx
 				dt = sigma*dx/a_adv
-			ELSE IF (scheme == "t") THEN
+			ELSE IF (refine == "t") THEN
 				dt = dt/r_t
 				sigma = a_adv*dt/dx
-			ELSE IF (scheme == "x") THEN
+			ELSE IF (refine == "x") THEN
 				nx = nx*2
 				dx = length/nx
 				sigma = a_adv*dt/dx
 			ELSE
-				WRITE(*,*) "Error: scheme can only be 'c', 't' or 'x'!"
+				WRITE(*,*) "Error: refine can only be 'c', 't' or 'x'!"
 				STOP
 			END IF
 		ELSE IF (level == "prev") THEN
-			IF (scheme == "c") THEN
+			IF (refine == "c") THEN
 				nx = nx/2
 				dx = length/nx
 				dt = sigma*dx/a_adv
-			ELSE IF (scheme == "t") THEN
+			ELSE IF (refine == "t") THEN
 				dt = dt*r_t
 				sigma = a_adv*dt/dx
-			ELSE IF (scheme == "x") THEN
+			ELSE IF (refine == "x") THEN
 				nx = nx/2
 				dx = length/nx
 				sigma = a_adv*dt/dx
 			ELSE
-				WRITE(*,*) "Error: scheme can only be 'c', 't' or 'x'!"
+				WRITE(*,*) "Error: refine can only be 'c', 't' or 'x'!"
 				STOP
 			END IF
 		ELSE

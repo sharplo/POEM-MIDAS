@@ -6,13 +6,12 @@ PROGRAM Advection_1D
 
 	IMPLICIT NONE
 
-	INTEGER :: errorFlag
-	CHARACTER(LEN=5) :: init
-	CHARACTER :: scheme
-	CHARACTER(LEN=6) :: method
+	INTEGER :: p_exp, errorFlag
+	REAL :: w_frac
+	CHARACTER(LEN=6) :: study
 
 	NAMELIST /inputs/ a_adv, length, t_f, sigma_i, nx_i, &
-		pt, pt_vis, r_t, r_w, init, scheme, method
+		pt, r_t, w_frac, p_exp, init, numSch, refine, study
 	
 	OPEN(1, FILE="par.txt", STATUS="old", IOSTAT=errorFLAG)
 	IF (errorFlag /= 0) THEN
@@ -27,28 +26,28 @@ PROGRAM Advection_1D
 	END IF
 	WRITE(*, inputs)
 
-	k = 2.*Pi/length; w = a_adv*k*r_w
+	k = 2.*Pi/length; w = a_adv*k*w_frac
 	
-	IF (method == "normal") THEN
+	IF (study == "normal") THEN
 
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "-------------------------------------------------------------&
 			-----------------------------"
-		CALL ApproxSolution(init, scheme)
+		CALL ApproxSolution()
 
 		WRITE(*,"(A)") "Grid Refinement Studies"
 		WRITE(*,"(A)") "where errors are calculated from Analytical Solutions"
 		WRITE(*,"(A)") "-------------------------------------------------------------&
 			-----------------------------"
-		CALL NormalGRS(init, scheme)
+		CALL NormalGRS()
 
-	ELSE IF (method == "richex") THEN
+	ELSE IF (study == "richex") THEN
 	
 		pt = pt + 2 ! calculate 2 more levels for extrapolation
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "-------------------------------------------------------------&
 			-----------------------------"
-		CALL ApproxSolution(init, scheme)
+		CALL ApproxSolution()
 
 		pt = pt - 2 ! change back to original number
 		WRITE(*,"(A)") "Grid Refinement Studies"
@@ -56,15 +55,15 @@ PROGRAM Advection_1D
 			Estimated Exact Solutions by Richardson Extrapolation"
 		WRITE(*,"(A)") "-------------------------------------------------------------&
 			-----------------------------"
-		CALL RichGRS(init, scheme)
+		CALL RichGRS()
 
-	ELSE IF (method == "coef_2") THEN
+	ELSE IF (study == "coef_2") THEN
 	
 		pt = pt + 2 ! calculate 2 more levels for extrapolation
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "-------------------------------------------------------------&
 			-----------------------------"
-		CALL ApproxSolution(init, scheme)
+		CALL ApproxSolution()
 
 		pt = pt - 2 ! change back to original number
 		WRITE(*,"(A)") "Grid Refinement Studies"
@@ -72,10 +71,10 @@ PROGRAM Advection_1D
 			Estimated Exact Solutions Using Coefficients"
 		WRITE(*,"(A)") "-------------------------------------------------------------&
 			-----------------------------"
-		CALL CoefGRS(init, scheme)
+		CALL CoefGRS(p_exp)
 
 	ELSE
-		WRITE(*,*) "Error: method has no this option!"
+		WRITE(*,*) "Error: study has no this option!"
 		STOP
 	END IF
 
