@@ -1,17 +1,17 @@
 &inputs
 ! Higher precision: a_adv as dependent variable
 ! Without source: w_frac = 1.
-	a_adv = 0.5
+	a_adv = 1.8
 	length = 1.
 	t_f = 1.
-	nx_i = 8
-	sigma_i = 0.5
-	r_t = 2.
+	nx_i = 100
+	sigma_i = 1.8
+	r_t = 0.5
 	w_frac = 1.
 	pt = 10
-	p_exp = 2
+	p_exp = 1
 	init = "gauss"
 	numSch = "BW"
-	refine = "c"
-	study = "normal"
+	refine = "t"
+	study = "coef_2"
 /

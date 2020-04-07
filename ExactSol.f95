@@ -40,7 +40,7 @@ CONTAINS
 		REAL, ALLOCATABLE, INTENT(OUT) :: phi_es(:), p_es(:)
 
 		INTEGER :: n, i
-		REAL :: e21, e32
+		REAL :: e21, e32, rp
 
 		n = SIZE(phi_1,1)
 		ALLOCATE(phi_es(n), p_es(n))
@@ -71,14 +71,15 @@ CONTAINS
 				IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) .OR. (e21 > 0 .AND. e32 <= 0)) THEN
 					p_es(i) = 0.5 ! no reason of why this number
 				ELSE
-					p_es(i) = -LOG10(e32/e21)/LOG10(r_t)
+					p_es(i) = LOG10(e32/e21)/LOG10(r_t)
 				END IF
 				IF (p_es(i) < 0.5) THEN
 					p_es(i) = 0.5
 				ELSE IF (p_es(i) > 2.5) THEN
 					p_es(i) = 2.5
 				END IF
-				phi_es(i) = phi_3(i) + e32/(r_t**p_es(i) - 1.)
+				rp = r_t**p_es(i)
+				phi_es(i) = phi_3(i) + e32*rp/(1. - rp)
 			END DO
 
 		END IF
@@ -98,7 +99,6 @@ CONTAINS
 
 		n = SIZE(phi_1,1)
 		ALLOCATE(phi_es(n), coef(2,n))
-		print*, p
 		IF (refine == "c" .OR. refine == "x") THEN
 			
 			DO i = 1,n
@@ -111,17 +111,17 @@ CONTAINS
 			! Temporary variables for calculating coef
 			h = dt
 			rp = r_t**p; rp1 = rp*r_t
-			k1 = rp/( (rp - 1.)*(r_t - 1.)*h**p )
-			k2 = rp1*r_t/( (rp1 - 1.)*(r_t - 1.)*h**(p+1) )
-			k3 = 1./( rp*(rp - 1.)*(r_t - 1.) )
-			k4 = 1./( rp*(rp1 - 1.)*(r_t - 1.) )
-	
+			k1 = 1./( rp*(1. - rp)*(1. - r_t) )
+			k2 = 1./( rp*(1. - rp1)*(1. - r_t) )
+			k3 = rp/( (1. - rp)*(1. - r_t) )
+			k4 = rp1*r_t/( (1. - rp1)*(1. - r_t) )
+			
 			DO i = 1,n
 				e21 = phi_2(i) - phi_1(i)
 				e32 = phi_3(i) - phi_2(i)
-				coef(1,i) = k1*(e21 - rp1*e32)
-				coef(2,i) = k2*(rp*e32 - e21)
-				phi_es(i) = phi_3(i) - k3*(e21 - rp1*e32) - k4*(rp*e32 - e21)
+				coef(1,i) = k1*(rp1*e21 - e32)
+				coef(2,i) = k2*(e32 - rp*e21)
+				phi_es(i) = phi_3(i) - k3*(rp1*e21 - e32) - k4*(e32 - rp*e21)
 			END DO
 
 		END IF

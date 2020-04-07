@@ -99,12 +99,14 @@ Plot_Line("XLoc.dat")
 #Plot_Compare("exSol-10.dat", "appSol-10.dat", "phi")
 
 # For richex
-#Plot_Line("p_es-10.dat")
-#Plot_Compare("p_es-10.dat", "order-pgf-10.txt", "p_es")
+Plot_Line("p_es-10.dat")
+Plot_Compare("p_es-10.dat", "order-pgf-10.txt", "p_es")
+Plot_Compare("exSol-10.dat", "richSol-10.dat", "phi")
 
 # For coef_2
 Plot_LineSlope("c1norm.dat")
 Plot_LineSlope("c2norm.dat")
+Plot_Compare("c1norm.dat", "c2norm.dat", "c1c2norm")
 Plot_Compare("c1-10.dat", "c2-10.dat", "c1c2-10")
 Plot_Compare("c1-03.dat", "c2-03.dat", "c1c2-03")
 Plot_Compare("exSol-10.dat", "coefSol-10.dat", "phi")

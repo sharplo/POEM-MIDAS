@@ -1,8 +1,8 @@
 # Macros
 EXE = advection
 F95 = gfortran
-FLAGS = -g -fimplicit-none -fbounds-check -fbacktrace -ffpe-trap=zero,overflow,underflow,invalid -fdefault-real-8 -O0
-#FLAGS = -fdefault-real-8 -O3
+#FLAGS = -g -fimplicit-none -fbounds-check -fbacktrace -ffpe-trap=zero,overflow,underflow,invalid -fdefault-real-8 -O0
+FLAGS = -fdefault-real-8 -O3
 
 # Source and object
 SRCF95 = InOut.f95 Dynamics.f95 Measure.f95 RefineTools.f95 ExactSol.f95 ApproxSol.f95 GridRefine.f95 main.f95

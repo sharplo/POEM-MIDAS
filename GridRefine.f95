@@ -311,16 +311,18 @@ CONTAINS
 			! Write coefficients on file
 			WRITE(fileName, "(A,I0.2,A)") "c1-", i, ".dat"
 			DO j = 1,nx
-				solArr(2,j) = coef(1,j)*dt**p_exp
+				solArr(2,j) = coef(1,j)
 			END DO
-			label2(1) = "x_i"; WRITE(label2(2), "(A,I1,A,I1)") "c", p_exp, "*dt^", p_exp
+			label2(1) = "x_i"
+			WRITE(label2(2), "(A,I1,A,I1)") "c", p_exp, "*dt^", p_exp
 			CALL PlotFigure(7, fileName, "x", "coef", label2, solArr)	
 			
 			WRITE(fileName, "(A,I0.2,A)") "c2-", i, ".dat"
 			DO j = 1,nx
-				solArr(2,j) = coef(2,j)*dt**(p_exp+1)
+				solArr(2,j) = coef(2,j)
 			END DO
-			label2(1) = "x_i"; WRITE(label2(2), "(A,I1,A,I1)") "c", p_exp+1, "*dt^", p_exp+1
+			label2(1) = "x_i"
+			WRITE(label2(2), "(A,I1,A,I1)") "c", p_exp+1, "*dt^", p_exp+1
 			CALL PlotFigure(8, fileName, "x", "coef", label2, solArr)	
 			
 			! Calculate L2-norm of coefficients
@@ -351,9 +353,9 @@ CONTAINS
 		CALL PlotFigure(9, "XErr.dat", "log(dt)", "log(error)", label4, errArr)
 		CALL PlotFigure(10, "XLoc.dat", "log(dt)", "x", label2, locArr)
 		
-		label2(1) = "dt"; WRITE(label2(2), "(A,I1)") "c", p_exp
+		label2(1) = "x_i"; WRITE(label2(2), "(A,I1,A,I1)") "c", p_exp, "*dt^", p_exp
 		CALL PlotFigure(11, "c1norm.dat", "log(dt)", "log(L2)", label2, c1Arr)
-		label2(1) = "dt"; WRITE(label2(2), "(A,I1)") "c", p_exp+1
+		label2(1) = "x_i"; WRITE(label2(2), "(A,I1,A,I1)") "c", p_exp+1, "*dt^", p_exp+1
 		CALL PlotFigure(12, "c2norm.dat", "log(dt)", "log(L2)", label2, c2Arr)
 		label4(1) = "dt"; label4(2) = "L1-c"; label4(3) = "L2-c"; label4(4) = "L8-c"
 		CALL PlotFigure(13, "esErr.dat", "log(dt)", "log(error)", label4, esArr)

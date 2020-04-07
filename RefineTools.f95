@@ -16,7 +16,7 @@ CONTAINS
 				dx = length/nx
 				dt = sigma*dx/a_adv
 			ELSE IF (refine == "t") THEN
-				dt = dt/r_t
+				dt = dt*r_t
 				sigma = a_adv*dt/dx
 			ELSE IF (refine == "x") THEN
 				nx = nx*2
@@ -32,7 +32,7 @@ CONTAINS
 				dx = length/nx
 				dt = sigma*dx/a_adv
 			ELSE IF (refine == "t") THEN
-				dt = dt*r_t
+				dt = dt/r_t
 				sigma = a_adv*dt/dx
 			ELSE IF (refine == "x") THEN
 				nx = nx/2
