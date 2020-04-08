@@ -2,6 +2,7 @@ MODULE Calculate_Exact
 
 	USE Input_Output
 	USE Refinement_Tools
+	USE Matrix_Inverse
 
 CONTAINS
 
@@ -198,5 +199,77 @@ CONTAINS
 		END IF
 
 	END SUBROUTINE Coef_2
+
+	SUBROUTINE Coef_5(level, coef)
+
+		IMPLICIT NONE
+
+		INTEGER, INTENT(IN) :: level
+		REAL, INTENT(INOUT) :: coef(:,:)
+
+		INTEGER :: errorFlag, i, j, ratio
+		REAL, ALLOCATABLE :: arr(:), phi(:,:)
+		REAL :: r_x, matR(6,6), invR(6,6)
+		CHARACTER(LEN=20) :: fileName
+
+		IF (refine /= "c") THEN
+			WRITE(*,*) "Error: Coef_5 can admit only refine == 'c'!"
+			STOP
+		END IF
+		
+		ALLOCATE(phi(6,nx), STAT=errorFlag)
+		IF (errorFlag /= 0) THEN
+			WRITE(*,*) "Error: Could not allocate phi_es!"
+			STOP
+		END IF
+			
+		! Read approximate solution from file
+		DO i = 1, 6
+			
+			ALLOCATE(arr(nx), STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not allocate arr!"
+				STOP
+			END IF
+
+			WRITE(fileName, "(A,I0.2,A)") "appSol-",  level+i-1, ".dat"
+			arr(:) = ReadSol(1, fileName, nx)
+
+			ratio = 2**(i-1)
+			DO j = 1, SIZE(phi,2)
+				phi(i,j) = arr((j-1)*ratio+1)
+			END DO
+		
+			DEALLOCATE(arr, STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not deallocate arr!"
+				STOP
+			END IF
+	
+			CALL RefineLevel("next")
+
+		END DO
+
+		! Step down to the original level
+		DO i = 1, 6
+			CALL RefineLevel("prev")
+		END DO
+
+		! Construct matrix of refinement ratios
+		r_x = 1./2.
+		matR(1,:) = 1.
+		matR(2,1) = 1.;      matR(2,2) = r_x;     matR(2,3) = r_t
+		matR(2,4) = r_x*r_t; matR(2,5) = r_x*r_x; matR(2,6) = r_t*r_t
+		DO i = 3, 6
+			matR(i,:) = matR(i-1,:)*matR(2,:)
+		END DO
+
+		! Invert matrix
+		invR(:,:) = inv(matR)
+
+		! Compute solutions
+		coef(:,:) = MATMUL(invR, phi)
+
+	END SUBROUTINE Coef_5
 
 END MODULE Calculate_Exact

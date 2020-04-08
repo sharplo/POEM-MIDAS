@@ -90,28 +90,33 @@ def Plot_Diff(fileName_1, fileName_2, figName):
 
 	plt.savefig("./figures/" + figName + ".png")
 	plt.close()
-
+"""
 # For any study
 Plot_Line("phi_T.dat")
 Plot_Line("XErr.dat")
 Plot_LineSlope("XErr.dat")
 Plot_Line("XLoc.dat")
 #Plot_Compare("exSol-10.dat", "appSol-10.dat", "phi")
-"""
+
 # For richex
 Plot_Line("p_es-10.dat")
 Plot_Compare("p_es-10.dat", "order-pgf-10.txt", "p_es")
 Plot_Compare("exSol-10.dat", "richSol-10.dat", "phi")
-"""
+
 # For coef_2
 Plot_Line("cNorm.dat")
 Plot_LineSlope("cNorm.dat")
 Plot_Compare("c1-10.dat", "c2-10.dat", "c1c2-10")
 Plot_Compare("c1-03.dat", "c2-03.dat", "c1c2-03")
 Plot_Compare("exSol-10.dat", "coefSol-10.dat", "phi")
-"""
+
 # For comparing richex and coef_2
 Plot_Line("esErr.dat")
 Plot_LineSlope("esErr.dat")
 #Plot_Compare("esErr.dat", "XErr.dat", "coef-rich")
 """
+# For coef_5
+Plot_Compare("c01-03.dat", "c10-03.dat", "c01c10-03")
+Plot_Compare("c01-03.dat", "c11-03.dat", "c01c11-03")
+Plot_Compare("c02-03.dat", "c20-03.dat", "c02c20-03")
+Plot_Compare("exSol-03.dat", "coef5Sol-03.dat", "phi")

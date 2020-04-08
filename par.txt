@@ -4,14 +4,14 @@
 	a_adv = 1.8
 	length = 1.
 	t_f = 1.
-	nx_i = 100
+	nx_i = 10
 	sigma_i = 1.8
-	r_t = 0.5
+	r_t = 0.6
 	w_frac = 1.
-	pt = 10
+	pt = 5
 	p_exp = 1
 	init = "gauss"
 	numSch = "BW"
-	refine = "t"
-	study = "coef_2"
+	refine = "c"
+	study = "coef_5"
 /

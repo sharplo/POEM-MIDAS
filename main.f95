@@ -90,6 +90,20 @@ PROGRAM Advection_1D
 			-----------------------------"
 		CALL CoefNorm(study, p_exp)
 
+	ELSE IF (study == "coef_5") THEN
+	
+		pt = pt + 5 ! calculate 2 more levels for extrapolation
+		WRITE(*,"(A)") "Calculate Approximate Solutions"
+		WRITE(*,"(A)") "-------------------------------------------------------------&
+			-----------------------------"
+		CALL ApproxSolution()
+		pt = pt - 5 ! change back to original number
+		
+		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
+		WRITE(*,"(A)") "-------------------------------------------------------------&
+			-----------------------------"
+		CALL CoefSolution_5()
+	
 	ELSE
 		WRITE(*,*) "Error: study has no this option!"
 		STOP
