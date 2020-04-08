@@ -2,7 +2,9 @@ PROGRAM Advection_1D
 
 	USE Input_Output
 	USE Approx_Solution
+	USE Estimated_Exact_Solution
 	USE Grid_Refinement_Study
+	USE Coefficient_Analysis
 
 	IMPLICIT NONE
 
@@ -48,14 +50,19 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "-------------------------------------------------------------&
 			-----------------------------"
 		CALL ApproxSolution()
-
 		pt = pt - 2 ! change back to original number
+
+		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
+		WRITE(*,"(A)") "-------------------------------------------------------------&
+			-----------------------------"
+		CALL RichSolution()
+		
 		WRITE(*,"(A)") "Grid Refinement Studies"
 		WRITE(*,"(A)") "where errors are calculated from &
 			Estimated Exact Solutions by Richardson Extrapolation"
 		WRITE(*,"(A)") "-------------------------------------------------------------&
 			-----------------------------"
-		CALL RichGRS()
+		CALL EstimGRS(study)
 
 	ELSE IF (study == "coef_2") THEN
 	
@@ -64,14 +71,24 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "-------------------------------------------------------------&
 			-----------------------------"
 		CALL ApproxSolution()
-
 		pt = pt - 2 ! change back to original number
+		
+		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
+		WRITE(*,"(A)") "-------------------------------------------------------------&
+			-----------------------------"
+		CALL CoefSolution(p_exp)
+
 		WRITE(*,"(A)") "Grid Refinement Studies"
 		WRITE(*,"(A)") "where errors are calculated from &
 			Estimated Exact Solutions Using Coefficients"
 		WRITE(*,"(A)") "-------------------------------------------------------------&
 			-----------------------------"
-		CALL CoefGRS(p_exp)
+		CALL EstimGRS(study)
+		
+		WRITE(*,"(A)") "Analysis of Coefficients"
+		WRITE(*,"(A)") "-------------------------------------------------------------&
+			-----------------------------"
+		CALL CoefNorm(study, p_exp)
 
 	ELSE
 		WRITE(*,*) "Error: study has no this option!"

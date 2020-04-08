@@ -1,11 +1,11 @@
 # Macros
 EXE = advection
 F95 = gfortran
-#FLAGS = -g -fimplicit-none -fbounds-check -fbacktrace -ffpe-trap=zero,overflow,underflow,invalid -fdefault-real-8 -O0
-FLAGS = -fdefault-real-8 -O3
+FLAGS = -g -fimplicit-none -fbounds-check -fbacktrace -ffpe-trap=zero,overflow,underflow,invalid -fdefault-real-8 -O0
+#FLAGS = -fdefault-real-8 -O3
 
 # Source and object
-SRCF95 = InOut.f95 Dynamics.f95 Measure.f95 RefineTools.f95 ExactSol.f95 ApproxSol.f95 GridRefine.f95 main.f95
+SRCF95 = InOut.f95 Dynamics.f95 Measure.f95 RefineTools.f95 CalExact.f95 Analysis.f95 EstimSol.f95 ApproxSol.f95 GridRefine.f95 main.f95
 
 # Pattern rules
 %.o: %.f95
@@ -26,10 +26,12 @@ clean:
 	rm $(OBJF95) *.mod $(EXE) *.dat
 
 # Dependencies
-main.o: InOut.o ApproxSol.o GridRefine.o
-GridRefine.o: InOut.o ExactSol.o Measure.o RefineTools.o
-ApproxSol.o: InOut.o ExactSol.o Dynamics.o RefineTools.o
-ExactSol.o: InOut.o
+main.o: InOut.o ApproxSol.o EstimSol.o GridRefine.o Analysis.o
+GridRefine.o: InOut.o CalExact.o Measure.o RefineTools.o
+ApproxSol.o: InOut.o CalExact.o Dynamics.o RefineTools.o
+EstimSol.o: InOut.o CalExact.o RefineTools.o
+Analysis.o: InOut.o RefineTools.o
+CalExact.o: InOut.o RefineTools.o
 RefineTools.o: InOut.o
 Measure.o: InOut.o
 Dynamics.o: InOut.o

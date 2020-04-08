@@ -1,7 +1,7 @@
 MODULE Approx_Solution
 
 	USE Input_Output
-	USE Exact_Solution
+	USE Calculate_Exact
 	USE Dynamics
 	USE Refinement_Tools
 
