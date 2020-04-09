@@ -22,6 +22,11 @@ CONTAINS
 				nx = nx*2
 				dx = length/nx
 				sigma = a_adv*dt/dx
+			ELSE IF (refine == "m") THEN
+				nx = nx*2
+				dx = length/nx
+				dt = dt*r_t
+				sigma = a_adv*dt/dx
 			ELSE
 				WRITE(*,*) "Error: refine can only be 'c', 't' or 'x'!"
 				STOP
@@ -37,6 +42,11 @@ CONTAINS
 			ELSE IF (refine == "x") THEN
 				nx = nx/2
 				dx = length/nx
+				sigma = a_adv*dt/dx
+			ELSE IF (refine == "m") THEN
+				nx = nx/2
+				dx = length/nx
+				dt = dt/r_t
 				sigma = a_adv*dt/dx
 			ELSE
 				WRITE(*,*) "Error: refine can only be 'c', 't' or 'x'!"

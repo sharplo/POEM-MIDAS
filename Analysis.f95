@@ -5,11 +5,10 @@ MODULE Coefficient_Analysis
 
 CONTAINS
 	
-	SUBROUTINE CoefNorm(study, p_exp)
+	SUBROUTINE CoefNorm(p_exp)
 
 		IMPLICIT NONE
 
-		CHARACTER(LEN=6), INTENT(IN) :: study
 		INTEGER, INTENT(IN) :: p_exp
 
 		REAL, ALLOCATABLE :: c1(:), c2(:), cNorm(:,:)

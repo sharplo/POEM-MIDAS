@@ -128,6 +128,8 @@ CONTAINS
 				WRITE(fileName, "(A,I0.2,A)") "richSol-",  i, ".dat"
 			ELSE IF (study == "coef_2") THEN
 				WRITE(fileName, "(A,I0.2,A)") "coefSol-",  i, ".dat"
+			ELSE IF (study == "coef_5") THEN
+				WRITE(fileName, "(A,I0.2,A)") "coef5Sol-",  i, ".dat"
 			END IF
 			phi_es(:) = ReadSol(1, fileName, nx)
 			

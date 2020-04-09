@@ -142,8 +142,11 @@ CONTAINS
 
 		REAL, ALLOCATABLE :: coef(:,:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=8) :: label2(2)
+		CHARACTER(LEN=8) :: label2(2), label6(6)
 		CHARACTER(LEN=20) :: fileName
+		CHARACTER(LEN=2) :: sub(5)
+
+		sub(1) = "10"; sub(2) = "01"; sub(3) = "11"; sub(4) = "20"; sub(5) = "02"
 
 		sigma = sigma_i
 		nx = nx_i
@@ -169,46 +172,26 @@ CONTAINS
 			DO j = 1,nx
 				solArr(1,j) = REAL(j-1)*dx
 				solArr(2,j) = coef(1,j)
+				coef(1,j) = solArr(1,j)
 			END DO
 			label2(1) = "x_i"; label2(2) = "coef5Sol"
-			CALL PlotFigure(4, fileName, "x", "phi", label2, solArr)	
+			CALL PlotFigure(1, fileName, "x", "phi", label2, solArr)	
 			
 			! Write coefficients on file
-			WRITE(fileName, "(A,I0.2,A)") "c10-", i, ".dat"
-			DO j = 1,nx
-				solArr(2,j) = coef(2,j)
+			DO j = 1, 5
+				WRITE(fileName, "(A,A,A,I0.2,A)") "c", sub(j), "-", i, ".dat"
+				solArr(2,:) = coef(j+1,:)
+				label2(2) = sub(j)
+				CALL PlotFigure(j+6, fileName, "x", "coef", label2, solArr)
 			END DO
-			label2(1) = "x_i"; label2(2) = "10"
-			CALL PlotFigure(7, fileName, "x", "coef", label2, solArr)	
 			
-			WRITE(fileName, "(A,I0.2,A)") "c01-", i, ".dat"
-			DO j = 1,nx
-				solArr(2,j) = coef(3,j)
+			WRITE(fileName, "(A,I0.2,A)") "cAll-", i, ".dat"
+			label6(1) = "x_i"
+			DO j = 1, 5
+				label6(j+1) = sub(j)
 			END DO
-			label2(1) = "x_i"; label2(2) = "01"
-			CALL PlotFigure(8, fileName, "x", "coef", label2, solArr)	
-
-			WRITE(fileName, "(A,I0.2,A)") "c11-", i, ".dat"
-			DO j = 1,nx
-				solArr(2,j) = coef(4,j)
-			END DO
-			label2(1) = "x_i"; label2(2) = "11"
-			CALL PlotFigure(9, fileName, "x", "coef", label2, solArr)	
-
-			WRITE(fileName, "(A,I0.2,A)") "c20-", i, ".dat"
-			DO j = 1,nx
-				solArr(2,j) = coef(5,j)
-			END DO
-			label2(1) = "x_i"; label2(2) = "20"
-			CALL PlotFigure(10, fileName, "x", "coef", label2, solArr)	
-
-			WRITE(fileName, "(A,I0.2,A)") "c02-", i, ".dat"
-			DO j = 1,nx
-				solArr(2,j) = coef(6,j)
-			END DO
-			label2(1) = "x_i"; label2(2) = "02"
-			CALL PlotFigure(11, fileName, "x", "coef", label2, solArr)	
-
+			CALL PlotFigure(2, fileName, "x", "coef", label6, coef)	
+			
 			DEALLOCATE(coef, solArr, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
 				WRITE(*,*) "Error: Could not deallocate coef, solArr!"

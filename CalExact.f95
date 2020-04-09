@@ -129,22 +129,21 @@ CONTAINS
 		IMPLICIT NONE
 
 		INTEGER, INTENT(IN) :: level, p
-		REAL, ALLOCATABLE, INTENT(OUT) :: phi_es(:), coef(:,:)
+		REAL, INTENT(INOUT) :: phi_es(nx), coef(2,nx)
 
 		INTEGER :: errorFlag, i
 		REAL, ALLOCATABLE :: phi_1(:), phi_2(:), phi_3(:)
 		REAL :: e21, e32, h, rp, rp1, k1, k2, k3, k4
 		CHARACTER(LEN=20) :: fileName
 
-		ALLOCATE(phi_1(nx), phi_es(nx), coef(2,nx), STAT=errorFlag)
-		IF (errorFlag /= 0) THEN
-			WRITE(*,*) "Error: Could not allocate phi_1,es, coef!"
-			STOP
-		END IF
-			
 		!! Read approximate solution from file
 		! Level 1
 		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level, ".dat"
+		ALLOCATE(phi_1(nx), STAT=errorFlag)
+		IF (errorFlag /= 0) THEN
+			WRITE(*,*) "Error: Could not allocate phi_1!"
+			STOP
+		END IF	
 		phi_1(:) = ReadSol(1, fileName, nx)
 		
 		! Level 2
@@ -205,15 +204,15 @@ CONTAINS
 		IMPLICIT NONE
 
 		INTEGER, INTENT(IN) :: level
-		REAL, INTENT(INOUT) :: coef(:,:)
+		REAL, INTENT(INOUT) :: coef(6,nx)
 
 		INTEGER :: errorFlag, i, j, ratio
 		REAL, ALLOCATABLE :: arr(:), phi(:,:)
 		REAL :: r_x, matR(6,6), invR(6,6)
 		CHARACTER(LEN=20) :: fileName
 
-		IF (refine /= "c") THEN
-			WRITE(*,*) "Error: Coef_5 can admit only refine == 'c'!"
+		IF (refine /= "m") THEN
+			WRITE(*,*) "Error: Coef_5 can admit only refine == 'm'!"
 			STOP
 		END IF
 		

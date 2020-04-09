@@ -88,7 +88,7 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "Analysis of Coefficients"
 		WRITE(*,"(A)") "-------------------------------------------------------------&
 			-----------------------------"
-		CALL CoefNorm(study, p_exp)
+		CALL CoefNorm(p_exp)
 
 	ELSE IF (study == "coef_5") THEN
 	
@@ -103,7 +103,14 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "-------------------------------------------------------------&
 			-----------------------------"
 		CALL CoefSolution_5()
-	
+		
+		WRITE(*,"(A)") "Grid Refinement Studies"
+		WRITE(*,"(A)") "where errors are calculated from &
+			Estimated Exact Solutions Using Coefficients"
+		WRITE(*,"(A)") "-------------------------------------------------------------&
+			-----------------------------"
+		CALL EstimGRS(study)
+			
 	ELSE
 		WRITE(*,*) "Error: study has no this option!"
 		STOP
