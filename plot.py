@@ -3,6 +3,7 @@ import numpy as np
 
 def Plot_Line(fileName):
 	with open(fileName, "r") as f:
+		title = f.readline().rstrip("\n")
 		axisLabel = f.readline().split()
 		lineLabel = f.readline().split()
 		xy = np.loadtxt(f, usecols = np.arange(0, len(lineLabel) ))
@@ -10,6 +11,7 @@ def Plot_Line(fileName):
 	for i in range(1,len(lineLabel)):
 		plt.plot(xy[:,0], xy[:,i], ".-")
 
+	plt.title(title)
 	plt.xlabel(axisLabel[0])
 	plt.ylabel(axisLabel[1])
 	plt.legend(lineLabel[1:])
@@ -19,10 +21,11 @@ def Plot_Line(fileName):
 	plt.close()
 
 def Plot_LineSlope(fileName):
-	with open(fileName, "r") as f1:
-		axisLabel = f1.readline().split()
-		lineLabel = f1.readline().split()
-		xy = np.loadtxt(f1, usecols = np.arange(0, len(lineLabel) ))
+	with open(fileName, "r") as f:
+		title = f.readline().rstrip("\n")
+		axisLabel = f.readline().split()
+		lineLabel = f.readline().split()
+		xy = np.loadtxt(f, usecols = np.arange(0, len(lineLabel) ))
 	
 	xySlope = np.ndarray([np.size(xy,0)-1, np.size(xy,1)])
 	xySlope[:,0] = xy[0:-1,0]	
@@ -33,6 +36,7 @@ def Plot_LineSlope(fileName):
 		xySlope[:,i] = np.diff(xy[:,i])/np.diff(xy[:,0])
 		plt.plot(xySlope[0:n,0], xySlope[0:n,i], ".-")
 	
+	plt.title(title)
 	plt.xlabel(axisLabel[0])
 	plt.ylabel(r"$\Delta$" + axisLabel[1] + r"/$\Delta$" + axisLabel[0])
 	plt.legend(lineLabel[1:])
@@ -43,14 +47,17 @@ def Plot_LineSlope(fileName):
 
 	with open(fileName[0:-4] + "_slope.dat", "w") as f2:
 		f2.write(np.array2string(xySlope))
+		f2.write("\n")
 
 def Plot_Compare(fileName_1, fileName_2, figName):
 	with open(fileName_1, "r") as f1:
+		title_1 = f1.readline().rstrip("\n")
 		axisLabel_1 = f1.readline().split()
 		lineLabel_1 = f1.readline().split()
 		xy_1 = np.loadtxt(f1, usecols = np.arange(0, len(lineLabel_1) ))
 	
 	with open(fileName_2, "r") as f2:
+		title_2 = f2.readline().rstrip("\n")
 		axisLabel_2 = f2.readline().split()
 		lineLabel_2 = f2.readline().split()
 		xy_2 = np.loadtxt(f2, usecols = np.arange(0, len(lineLabel_2) ))
@@ -62,6 +69,7 @@ def Plot_Compare(fileName_1, fileName_2, figName):
 		lineLabel.append(lineLabel_1[i])
 		lineLabel.append(lineLabel_2[i])
 
+	plt.title(title_1 + title_2)
 	plt.xlabel(axisLabel_1[0])
 	plt.ylabel(axisLabel_1[1])
 	plt.legend(lineLabel[0:])
@@ -69,55 +77,34 @@ def Plot_Compare(fileName_1, fileName_2, figName):
 	plt.savefig("./figures/" + figName + ".png")
 	plt.close()
 
-def Plot_Diff(fileName_1, fileName_2, figName):
-	with open(fileName_1, "r") as f1:
-		axisLabel_1 = f1.readline().split()
-		lineLabel_1 = f1.readline().split()
-		xy_1 = np.loadtxt(f1, usecols = np.arange(0, len(lineLabel_1) ))
-	
-	with open(fileName_2, "r") as f2:
-		axisLabel_2 = f2.readline().split()
-		lineLabel_2 = f2.readline().split()
-		xy_2 = np.loadtxt(f2, usecols = np.arange(0, len(lineLabel_2) ))
-
-		for i in range(1,len(lineLabel_1)):
-			plt.plot(xy_1[:,0], xy_1[:,i] - xy_2[:,i], ".-")
-
-	plt.xlabel(axisLabel_1[0])
-	plt.ylabel("difference")
-	plt.legend([lineLabel_1[1] + "-" + lineLabel_2[1]])
-	plt.ticklabel_format(axis="y", style="sci", scilimits=(0,0))
-
-	plt.savefig("./figures/" + figName + ".png")
-	plt.close()
-
 # For any study
-Plot_Line("phi_T.dat")
+#Plot_Line("phi_T.dat")
 Plot_Line("XErr.dat")
 Plot_LineSlope("XErr.dat")
 Plot_Line("XLoc.dat")
-#Plot_Compare("exSol-10.dat", "appSol-10.dat", "phi")
+Plot_Compare("exSol-05.dat", "appSol-05.dat", "phi")
 
 # For richex
 #Plot_Line("p_es-10.dat")
 #Plot_Compare("p_es-10.dat", "order-pgf-10.txt", "p_es")
 #Plot_Compare("exSol-10.dat", "richSol-10.dat", "phi")
-"""
+
 # For coef_2
-Plot_Line("cNorm.dat")
-Plot_LineSlope("cNorm.dat")
-Plot_Compare("c1-10.dat", "c2-10.dat", "c1c2-10")
-Plot_Compare("c1-03.dat", "c2-03.dat", "c1c2-03")
-Plot_Compare("exSol-04.dat", "coefSol-04.dat", "phi")
+#Plot_Line("cNorm.dat")
+#Plot_LineSlope("cNorm.dat")
+#Plot_Compare("c1-10.dat", "c2-10.dat", "c1c2-10")
+#Plot_Compare("c1-03.dat", "c2-03.dat", "c1c2-03")
+#Plot_Compare("exSol-04.dat", "coefSol_2-04.dat", "phi")
 
 # For comparing richex and coef_2
 #Plot_Line("esErr.dat")
 #Plot_LineSlope("esErr.dat")
 #Plot_Compare("esErr.dat", "XErr.dat", "coef-rich")
-"""
+
 # For coef_5
+Plot_Line("cAll-01.dat")
 Plot_Line("cAll-02.dat")
-Plot_Line("cAll-04.dat")
-Plot_Compare("c10-04.dat", "c20-04.dat", "c10c20-04")
-Plot_Compare("exSol-04.dat", "coef5Sol-04.dat", "phi")
+Plot_Line("cNorm.dat")
+Plot_Compare("c10-02.dat", "c20-02.dat", "c10c20-02")
+Plot_Compare("exSol-02.dat", "coefSol_5-02.dat", "phi")
 

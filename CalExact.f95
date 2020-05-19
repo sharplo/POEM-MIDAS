@@ -18,19 +18,20 @@ CONTAINS
 
 		n = SIZE(exSol,1)
 
-		IF (TRIM(init) == "cos") THEN
-			DO i = 1,n
-				exSol(i) = 2. + cos(k*dx*REAL(i-1) - w*time)
-			END DO
-		ELSE IF (TRIM(init) == "gauss") THEN
-			DO i = 1,n
-				x_adv = MODULO(dx*REAL(i-1) - a_adv*time, length)
-				exSol(i) = 1./4. + 1./4.*exp(-30.*(x_adv - 1./2.)**2)
-			END DO
-		ELSE
-			WRITE(*,*) "Error: init can only be 'cos' or 'gauss'!"
-			STOP
-		END IF
+		SELECT CASE (init)
+			CASE ("cos")
+				DO i = 1,n
+					exSol(i) = 2. + cos(k*dx*REAL(i-1) - w*time)
+				END DO
+			CASE("gauss")
+				DO i = 1,n
+					x_adv = MODULO(dx*REAL(i-1) - a_adv*time, x_f)
+					exSol(i) = 1./4. + 1./4.*exp(-30.*(x_adv - 1./2.)**2)
+				END DO
+			CASE DEFAULT
+				WRITE(*,*) "Error: init can only be 'cos' or 'gauss'!"
+				STOP
+		END SELECT
 
 	END SUBROUTINE ExactSolution
 
@@ -80,47 +81,44 @@ CONTAINS
 		! Step down to the original level
 		CALL RefineLevel("prev")
 		CALL RefineLevel("prev")
-		
-		IF (refine == "c" .OR. refine == "x") THEN
-			
-			DO i = 1,nx
-				e21 = phi_2((i-1)*2+1) - phi_1(i)
-				e32 = phi_3((i-1)*4+1) - phi_2((i-1)*2+1)
-				IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) &
-					.OR. (e21 > 0 .AND. e32 <= 0)) THEN
-					p_es(i) = 2.
-				ELSE
-					p_es(i) = -LOG10(e32/e21)
-				END IF
-				IF (p_es(i) < 0.5) THEN
-					p_es(i) = 0.5
-				ELSE IF (p_es(i) > 2.5) THEN
-					p_es(i) = 2.5
-				END IF
-				phi_es(i) = phi_1(i) - e21/(1./2.**p_es(i) - 1.)
-			END DO
-
-		ELSE IF (refine == "t") THEN
-			
-			DO i = 1,nx
-				e21 = phi_2(i) - phi_1(i)
-				e32 = phi_3(i) - phi_2(i)
-				IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) &
-					.OR. (e21 > 0 .AND. e32 <= 0)) THEN
-					p_es(i) = 0.5 ! no reason of why this number
-				ELSE
-					p_es(i) = LOG10(e32/e21)/LOG10(r_t)
-				END IF
-				IF (p_es(i) < 0.5) THEN
-					p_es(i) = 0.5
-				ELSE IF (p_es(i) > 2.5) THEN
-					p_es(i) = 2.5
-				END IF
-				rp = r_t**p_es(i)
-				phi_es(i) = phi_3(i) + e32*rp/(1. - rp)
-			END DO
-
-		END IF
+	
+		SELECT CASE (refine)
+			CASE ("c", "x")
+				DO i = 1,nx
+					e21 = phi_2((i-1)*2+1) - phi_1(i)
+					e32 = phi_3((i-1)*4+1) - phi_2((i-1)*2+1)
+					IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) &
+						.OR. (e21 > 0 .AND. e32 <= 0)) THEN
+						p_es(i) = 2.
+					ELSE
+						p_es(i) = -LOG10(e32/e21)
+					END IF
+					IF (p_es(i) < 0.5) THEN
+						p_es(i) = 0.5
+					ELSE IF (p_es(i) > 2.5) THEN
+						p_es(i) = 2.5
+					END IF
+					phi_es(i) = phi_1(i) - e21/(1./2.**p_es(i) - 1.)
+				END DO
+			CASE ("t")			
+				DO i = 1,nx
+					e21 = phi_2(i) - phi_1(i)
+					e32 = phi_3(i) - phi_2(i)
+					IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) &
+						.OR. (e21 > 0 .AND. e32 <= 0)) THEN
+						p_es(i) = 0.5 ! no reason of why this number
+					ELSE
+						p_es(i) = LOG10(e32/e21)/LOG10(r_t)
+					END IF
+					IF (p_es(i) < 0.5) THEN
+						p_es(i) = 0.5
+					ELSE IF (p_es(i) > 2.5) THEN
+						p_es(i) = 2.5
+					END IF
+					rp = r_t**p_es(i)
+					phi_es(i) = phi_3(i) + e32*rp/(1. - rp)
+				END DO
+		END SELECT
 
 	END SUBROUTINE Extrapolation
 
@@ -170,32 +168,27 @@ CONTAINS
 		CALL RefineLevel("prev")
 		CALL RefineLevel("prev")
 		
-		IF (refine == "c" .OR. refine == "x") THEN
-			
-			DO i = 1,nx
-				e21 = phi_2((i-1)*2+1) - phi_1(i)
-				e32 = phi_3((i-1)*4+1) - phi_2((i-1)*2+1)
-			END DO
+		SELECT CASE (refine)
+			CASE ("t")
+				! Temporary variables for calculating coef
+				h = dt
+				rp = r_t**p; rp1 = rp*r_t
+				k1 = 1./( rp*(1. - rp)*(1. - r_t) )
+				k2 = 1./( rp*(1. - rp1)*(1. - r_t) )
+				k3 = rp/( (1. - rp)*(1. - r_t) )
+				k4 = rp1*r_t/( (1. - rp1)*(1. - r_t) )
 
-		ELSE IF (refine == "t") THEN
-			
-			! Temporary variables for calculating coef
-			h = dt
-			rp = r_t**p; rp1 = rp*r_t
-			k1 = 1./( rp*(1. - rp)*(1. - r_t) )
-			k2 = 1./( rp*(1. - rp1)*(1. - r_t) )
-			k3 = rp/( (1. - rp)*(1. - r_t) )
-			k4 = rp1*r_t/( (1. - rp1)*(1. - r_t) )
-			
-			DO i = 1,nx
-				e21 = phi_2(i) - phi_1(i)
-				e32 = phi_3(i) - phi_2(i)
-				coef(1,i) = k1*(rp1*e21 - e32)
-				coef(2,i) = k2*(e32 - rp*e21)
-				phi_es(i) = phi_3(i) - k3*(rp1*e21 - e32) - k4*(e32 - rp*e21)
-			END DO
-
-		END IF
+				DO i = 1,nx
+					e21 = phi_2(i) - phi_1(i)
+					e32 = phi_3(i) - phi_2(i)
+					coef(1,i) = k1*(rp1*e21 - e32)
+					coef(2,i) = k2*(e32 - rp*e21)
+					phi_es(i) = phi_3(i) - k3*(rp1*e21 - e32) - k4*(e32 - rp*e21)
+				END DO
+			CASE DEFAULT
+				WRITE(*,*) "Error: not wriiten yet!"
+				STOP
+		END SELECT
 
 	END SUBROUTINE Coef_2
 
@@ -208,7 +201,7 @@ CONTAINS
 
 		INTEGER :: errorFlag, i, j, ratio
 		REAL, ALLOCATABLE :: arr(:), phi(:,:)
-		REAL :: r_x, matR(6,6), invR(6,6)
+		REAL :: matR(6,6), invR(6,6)
 		CHARACTER(LEN=20) :: fileName
 
 		IF (refine /= "m") THEN
@@ -255,7 +248,6 @@ CONTAINS
 		END DO
 
 		! Construct matrix of refinement ratios
-		r_x = 1./2.
 		matR(1,:) = 1.
 		matR(2,1) = 1.;      matR(2,2) = r_x;     matR(2,3) = r_t
 		matR(2,4) = r_x*r_t; matR(2,5) = r_x*r_x; matR(2,6) = r_t*r_t

@@ -4,58 +4,27 @@ MODULE Refinement_Tools
 
 CONTAINS
 
-	SUBROUTINE RefineLevel(level)
+	SUBROUTINE RefineLevel(move)
 
 		IMPLICIT NONE
 
-		CHARACTER(LEN=4), INTENT(IN) :: level
+		CHARACTER(LEN=4), INTENT(IN) :: move
 
-		IF (level == "next") THEN
-			IF (refine == "c") THEN
-				nx = nx*2
-				dx = length/nx
-				dt = sigma*dx/a_adv
-			ELSE IF (refine == "t") THEN
+		SELECT CASE (move)
+			CASE ("next")
+				dx = dx*r_x
 				dt = dt*r_t
 				sigma = a_adv*dt/dx
-			ELSE IF (refine == "x") THEN
-				nx = nx*2
-				dx = length/nx
-				sigma = a_adv*dt/dx
-			ELSE IF (refine == "m") THEN
-				nx = nx*2
-				dx = length/nx
-				dt = dt*r_t
-				sigma = a_adv*dt/dx
-			ELSE
-				WRITE(*,*) "Error: refine can only be 'c', 't' or 'x'!"
-				STOP
-			END IF
-		ELSE IF (level == "prev") THEN
-			IF (refine == "c") THEN
-				nx = nx/2
-				dx = length/nx
-				dt = sigma*dx/a_adv
-			ELSE IF (refine == "t") THEN
+				nx = INT(x_f/dx)
+			CASE ("prev")
+				dx = dx/r_x
 				dt = dt/r_t
 				sigma = a_adv*dt/dx
-			ELSE IF (refine == "x") THEN
-				nx = nx/2
-				dx = length/nx
-				sigma = a_adv*dt/dx
-			ELSE IF (refine == "m") THEN
-				nx = nx/2
-				dx = length/nx
-				dt = dt/r_t
-				sigma = a_adv*dt/dx
-			ELSE
-				WRITE(*,*) "Error: refine can only be 'c', 't' or 'x'!"
+				nx = INT(x_f/dx)
+			CASE DEFAULT
+				WRITE(*,*) "Error: move can only be 'next' or 'prev'!"
 				STOP
-			END IF
-		ELSE
-			WRITE(*,*) "Error: level can only be 'next' or 'prev'!"
-			STOP
-		END IF
+		END SELECT
 			
 	END SUBROUTINE RefineLevel
 

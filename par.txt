@@ -1,17 +1,16 @@
 &inputs
 ! Higher precision: a_adv as dependent variable
-! Without source: w_frac = 1.
-	a_adv = 0.4
-	length = 1.
-	t_f = 2.5
-	nx_i = 10
-	sigma_i = 0.4
-	r_t = 0.6
-	w_frac = 1.
-	pt = 4
-	p_exp = 1
-	init = "gauss"
-	numSch = "BW"
-	refine = "m"
+	x_f = 1.
+	t_f = 2.
+	nx_i = 8
+	sigma_i = 0.5
+	a_adv = 0.5
+	w_frac = 1.       ! without source: 1.
+	r_x = 0.5
+	r_t = 0.49
+	pt = 5
+	init = "cos"
+	numSch = "RK"
 	study = "coef_5"
+	p_exp = 2         ! used for coef_2
 /

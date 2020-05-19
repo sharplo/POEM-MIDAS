@@ -20,14 +20,17 @@ CONTAINS
 
 		DO i = 1,n
 			
-			IF (Rel .EQV. .FALSE.) THEN
-				err_i = abs(arr_f(i) - arr_i(i))
-			ELSE IF ( (Rel .EQV. .TRUE.) .AND. (arr_i(i) /= 0.) ) THEN
-				err_i = abs( (arr_f(i) - arr_i(i) ) / arr_i(i) )
-			ELSE
-				WRITE(*,*) "Error: devided by 0!"
-				STOP
-			END IF
+			SELECT CASE (Rel)
+				CASE (.FALSE.)
+					err_i = ABS(arr_f(i) - arr_i(i))
+				CASE (.TRUE.)
+					IF (arr_i(i) /= 0.) THEN
+						err_i = ABS( (arr_f(i) - arr_i(i) ) / arr_i(i) )
+					ELSE
+						WRITE(*,*) "Error: devided by 0!"
+						STOP
+					END IF
+			END SELECT
 			
 			errL1 = errL1 + err_i
 			errL2 = errL2 + err_i*err_i
@@ -38,7 +41,7 @@ CONTAINS
 
 		END DO
 		errL1 = errL1/n
-		errL2 = sqrt(errL2/n)
+		errL2 = SQRT(errL2/n)
 
 		ErrorNorms(1) = errL1; ErrorNorms(2) = errL2;
 		ErrorNorms(3) = errInf; ErrorNorms(4) = REAL(errInfLoc)

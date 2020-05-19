@@ -14,12 +14,12 @@ CONTAINS
 		REAL :: discErr(4)
 		REAL, ALLOCATABLE :: exSol(:), phi(:), errArr(:,:), locArr(:,:)
 		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=8) :: label2(2), label4(4)
-		CHARACTER(LEN=14) :: fileName
+		CHARACTER(LEN=10) :: axes(2), label1(1), label3(3)
+		CHARACTER(LEN=20) :: fileName
 
 		sigma = sigma_i
 		nx = nx_i
-		dx = length/nx
+		dx = x_f/nx
 		dt = sigma*dx/a_adv
 
 		ALLOCATE(errArr(4,pt), locArr(2,pt), STAT=errorFlag)
@@ -59,7 +59,7 @@ CONTAINS
 			locArr(2,i) = (discErr(4)-1.)*dx
 		
 			WRITE(*,"(3(A,1X,E13.6,1X))") &
-				"L1 = ", discErr(1), "L2 = ", discErr(2), "L8 = ", discErr(3)
+				"L1 =", discErr(1), "L2 =", discErr(2), "L8 =", discErr(3)
 
 			DEALLOCATE(exSol, phi, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -73,10 +73,12 @@ CONTAINS
 
 		END DO
 	
-		label4(1) = "dt"; label4(2) = "L1"; label4(3) = "L2"; label4(4) = "L8"
-		label2(1) = "dt"; label2(2) = "L8"
-		CALL PlotFigure(3, "XErr.dat", "log(dt)", "log(error)", label4, errArr)
-		CALL PlotFigure(4, "XLoc.dat", "log(dt)", "x", label2, locArr)
+		axes(1) = "log(dt)"; axes(2) = "log(error)"
+		label3(1) = "L1"; label3(2) = "L2"; label3(3) = "L8"
+		CALL PlotFigure(3, "XErr.dat", "", axes, label3, errArr)
+		axes(2) = "x"
+		label1(1) = "L8"
+		CALL PlotFigure(4, "XLoc.dat", "", axes, label1, locArr)
 
 	END SUBROUTINE NormalGRS
 	
@@ -90,12 +92,12 @@ CONTAINS
 		REAL, ALLOCATABLE :: exSol(:), phi_1(:), phi_es(:), &
 			errArr(:,:), locArr(:,:), esArr(:,:)
 		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=8) :: label2(2), label4(4)
+		CHARACTER(LEN=10) :: axes(2), label1(1), label3(3)
 		CHARACTER(LEN=20) :: fileName
 
 		sigma = sigma_i
 		nx = nx_i
-		dx = length/nx
+		dx = x_f/nx
 		dt = sigma*dx/a_adv
 
 		ALLOCATE(errArr(4,pt), locArr(2,pt), esArr(4,pt), STAT=errorFlag)
@@ -117,21 +119,22 @@ CONTAINS
 
 			! Read exact solution from file
 			WRITE(fileName, "(A,I0.2,A)") "exSol-",  i, ".dat"
-			exSol(:) = ReadSol(2, fileName, nx)
+			exSol(:) = ReadSol(1, fileName, nx)
 			
 			! Read approximate solution from file
 			WRITE(fileName, "(A,I0.2,A)") "appSol-",  i, ".dat"
-			phi_1(:) = ReadSol(1, fileName, nx)
+			phi_1(:) = ReadSol(2, fileName, nx)
 		
 			! Read estimated exact solution from file
-			IF (study == "richex") THEN
-				WRITE(fileName, "(A,I0.2,A)") "richSol-",  i, ".dat"
-			ELSE IF (study == "coef_2") THEN
-				WRITE(fileName, "(A,I0.2,A)") "coefSol-",  i, ".dat"
-			ELSE IF (study == "coef_5") THEN
-				WRITE(fileName, "(A,I0.2,A)") "coef5Sol-",  i, ".dat"
-			END IF
-			phi_es(:) = ReadSol(1, fileName, nx)
+			SELECT CASE (study)
+				CASE ("richex")
+					WRITE(fileName, "(A,I0.2,A)") "richSol-",  i, ".dat"
+				CASE ("coef_2")
+					WRITE(fileName, "(A,I0.2,A)") "coefSol_2-",  i, ".dat"
+				CASE ("coef_5")
+					WRITE(fileName, "(A,I0.2,A)") "coefSol_5-",  i, ".dat"
+			END SELECT
+			phi_es(:) = ReadSol(3, fileName, nx)
 			
 			! Calculate the difference between approximate and estimated exact solution
 			discErr(:) = ErrorNorms(nx, phi_1, phi_es, .FALSE.)
@@ -153,7 +156,7 @@ CONTAINS
 			esArr(4,i) = LOG10(esErr(3))
 
 			WRITE(*,"(3(A,1X,E13.6,1X))") &
-				"L1 = ", discErr(1), "L2 = ", discErr(2), "L8 = ", discErr(3)
+				"L1 =", discErr(1), "L2 =", discErr(2), "L8 =", discErr(3)
 
 			DEALLOCATE(exSol, phi_1, phi_es, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -167,13 +170,16 @@ CONTAINS
 
 		END DO
 	
-		label4(1) = "dt"; label4(2) = "L1"; label4(3) = "L2"; label4(4) = "L8"
-		label2(1) = "dt"; label2(2) = "L8"
-		CALL PlotFigure(9, "XErr.dat", "log(dt)", "log(error)", label4, errArr)
-		CALL PlotFigure(10, "XLoc.dat", "log(dt)", "x", label2, locArr)
+		axes(1) = "log(dt)"; axes(2) = "log(error)"
+		label3(1) = "L1"; label3(2) = "L2"; label3(3) = "L8"
+		CALL PlotFigure(4, "XErr.dat", "", axes, label3, errArr)
+		axes(1) = "x"
+		label1(1) = "L8"
+		CALL PlotFigure(7, "XLoc.dat", "", axes, label1, locArr)
 		
-		label4(1) = "dt"; label4(2) = "L1-e"; label4(3) = "L2-e"; label4(4) = "L8-e"
-		CALL PlotFigure(13, "esErr.dat", "log(dt)", "log(error)", label4, esArr)
+		axes(2) = "log(error)"
+		label3(1) = "L1-e"; label3(2) = "L2-e"; label3(3) = "L8-e"
+		CALL PlotFigure(8, "esErr.dat", "", axes, label3, esArr)
 
 	END SUBROUTINE EstimGRS
 

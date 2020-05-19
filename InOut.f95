@@ -5,19 +5,19 @@ MODULE Input_Output
 	REAL, PARAMETER :: Pi = 4.*ATAN(1.)
 
 	INTEGER :: nx_i, pt, nx
-	REAL :: a_adv, length, t_f, sigma_i, r_t, sigma, dx, dt, k, w
+	REAL :: a_adv, x_f, t_f, sigma_i, r_x, r_t, sigma, dx, dt, k, w
 	CHARACTER(LEN=5) :: init
 	CHARACTER(LEN=2) :: numSch
 	CHARACTER :: refine
 
 CONTAINS
 
-	SUBROUTINE PlotFigure(fileUnit, fileName, xLabel, yLabel, lineLabel, arr)
+	SUBROUTINE PlotFigure(fileUnit, fileName, title, axisLabel, lineLabel, arr)
 		
 		IMPLICIT NONE
 		
 		INTEGER, INTENT(IN) :: fileUnit
-		CHARACTER(LEN=*), INTENT(IN) :: fileName, xLabel, yLabel, lineLabel(:)
+		CHARACTER(LEN=*), INTENT(IN) :: fileName, title, axisLabel(2), lineLabel(:)
 		REAL, INTENT(IN) :: arr(:,:)
 
 		INTEGER :: errorFlag, d1, d2, i, j
@@ -35,18 +35,19 @@ CONTAINS
 			STOP
 		END IF
 		
-		! Write labels
-		WRITE(fileUnit,"(A, 1X, A)") TRIM(xLabel), TRIM(yLabel)
-		WRITE(fileUnit,"(A, $)") TRIM(lineLabel(1))
-		DO i = 2,d1
+		! Write title and labels
+		WRITE(fileUnit,"(A)") TRIM(title) ! title
+		WRITE(fileUnit,"(A,1X,A)") TRIM(axisLabel(1)), TRIM(axisLabel(2)) ! x,y-axis
+		WRITE(fileUnit,"(A, $)") TRIM(axisLabel(1)) ! x-axis
+		DO i = 1, d1-1
 			WRITE(fileUnit,"(1X, A, $)") TRIM(lineLabel(i))
 		END DO
 		WRITE(fileUnit, "(A)")
 		
 		! Write data
-		DO j = 1,d2 
+		DO j = 1, d2 
 			WRITE(fileUnit,"(E21.14, $)") arr(1,j)
-			DO i = 2,d1
+			DO i = 2, d1
 				WRITE(fileUnit, "(1X, E21.14, $)") arr(i,j)
 			END DO
 			WRITE(fileUnit, "(A)") 
@@ -92,9 +93,10 @@ CONTAINS
 		! Skip two rows of labels
 		READ(fileUnit, *)
 		READ(fileUnit, *)
+		READ(fileUnit, *)
 		
 		! Read 2nd column of data
-		DO j = 1,d1 
+		DO j = 1, d1
 			READ(fileUnit, "(E21.14)", ADVANCE="NO") temp
 			READ(fileUnit, "(1X, E21.14)") ReadSol(j)
 		END DO

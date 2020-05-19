@@ -12,12 +12,12 @@ CONTAINS
 
 		REAL, ALLOCATABLE :: phi_es(:), p_es(:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=8) :: label2(2), label4(4)
+		CHARACTER(LEN=10) :: axes(2), label(1)
 		CHARACTER(LEN=20) :: fileName
 
 		sigma = sigma_i
 		nx = nx_i
-		dx = length/nx
+		dx = x_f/nx
 		dt = sigma*dx/a_adv
 
 		DO i = 1, pt
@@ -41,16 +41,18 @@ CONTAINS
 				solArr(1,j) = REAL(j-1)*dx
 				solArr(2,j) = phi_es(j)
 			END DO
-			label2(1) = "x_i"; label2(2) = "richSol"
-			CALL PlotFigure(4, fileName, "x", "phi", label2, solArr)	
+			axes(1) = "x"; axes(2) = "phi"
+			label(1) = "rich"
+			CALL PlotFigure(1, fileName, "", axes, label, solArr)	
 			
 			! Write estimated order p on file
 			WRITE(fileName, "(A,I0.2,A)") "p_es-", i, ".dat"
 			DO j = 1,nx
 				solArr(2,j) = p_es(j)
 			END DO
-			label2(1) = "x_i"; label2(2) = "p_es"
-			CALL PlotFigure(4, fileName, "x", "p_es", label2, solArr)	
+			axes(2) = "p_es"
+			label(1) = "p_es"
+			CALL PlotFigure(2, fileName, "", axes, label, solArr)	
 			
 			DEALLOCATE(phi_es, p_es, solArr, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -74,12 +76,12 @@ CONTAINS
 	
 		REAL, ALLOCATABLE :: phi_es(:), coef(:,:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=8) :: label2(2)
+		CHARACTER(LEN=10) :: axes(2), label(1)
 		CHARACTER(LEN=20) :: fileName
 
 		sigma = sigma_i
 		nx = nx_i
-		dx = length/nx
+		dx = x_f/nx
 		dt = sigma*dx/a_adv
 
 		DO i = 1, pt
@@ -97,30 +99,30 @@ CONTAINS
 			CALL Coef_2(i, p_exp, phi_es, coef)
 			
 			! Write estimated exact solution on file
-			WRITE(fileName, "(A,I0.2,A)") "coefSol-", i, ".dat"
+			WRITE(fileName, "(A,I0.2,A)") "coefSol_2-", i, ".dat"
 			DO j = 1,nx
 				solArr(1,j) = REAL(j-1)*dx
 				solArr(2,j) = phi_es(j)
 			END DO
-			label2(1) = "x_i"; label2(2) = "coefSol"
-			CALL PlotFigure(4, fileName, "x", "phi", label2, solArr)	
+			axes(1) = "x"; axes(2) = "phi"
+			label(1) = "coef_2"
+			CALL PlotFigure(1, fileName, "", axes, label, solArr)	
 			
 			! Write coefficients on file
 			WRITE(fileName, "(A,I0.2,A)") "c1-", i, ".dat"
 			DO j = 1,nx
 				solArr(2,j) = coef(1,j)
 			END DO
-			label2(1) = "x_i"
-			WRITE(label2(2), "(A,I1,A,I1)") "c", p_exp, "*dt^", p_exp
-			CALL PlotFigure(7, fileName, "x", "coef", label2, solArr)	
+			axes(2) = "C*dxdt"
+			WRITE(label(1), "(A,I1,A,I1)") "c", p_exp, "*dt^", p_exp
+			CALL PlotFigure(2, fileName, "", axes, label, solArr)	
 			
 			WRITE(fileName, "(A,I0.2,A)") "c2-", i, ".dat"
 			DO j = 1,nx
 				solArr(2,j) = coef(2,j)
 			END DO
-			label2(1) = "x_i"
-			WRITE(label2(2), "(A,I1,A,I1)") "c", p_exp+1, "*dt^", p_exp+1
-			CALL PlotFigure(8, fileName, "x", "coef", label2, solArr)	
+			WRITE(label(1), "(A,I1,A,I1)") "c", p_exp+1, "*dt^", p_exp+1
+			CALL PlotFigure(3, fileName, "x", axes, label, solArr)	
 			
 			DEALLOCATE(phi_es, coef, solArr, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -142,7 +144,7 @@ CONTAINS
 
 		REAL, ALLOCATABLE :: coef(:,:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=8) :: label2(2), label6(6)
+		CHARACTER(LEN=10) :: axes(2), label1(1), label5(5)
 		CHARACTER(LEN=20) :: fileName
 		CHARACTER(LEN=2) :: sub(5)
 
@@ -150,7 +152,7 @@ CONTAINS
 
 		sigma = sigma_i
 		nx = nx_i
-		dx = length/nx
+		dx = x_f/nx
 		dt = sigma*dx/a_adv
 
 		DO i = 1, pt
@@ -168,29 +170,30 @@ CONTAINS
 			CALL Coef_5(i, coef)
 
 			! Write estimated exact solution on file
-			WRITE(fileName, "(A,I0.2,A)") "coef5Sol-", i, ".dat"
+			WRITE(fileName, "(A,I0.2,A)") "coefSol_5-", i, ".dat"
 			DO j = 1,nx
 				solArr(1,j) = REAL(j-1)*dx
 				solArr(2,j) = coef(1,j)
 				coef(1,j) = solArr(1,j)
 			END DO
-			label2(1) = "x_i"; label2(2) = "coef5Sol"
-			CALL PlotFigure(1, fileName, "x", "phi", label2, solArr)	
+			axes(1) = "x"; axes(2) = "phi"
+			label1(1) = "coef_5"
+			CALL PlotFigure(1, fileName, "", axes, label1, solArr)	
 			
 			! Write coefficients on file
+			axes(2) = "C*dxdt"
 			DO j = 1, 5
 				WRITE(fileName, "(A,A,A,I0.2,A)") "c", sub(j), "-", i, ".dat"
 				solArr(2,:) = coef(j+1,:)
-				label2(2) = sub(j)
-				CALL PlotFigure(j+6, fileName, "x", "coef", label2, solArr)
+				label1(1) = sub(j)
+				CALL PlotFigure(j+6, fileName, "", axes, label1, solArr)
 			END DO
 			
 			WRITE(fileName, "(A,I0.2,A)") "cAll-", i, ".dat"
-			label6(1) = "x_i"
 			DO j = 1, 5
-				label6(j+1) = sub(j)
+				label5(j) = sub(j)
 			END DO
-			CALL PlotFigure(2, fileName, "x", "coef", label6, coef)	
+			CALL PlotFigure(2, fileName, "", axes, label5, coef)	
 			
 			DEALLOCATE(coef, solArr, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN

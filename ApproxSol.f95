@@ -13,12 +13,12 @@ CONTAINS
 
 		REAL, ALLOCATABLE :: phi(:), exSol(:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=8) :: label2(2)
-		CHARACTER(LEN=14) :: fileName
+		CHARACTER(LEN=10) :: axes(2), label1(1)
+		CHARACTER(LEN=20) :: fileName
 
 		sigma = sigma_i
 		nx = nx_i
-		dx = length/nx
+		dx = x_f/nx
 		dt = sigma*dx/a_adv
 
 		WRITE(*,"(A,1X,I5,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
@@ -48,6 +48,8 @@ CONTAINS
 				CALL BeamWarming(phi)
 			ELSE IF (numSch == "RK") THEN
 				CALL RK2_U2(phi)
+			ELSE IF (numSch == "EU") THEN
+				CALL EU_U1(phi)
 			ELSE
 				WRITE(*,*) "Error: numSch has no this option!"
 				STOP
@@ -59,8 +61,9 @@ CONTAINS
 				solArr(1,j) = REAL(j-1)*dx
 				solArr(2,j) = phi(j)
 			END DO
-			label2(1) = "x_i"; label2(2) = "appSol"
-			CALL PlotFigure(1, fileName, "x", "phi", label2, solArr)	
+			axes(1) = "x"; axes(2) = "phi"
+			label1(1) = "approx"
+			CALL PlotFigure(1, fileName, "", axes, label1, solArr)
 			
 			! Computep exact solution (or manufactured solution) at t_f
 			CALL ExactSolution(t_f, exSol)
@@ -70,8 +73,8 @@ CONTAINS
 			DO j = 1,nx
 				solArr(2,j) = exSol(j)
 			END DO
-			label2(1) = "x_i"; label2(2) = "exSol"
-			CALL PlotFigure(2, fileName, "x", "phi", label2, solArr)
+			label1(1) = "exact"
+			CALL PlotFigure(2, fileName, "", axes, label1, solArr)
 			
 			DEALLOCATE(phi, exSol, solArr, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
