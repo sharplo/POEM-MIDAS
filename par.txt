@@ -10,7 +10,7 @@
 	r_t = 0.5
 	pt = 10
 	init = "cos"
-	numSch = "EU"
+	numSch = "BW"
 	study = "coef_2"
 	p_exp = 1         ! used for coef_2
 /

@@ -116,4 +116,5 @@ Plot_Compare("d1-05.dat", "d2-05.dat", "d1d2-05")
 Plot_Compare("d1-07.dat", "d2-07.dat", "d1d2-07")
 Plot_Compare("d1-10.dat", "d2-10.dat", "d1d2-10")
 Plot_Compare("exSol-05.dat", "coefSol_2-05.dat", "phi")
-
+Plot_Line("esErr.dat")
+Plot_LineSlope("esErr.dat")

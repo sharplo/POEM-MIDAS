@@ -16,6 +16,7 @@ CONTAINS
 		CHARACTER(LEN=10) :: axes(2), label(2)
 		CHARACTER(LEN=20) :: fileName, title
 		CHARACTER :: coefName
+		CHARACTER :: increName
 
 		sigma = sigma_i
 		nx = nx_i
@@ -43,8 +44,10 @@ CONTAINS
 			SELECT CASE (refine)
 				CASE ("t")
 					coefName = "c"
+					increName = "t"
 				CASE ("c")
 					coefName = "d"
+					increName = "x"
 			END SELECT
 
 			! Read coefficient from file
@@ -76,8 +79,8 @@ CONTAINS
 
 		WRITE(title, "(A,F4.2,A,F4.2)") "r_x=", r_x, ",r_t=", r_t
 		axes(1) = "log(dt)"; axes(2) = "log(L2)"
-		WRITE(label(1), "(A,I1,A,I1)") coefName, p_exp, "dt", p_exp
-		WRITE(label(2), "(A,I1,A,I1)") coefName, p_exp+1, "dt", p_exp+1
+		WRITE(label(1), "(A,I1,2A,I1)") coefName, p_exp, "d", increName, p_exp
+		WRITE(label(2), "(A,I1,2A,I1)") coefName, p_exp+1, "d", increName, p_exp+1
 		CALL PlotFigure(3, "norm.dat", title, axes, label, norm)
 		
 	END SUBROUTINE CoefNorm_2
