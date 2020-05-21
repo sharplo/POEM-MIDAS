@@ -54,7 +54,7 @@ CONTAINS
 
 		REAL, INTENT(INOUT) :: phi(:)
 
-		INTEGER :: n, nTStep, i, errorFlag
+		INTEGER :: n, nt, i, errorFlag
 		REAL, ALLOCATABLE :: solArr(:,:)
 		REAL :: time, temp
 		CHARACTER(3) :: label(6)
@@ -66,31 +66,31 @@ CONTAINS
 			STOP
 		END IF
 
-		time = 0; nTStep = 0
+		time = 0; nt = 0
 		DO WHILE(time < t_f - dt)
 
 			phi(:) = phi(:) + BWupdate(phi, time)
 			time = time + dt
-			nTStep = nTStep + 1
+			nt = nt + 1
 
 !			IF (time >= 0.2*t_f .AND. time < 0.2*t_f+dt) THEN
-!				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
+!				WRITE(*,*) "Time step", nt, "time", time, "phi(4)", phi(4)
 !				DO i = 1,n
 !					solArr(1,i) = REAL(i-1)*dx
 !					solArr(2,i) = phi(i)
 !				END DO
 !			ELSE IF (time >= 0.4*t_f .AND. time < 0.4*t_f+dt) THEN
-!				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
+!				WRITE(*,*) "Time step", nt, "time", time, "phi(4)", phi(4)
 !				DO i = 1,n
 !					solArr(3,i) = phi(i)
 !				END DO
 !			ELSE IF (time >= 0.6*t_f .AND. time < 0.6*t_f+dt) THEN
-!				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
+!				WRITE(*,*) "Time step", nt, "time", time, "phi(4)", phi(4)
 !				DO i = 1,n
 !					solArr(4,i) = phi(i)
 !				END DO
 !			ELSE IF (time >= 0.8*t_f .AND. time < 0.8*t_f+dt) THEN
-!				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
+!				WRITE(*,*) "Time step", nt, "time", time, "phi(4)", phi(4)
 !				DO i = 1,n
 !					solArr(5,i) = phi(i)
 !				END DO
@@ -106,13 +106,13 @@ CONTAINS
 		! Stop at t_f in exact
 		phi(:) = phi(:) + BWupdate(phi, time)
 		time = time + dt
-		nTStep = nTStep + 1
+		nt = nt + 1
 
 		! Change back to original settings
 		dt = temp
 		sigma = a_adv*dt/dx
 
-!		WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
+!		WRITE(*,*) "Time step", nt, "time", time, "phi(4)", phi(4)
 !		DO i = 1,n
 !			solArr(6,i) = phi(i)
 !		END DO
@@ -121,7 +121,7 @@ CONTAINS
 !		label(5) = "T4"; label(6) = "T5"
 !		CALL PlotFigure(1, "phi_T.dat", "x", "phi", label, solArr)
 		WRITE(*,"(A,1X,I6,1X,A,1X,F18.16)") &
-			"After number of time steps", nTStep, "the time is", time
+			"After number of time steps", nt, "the time is", time
 
 	END SUBROUTINE BeamWarming
 
@@ -156,58 +156,29 @@ CONTAINS
 
 		REAL, INTENT(INOUT) :: phi(:)
 
-		INTEGER :: n, nTStep, i, errorFlag
-		REAL, ALLOCATABLE :: old(:), solArr(:,:)
+		INTEGER :: n, nt, errorFlag
+		REAL, ALLOCATABLE :: old(:)
 		REAL :: time, temp
-		CHARACTER(3) :: label(6)
 
 		n = SIZE(phi,1)
-		ALLOCATE(old(n), solArr(6,n), STAT=errorFlag)
+		ALLOCATE(old(n), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
-			WRITE(*,*) "Error: Could not allocate old, solArr!"
+			WRITE(*,*) "Error: Could not allocate old!"
 			STOP
 		END IF
 		
-		time = 0; nTStep = 0
+		time = 0; nt = 0
 		DO WHILE(time < t_f - dt)
-
 			old(:) = phi(:)
 			phi(:) = old(:) + 0.5*dt*U2(phi)
 			phi(:) = old(:) + dt*U2(phi)
 			time = time + dt
-			nTStep = nTStep + 1
-
-!			IF (time >= 0.2*t_f .AND. time < 0.2*t_f+dt) THEN
-!				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
-!				DO i = 1,n
-!					solArr(1,i) = REAL(i-1)*dx
-!					solArr(2,i) = phi(i)
-!				END DO
-!			ELSE IF (time >= 0.4*t_f .AND. time < 0.4*t_f+dt) THEN
-!				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
-!				DO i = 1,n
-!					solArr(3,i) = phi(i)
-!				END DO
-!			ELSE IF (time >= 0.6*t_f .AND. time < 0.6*t_f+dt) THEN
-!				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
-!				DO i = 1,n
-!					solArr(4,i) = phi(i)
-!				END DO
-!			ELSE IF (time >= 0.8*t_f .AND. time < 0.8*t_f+dt) THEN
-!				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
-!				DO i = 1,n
-!					solArr(5,i) = phi(i)
-!				END DO
-!			END IF
-
+			nt = nt + 1
 		END DO
 
 		! Tiny time difference from t_f
 		temp = dt
 		dt = t_f - time
-		IF (dt /= 0) THEN
-			print*, "dt_last=", dt, "dt_old=", temp
-		end if
 		sigma = a_adv*dt/dx
 
 		! Stop at t_f in exact
@@ -215,22 +186,14 @@ CONTAINS
 		phi(:) = old(:) + 0.5*dt*U2(phi)
 		phi(:) = old(:) + dt*U2(phi)
 		time = time + dt
-		nTStep = nTStep + 1
+		nt = nt + 1
 
 		! Change back to original settings
 		dt = temp
 		sigma = a_adv*dt/dx
 
-!		WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
-!		DO i = 1,n
-!			solArr(6,i) = phi(i)
-!		END DO
-!		
-!		label(1) = "x_i"; label(2) = "T1"; label(3) = "T2"; label(4) = "T3"
-!		label(5) = "T4"; label(6) = "T5"
-!		CALL PlotFigure(1, "phi_T.dat", "x", "phi", label, solArr)
 		WRITE(*,"(A,1X,I6,1X,A,1X,F18.16)") &
-			"After number of time steps", nTStep, "the time is", time
+			"After number of time steps", nt, "the time is", time
 
 	END SUBROUTINE RK2_U2
 
@@ -264,77 +227,32 @@ CONTAINS
 
 		REAL, INTENT(INOUT) :: phi(:)
 
-		INTEGER :: n, nTStep, i, errorFlag
-		REAL, ALLOCATABLE :: solArr(:,:)
+		INTEGER :: nt
 		REAL :: time, temp
-		CHARACTER(3) :: label(6)
 
-		n = SIZE(phi,1)
-		ALLOCATE(solArr(6,n), STAT=errorFlag)
-		IF (errorFlag /= 0) THEN
-			WRITE(*,*) "Error: Could not allocate solArr!"
-			STOP
-		END IF
-		
-		time = 0; nTStep = 0
+		time = 0; nt = 0
 		DO WHILE(time < t_f - dt)
-
 			phi(:) = phi(:) + dt*U1(phi)
 			time = time + dt
-			nTStep = nTStep + 1
-
-!			IF (time >= 0.2*t_f .AND. time < 0.2*t_f+dt) THEN
-!				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
-!				DO i = 1,n
-!					solArr(1,i) = REAL(i-1)*dx
-!					solArr(2,i) = phi(i)
-!				END DO
-!			ELSE IF (time >= 0.4*t_f .AND. time < 0.4*t_f+dt) THEN
-!				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
-!				DO i = 1,n
-!					solArr(3,i) = phi(i)
-!				END DO
-!			ELSE IF (time >= 0.6*t_f .AND. time < 0.6*t_f+dt) THEN
-!				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
-!				DO i = 1,n
-!					solArr(4,i) = phi(i)
-!				END DO
-!			ELSE IF (time >= 0.8*t_f .AND. time < 0.8*t_f+dt) THEN
-!				WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
-!				DO i = 1,n
-!					solArr(5,i) = phi(i)
-!				END DO
-!			END IF
-
+			nt = nt + 1
 		END DO
 
 		! Tiny time difference from t_f
 		temp = dt
 		dt = t_f - time
-		IF (dt /= 0) THEN
-			print*, "dt_last=", dt, "dt_old=", temp
-		end if
 		sigma = a_adv*dt/dx
 
 		! Stop at t_f in exact
 		phi(:) = phi(:) + dt*U1(phi)
 		time = time + dt
-		nTStep = nTStep + 1
+		nt = nt + 1
 
 		! Change back to original settings
 		dt = temp
 		sigma = a_adv*dt/dx
 
-!		WRITE(*,*) "Time step", nTStep, "time", time, "phi(4)", phi(4)
-!		DO i = 1,n
-!			solArr(6,i) = phi(i)
-!		END DO
-!		
-!		label(1) = "x_i"; label(2) = "T1"; label(3) = "T2"; label(4) = "T3"
-!		label(5) = "T4"; label(6) = "T5"
-!		CALL PlotFigure(1, "phi_T.dat", "x", "phi", label, solArr)
 		WRITE(*,"(A,1X,I6,1X,A,1X,F18.16)") &
-			"After number of time steps", nTStep, "the time is", time
+			"After number of time steps", nt, "the time is", time
 
 	END SUBROUTINE EU_U1
 

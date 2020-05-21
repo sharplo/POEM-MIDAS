@@ -81,6 +81,15 @@ PROGRAM Advection_1D
 
 		CASE ("coef_2")
 	
+			IF (refine == "t") THEN
+				study = "sysC2"
+			ELSE IF (refine == "c") THEN
+				study = "sysD2"
+			ELSE
+				WRITE(*,*) "Error: not written yet!"
+				STOP
+			END IF
+			
 			pt = pt + 2 ! calculate 2 more levels for extrapolation
 			WRITE(*,"(A)") "Calculate Approximate Solutions"
 			WRITE(*,"(A)") "----------------------------------------------------------&
@@ -91,7 +100,7 @@ PROGRAM Advection_1D
 			WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
 			WRITE(*,"(A)") "----------------------------------------------------------&
 				--------------------------------"
-			CALL CoefSolution(p_exp)
+			CALL CoefSolution_2(p_exp, study)
 
 			WRITE(*,"(A)") "Grid Refinement Studies"
 			WRITE(*,"(A)") "where errors are calculated from &
@@ -103,9 +112,14 @@ PROGRAM Advection_1D
 			WRITE(*,"(A)") "Analysis of Coefficients"
 			WRITE(*,"(A)") "----------------------------------------------------------&
 				--------------------------------"
-			CALL CoefNorm(p_exp)
+			CALL CoefNorm_2(p_exp)
 
 		CASE ("coef_5")
+			
+			IF (refine /= "m") THEN
+				WRITE(*,*) "Error: coef_5 admits only 'm'!"
+				STOP
+			END IF
 	
 			pt = pt + 5 ! calculate 2 more levels for extrapolation
 			WRITE(*,"(A)") "Calculate Approximate Solutions"

@@ -129,9 +129,9 @@ CONTAINS
 			SELECT CASE (study)
 				CASE ("richex")
 					WRITE(fileName, "(A,I0.2,A)") "richSol-",  i, ".dat"
-				CASE ("coef_2")
+				CASE ("sysC2", "sysD2")
 					WRITE(fileName, "(A,I0.2,A)") "coefSol_2-",  i, ".dat"
-				CASE ("coef_5")
+				CASE ("sysC5")
 					WRITE(fileName, "(A,I0.2,A)") "coefSol_5-",  i, ".dat"
 			END SELECT
 			phi_es(:) = ReadSol(3, fileName, nx)

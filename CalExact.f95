@@ -83,23 +83,6 @@ CONTAINS
 		CALL RefineLevel("prev")
 	
 		SELECT CASE (refine)
-			CASE ("c", "x")
-				DO i = 1,nx
-					e21 = phi_2((i-1)*2+1) - phi_1(i)
-					e32 = phi_3((i-1)*4+1) - phi_2((i-1)*2+1)
-					IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) &
-						.OR. (e21 > 0 .AND. e32 <= 0)) THEN
-						p_es(i) = 2.
-					ELSE
-						p_es(i) = -LOG10(e32/e21)
-					END IF
-					IF (p_es(i) < 0.5) THEN
-						p_es(i) = 0.5
-					ELSE IF (p_es(i) > 2.5) THEN
-						p_es(i) = 2.5
-					END IF
-					phi_es(i) = phi_1(i) - e21/(1./2.**p_es(i) - 1.)
-				END DO
 			CASE ("t")			
 				DO i = 1,nx
 					e21 = phi_2(i) - phi_1(i)
@@ -117,6 +100,23 @@ CONTAINS
 					END IF
 					rp = r_t**p_es(i)
 					phi_es(i) = phi_3(i) + e32*rp/(1. - rp)
+				END DO
+			CASE ("c", "x", "m")
+				DO i = 1,nx
+					e21 = phi_2((i-1)*2+1) - phi_1(i)
+					e32 = phi_3((i-1)*4+1) - phi_2((i-1)*2+1)
+					IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) &
+						.OR. (e21 > 0 .AND. e32 <= 0)) THEN
+						p_es(i) = 2.
+					ELSE
+						p_es(i) = -LOG10(e32/e21)
+					END IF
+					IF (p_es(i) < 0.5) THEN
+						p_es(i) = 0.5
+					ELSE IF (p_es(i) > 2.5) THEN
+						p_es(i) = 2.5
+					END IF
+					phi_es(i) = phi_3((i-1)*4+1) - e21/(1./2.**p_es(i) - 1.)
 				END DO
 		END SELECT
 
@@ -185,6 +185,25 @@ CONTAINS
 					coef(2,i) = k2*(e32 - rp*e21)
 					phi_es(i) = phi_3(i) - k3*(rp1*e21 - e32) - k4*(e32 - rp*e21)
 				END DO
+
+			CASE ("c")
+				! Temporary variables for calculating coef
+				h = dx
+				rp = r_x**p; rp1 = rp*r_x
+				k1 = 1./( rp*(1. - rp)*(1. - r_x) )
+				k2 = 1./( rp*(1. - rp1)*(1. - r_x) )
+				k3 = rp/( (1. - rp)*(1. - r_x) )
+				k4 = rp1*r_x/( (1. - rp1)*(1. - r_x) )
+
+				DO i = 1,nx
+					e21 = phi_2((i-1)*2+1) - phi_1(i)
+					e32 = phi_3((i-1)*4+1) - phi_2((i-1)*2+1)
+					coef(1,i) = k1*(rp1*e21 - e32)
+					coef(2,i) = k2*(e32 - rp*e21)
+					phi_es(i) = phi_3((i-1)*4+1) &
+						- k3*(rp1*e21 - e32) - k4*(e32 - rp*e21)
+				END DO
+
 			CASE DEFAULT
 				WRITE(*,*) "Error: not wriiten yet!"
 				STOP
@@ -204,11 +223,6 @@ CONTAINS
 		REAL :: matR(6,6), invR(6,6)
 		CHARACTER(LEN=20) :: fileName
 
-		IF (refine /= "m") THEN
-			WRITE(*,*) "Error: Coef_5 can admit only refine == 'm'!"
-			STOP
-		END IF
-		
 		ALLOCATE(phi(6,nx), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
 			WRITE(*,*) "Error: Could not allocate phi_es!"

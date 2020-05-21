@@ -68,16 +68,19 @@ CONTAINS
 	
 	END SUBROUTINE RichSolution
 
-	SUBROUTINE CoefSolution(p_exp)
+	SUBROUTINE CoefSolution_2(p_exp, study)
 
 		IMPLICIT NONE
 
 		INTEGER, INTENT(IN) :: p_exp
+		CHARACTER(LEN=6), INTENT(IN) :: study
 	
 		REAL, ALLOCATABLE :: phi_es(:), coef(:,:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
 		CHARACTER(LEN=10) :: axes(2), label(1)
 		CHARACTER(LEN=20) :: fileName
+		CHARACTER :: coefName
+		CHARACTER :: increName
 
 		sigma = sigma_i
 		nx = nx_i
@@ -98,6 +101,16 @@ CONTAINS
 			! Estimate exact solution using 2 coefficients and specified p_exp
 			CALL Coef_2(i, p_exp, phi_es, coef)
 			
+			! Write name of coefficients
+			SELECT CASE (refine)
+				CASE ("t")
+					coefName = "c"
+					increName = "t"
+				CASE ("c")
+					coefName = "d"
+					increName = "x"
+			END SELECT
+
 			! Write estimated exact solution on file
 			WRITE(fileName, "(A,I0.2,A)") "coefSol_2-", i, ".dat"
 			DO j = 1,nx
@@ -105,24 +118,24 @@ CONTAINS
 				solArr(2,j) = phi_es(j)
 			END DO
 			axes(1) = "x"; axes(2) = "phi"
-			label(1) = "coef_2"
+			label(1) = study
 			CALL PlotFigure(1, fileName, "", axes, label, solArr)	
 			
 			! Write coefficients on file
-			WRITE(fileName, "(A,I0.2,A)") "c1-", i, ".dat"
+			WRITE(fileName, "(2A,I0.2,A)") coefName, "1-", i, ".dat"
 			DO j = 1,nx
 				solArr(2,j) = coef(1,j)
 			END DO
-			axes(2) = "C*dxdt"
-			WRITE(label(1), "(A,I1,A,I1)") "c", p_exp, "*dt^", p_exp
+			axes(2) = "coef_term"
+			WRITE(label(1), "(A,I1,2A,I1)") coefName, p_exp, "d", increName, p_exp
 			CALL PlotFigure(2, fileName, "", axes, label, solArr)	
 			
-			WRITE(fileName, "(A,I0.2,A)") "c2-", i, ".dat"
+			WRITE(fileName, "(2A,I0.2,A)") coefName, "2-", i, ".dat"
 			DO j = 1,nx
 				solArr(2,j) = coef(2,j)
 			END DO
-			WRITE(label(1), "(A,I1,A,I1)") "c", p_exp+1, "*dt^", p_exp+1
-			CALL PlotFigure(3, fileName, "x", axes, label, solArr)	
+			WRITE(label(1), "(A,I1,2A,I1)") coefName, p_exp+1, "d", increName, p_exp+1
+			CALL PlotFigure(3, fileName, "", axes, label, solArr)	
 			
 			DEALLOCATE(phi_es, coef, solArr, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -136,7 +149,7 @@ CONTAINS
 
 		END DO
 	
-	END SUBROUTINE CoefSolution
+	END SUBROUTINE CoefSolution_2
 
 	SUBROUTINE CoefSolution_5()
 
@@ -177,12 +190,12 @@ CONTAINS
 				coef(1,j) = solArr(1,j)
 			END DO
 			axes(1) = "x"; axes(2) = "phi"
-			label1(1) = "coef_5"
+			label1(1) = "sysC5"
 			CALL PlotFigure(1, fileName, "", axes, label1, solArr)	
 			
 			! Write coefficients on file
-			axes(2) = "C*dxdt"
-			DO j = 1, 5
+			axes(2) = "coef*dxdt"
+			DO j = 1,5
 				WRITE(fileName, "(A,A,A,I0.2,A)") "c", sub(j), "-", i, ".dat"
 				solArr(2,:) = coef(j+1,:)
 				label1(1) = sub(j)
@@ -190,7 +203,7 @@ CONTAINS
 			END DO
 			
 			WRITE(fileName, "(A,I0.2,A)") "cAll-", i, ".dat"
-			DO j = 1, 5
+			DO j = 1,5
 				label5(j) = sub(j)
 			END DO
 			CALL PlotFigure(2, fileName, "", axes, label5, coef)	

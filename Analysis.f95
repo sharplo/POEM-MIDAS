@@ -5,25 +5,26 @@ MODULE Coefficient_Analysis
 
 CONTAINS
 	
-	SUBROUTINE CoefNorm(p_exp)
+	SUBROUTINE CoefNorm_2(p_exp)
 
 		IMPLICIT NONE
 
 		INTEGER, INTENT(IN) :: p_exp
 
-		REAL, ALLOCATABLE :: c1(:), c2(:), cNorm(:,:)
+		REAL, ALLOCATABLE :: c1(:), c2(:), norm(:,:)
 		INTEGER :: errorFlag, i
 		CHARACTER(LEN=10) :: axes(2), label(2)
-		CHARACTER(LEN=20) :: fileName
+		CHARACTER(LEN=20) :: fileName, title
+		CHARACTER :: coefName
 
 		sigma = sigma_i
 		nx = nx_i
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
 
-		ALLOCATE(cNorm(3,pt), STAT=errorFlag)
+		ALLOCATE(norm(3,pt), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
-			WRITE(*,*) "Error: Could not allocate cNorm!"
+			WRITE(*,*) "Error: Could not allocate norm!"
 			STOP
 		END IF
 
@@ -38,20 +39,28 @@ CONTAINS
 				STOP
 			END IF
 
+			! Write name of coefficients
+			SELECT CASE (refine)
+				CASE ("t")
+					coefName = "c"
+				CASE ("c")
+					coefName = "d"
+			END SELECT
+
 			! Read coefficient from file
-			WRITE(fileName, "(A,I0.2,A)") "c1-",  i, ".dat"
+			WRITE(fileName, "(2A,I0.2,A)") coefName, "1-",  i, ".dat"
 			c1(:) = ReadSol(1, fileName, nx)
 			
-			WRITE(fileName, "(A,I0.2,A)") "c2-",  i, ".dat"
+			WRITE(fileName, "(2A,I0.2,A)") coefName, "2-",  i, ".dat"
 			c2(:) = ReadSol(2, fileName, nx)
 		
 			! Calculate L2-norm of coefficients
-			cNorm(1,i) = LOG10(dt)
-			cNorm(2,i) = LOG10(NORM2(c1)/SQRT(REAL(nx)))
-			cNorm(3,i) = LOG10(NORM2(c2)/SQRT(REAL(nx)))
+			norm(1,i) = LOG10(dt)
+			norm(2,i) = LOG10(NORM2(c1)/SQRT(REAL(nx)))
+			norm(3,i) = LOG10(NORM2(c2)/SQRT(REAL(nx)))
 
 			WRITE(*,"(3(A,1X,E13.6,1X))") &
-				"log(dt) =", cNorm(1,i), "c1 =", cNorm(2,i), "c2 =", cNorm(3,i)
+				"log(dt) =", norm(1,i), "c1 =", norm(2,i), "c2 =", norm(3,i)
 			
 			DEALLOCATE(c1, c2, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -65,18 +74,19 @@ CONTAINS
 
 		END DO
 
+		WRITE(title, "(A,F4.2,A,F4.2)") "r_x=", r_x, ",r_t=", r_t
 		axes(1) = "log(dt)"; axes(2) = "log(L2)"
-		WRITE(label(1), "(A,I1,A,I1)") "c", p_exp, "dt", p_exp
-		WRITE(label(2), "(A,I1,A,I1)") "c", p_exp+1, "dt", p_exp+1
-		CALL PlotFigure(3, "cNorm.dat", "", axes, label, cNorm)
+		WRITE(label(1), "(A,I1,A,I1)") coefName, p_exp, "dt", p_exp
+		WRITE(label(2), "(A,I1,A,I1)") coefName, p_exp+1, "dt", p_exp+1
+		CALL PlotFigure(3, "norm.dat", title, axes, label, norm)
 		
-	END SUBROUTINE CoefNorm
+	END SUBROUTINE CoefNorm_2
 
 	SUBROUTINE CoefNorm_5()
 
 		IMPLICIT NONE
 
-		REAL, ALLOCATABLE :: c10(:), c01(:), c11(:), c20(:), c02(:), cNorm(:,:)
+		REAL, ALLOCATABLE :: c10(:), c01(:), c11(:), c20(:), c02(:), norm(:,:)
 		INTEGER :: errorFlag, i
 		CHARACTER(LEN=10) :: axes(2), label(5)
 		CHARACTER(LEN=20) :: fileName, title
@@ -86,9 +96,9 @@ CONTAINS
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
 
-		ALLOCATE(cNorm(6,pt), STAT=errorFlag)
+		ALLOCATE(norm(6,pt), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
-			WRITE(*,*) "Error: Could not allocate cNorm!"
+			WRITE(*,*) "Error: Could not allocate norm!"
 			STOP
 		END IF
 
@@ -120,16 +130,16 @@ CONTAINS
 			c02(:) = ReadSol(7, fileName, nx)
 		
 			! Calculate L2-norm of coefficients
-			cNorm(1,i) = LOG10(dt)
-			cNorm(2,i) = LOG10(NORM2(c10)/SQRT(REAL(nx)))
-			cNorm(3,i) = LOG10(NORM2(c01)/SQRT(REAL(nx)))
-			cNorm(4,i) = LOG10(NORM2(c11)/SQRT(REAL(nx)))
-			cNorm(5,i) = LOG10(NORM2(c20)/SQRT(REAL(nx)))
-			cNorm(6,i) = LOG10(NORM2(c02)/SQRT(REAL(nx)))
+			norm(1,i) = LOG10(dt)
+			norm(2,i) = LOG10(NORM2(c10)/SQRT(REAL(nx)))
+			norm(3,i) = LOG10(NORM2(c01)/SQRT(REAL(nx)))
+			norm(4,i) = LOG10(NORM2(c11)/SQRT(REAL(nx)))
+			norm(5,i) = LOG10(NORM2(c20)/SQRT(REAL(nx)))
+			norm(6,i) = LOG10(NORM2(c02)/SQRT(REAL(nx)))
 
 			WRITE(*,"(6(A,1X,E13.6,1X))") &
-				"log(dt) =", cNorm(1,i), "c10 =", cNorm(2,i), "c01 =", cNorm(3,i), &
-				"c11 =", cNorm(4,i), "c20 =", cNorm(5,i), "c02 =", cNorm(6,i)
+				"log(dt) =", norm(1,i), "c10 =", norm(2,i), "c01 =", norm(3,i), &
+				"c11 =", norm(4,i), "c20 =", norm(5,i), "c02 =", norm(6,i)
 			
 			DEALLOCATE(c10, c01, c11, c20, c02, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -147,7 +157,7 @@ CONTAINS
 		axes(1) = "log(dt)"; axes(2) = "log(L2)"
 		label(1) = "c10dx"; label(2) = "c01dt"
 		label(3) = "c11dxdt"; label(4) = "c20dx2"; label(5) = "c02dt2"
-		CALL PlotFigure(8, "cNorm.dat", title, axes, label, cNorm)
+		CALL PlotFigure(8, "norm.dat", title, axes, label, norm)
 		
 	END SUBROUTINE CoefNorm_5
 
