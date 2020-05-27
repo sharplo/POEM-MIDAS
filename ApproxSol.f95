@@ -21,7 +21,7 @@ CONTAINS
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
 
-		WRITE(*,"(A,1X,I5,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+		WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
 			"Initially, nx =", nx, "dt =", dt, "sigma =", sigma
 		WRITE(*,"(A)")
 		IF (sigma > 2.) THEN
@@ -31,7 +31,7 @@ CONTAINS
 
 		DO i = 1, pt
 			
-			WRITE(*,"(A,1X,I2,1X,A,1X,I5,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
 				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
 
 			ALLOCATE(phi(nx), exSol(nx), solArr(2,nx), STAT=errorFlag)

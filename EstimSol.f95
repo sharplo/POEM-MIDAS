@@ -22,7 +22,7 @@ CONTAINS
 
 		DO i = 1, pt
 			
-			WRITE(*,"(A,1X,I2,1X,A,1X,I5,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
 				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
 
 			ALLOCATE(phi_es(nx), p_es(nx), solArr(2,nx), &
@@ -79,7 +79,6 @@ CONTAINS
 		INTEGER :: errorFlag, i, j
 		CHARACTER(LEN=10) :: axes(2), label(1)
 		CHARACTER(LEN=20) :: fileName
-		CHARACTER :: coefName
 		CHARACTER :: increName
 
 		sigma = sigma_i
@@ -89,7 +88,7 @@ CONTAINS
 
 		DO i = 1, pt
 			
-			WRITE(*,"(A,1X,I2,1X,A,1X,I5,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
 				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
 
 			ALLOCATE(phi_es(nx), coef(2,nx), solArr(2,nx), STAT=errorFlag)
@@ -101,16 +100,6 @@ CONTAINS
 			! Estimate exact solution using 2 coefficients and specified p_exp
 			CALL Coef_2(i, p_exp, phi_es, coef)
 			
-			! Write name of coefficients
-			SELECT CASE (refine)
-				CASE ("t")
-					coefName = "c"
-					increName = "t"
-				CASE ("c")
-					coefName = "d"
-					increName = "x"
-			END SELECT
-
 			! Write estimated exact solution on file
 			WRITE(fileName, "(A,I0.2,A)") "coefSol_2-", i, ".dat"
 			DO j = 1,nx
@@ -122,19 +111,19 @@ CONTAINS
 			CALL PlotFigure(1, fileName, "", axes, label, solArr)	
 			
 			! Write coefficients on file
-			WRITE(fileName, "(2A,I0.2,A)") coefName, "1-", i, ".dat"
+			WRITE(fileName, "(2A,I0.2,A)") "c", "1-", i, ".dat"
 			DO j = 1,nx
 				solArr(2,j) = coef(1,j)
 			END DO
 			axes(2) = "coef_term"
-			WRITE(label(1), "(A,I1,2A,I1)") coefName, p_exp, "d", increName, p_exp
+			WRITE(label(1), "(A,I1,2A,I1)") cName, p_exp, "d", increName, p_exp
 			CALL PlotFigure(2, fileName, "", axes, label, solArr)	
 			
-			WRITE(fileName, "(2A,I0.2,A)") coefName, "2-", i, ".dat"
+			WRITE(fileName, "(2A,I0.2,A)") "c", "2-", i, ".dat"
 			DO j = 1,nx
 				solArr(2,j) = coef(2,j)
 			END DO
-			WRITE(label(1), "(A,I1,2A,I1)") coefName, p_exp+1, "d", increName, p_exp+1
+			WRITE(label(1), "(A,I1,2A,I1)") cName, p_exp+1, "d", increName, p_exp+1
 			CALL PlotFigure(3, fileName, "", axes, label, solArr)	
 			
 			DEALLOCATE(phi_es, coef, solArr, STAT=errorFlag)
@@ -157,7 +146,7 @@ CONTAINS
 
 		REAL, ALLOCATABLE :: coef(:,:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=10) :: axes(2), label1(1), label5(5)
+		CHARACTER(LEN=10) :: axes(2), label1(1)
 		CHARACTER(LEN=20) :: fileName
 		CHARACTER(LEN=2) :: sub(5)
 
@@ -170,7 +159,7 @@ CONTAINS
 
 		DO i = 1, pt
 			
-			WRITE(*,"(A,1X,I2,1X,A,1X,I5,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
 				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
 
 			ALLOCATE(coef(6,nx), solArr(2,nx), STAT=errorFlag)
@@ -194,7 +183,7 @@ CONTAINS
 			CALL PlotFigure(1, fileName, "", axes, label1, solArr)	
 			
 			! Write coefficients on file
-			axes(2) = "coef*dxdt"
+			axes(2) = "coef_term"
 			DO j = 1,5
 				WRITE(fileName, "(A,A,A,I0.2,A)") "c", sub(j), "-", i, ".dat"
 				solArr(2,:) = coef(j+1,:)
@@ -203,10 +192,7 @@ CONTAINS
 			END DO
 			
 			WRITE(fileName, "(A,I0.2,A)") "cAll-", i, ".dat"
-			DO j = 1,5
-				label5(j) = sub(j)
-			END DO
-			CALL PlotFigure(2, fileName, "", axes, label5, coef)	
+			CALL PlotFigure(2, fileName, "", axes, sub, coef)	
 			
 			DEALLOCATE(coef, solArr, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -221,5 +207,78 @@ CONTAINS
 		END DO
 	
 	END SUBROUTINE CoefSolution_5
+
+	SUBROUTINE CoefSolution_n(p_exp, nc, sub)
+
+		IMPLICIT NONE
+
+		INTEGER, INTENT(IN) :: p_exp, nc
+		CHARACTER(LEN=2), INTENT(IN) :: sub(nc)
+
+		REAL, ALLOCATABLE :: coef(:,:), solArr(:,:)
+		INTEGER :: errorFlag, i, j
+		CHARACTER(LEN=10) :: axes(2), label1(1), labelnc(nc)
+		CHARACTER(LEN=20) :: fileName
+
+		sigma = sigma_i
+		nx = nx_i
+		dx = x_f/nx
+		dt = sigma*dx/a_adv
+
+		DO i = 1, pt
+			
+			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
+
+			ALLOCATE(coef(nc+1,nx), solArr(2,nx), STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not allocate coef, solArr!"
+				STOP
+			END IF
+
+			! Estimate exact solution using coefficients of order p_exp to n_ret
+			CALL Coef_n(i, p_exp, nc, coef)
+
+			! Write estimated exact solution on file
+			WRITE(fileName, "(A,I0.2,A)") "coefSol_n-", i, ".dat"
+			DO j = 1,nx
+				solArr(1,j) = REAL(j-1)*dx
+				solArr(2,j) = coef(1,j)
+				coef(1,j) = solArr(1,j)
+			END DO
+			axes(1) = "x"; axes(2) = "phi"
+			WRITE(label1(1), "(2A,I0.2)") "sys", cName, nc
+			CALL PlotFigure(1, fileName, "", axes, label1, solArr)	
+			
+			! Write all coefficients on single file
+			WRITE(fileName, "(A,I0.2,A)") "cAll-", i, ".dat"
+			DO j = 1,nc
+				WRITE(labelnc(j), "(6A)") &
+					cName, sub(j), "dx", sub(j)(1:1), "dt", sub(j)(2:2)
+			END DO
+			CALL PlotFigure(2, fileName, "", axes, labelnc, coef)	
+			
+			! Write coefficients separately on file
+			axes(2) = "coef_term"
+			DO j = 1,nc
+				WRITE(fileName, "(3A,I0.2,A)") "c", sub(j), "-", i, ".dat"
+				solArr(2,:) = coef(j+1,:)
+				label1(1) = labelnc(j)
+				CALL PlotFigure(j+6, fileName, "", axes, label1, solArr)
+			END DO	
+			
+			DEALLOCATE(coef, solArr, STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not deallocate coef, solArr!"
+				STOP
+			END IF
+
+			! Refine grids for loop i+1
+			CALL RefineLevel("next")
+			WRITE(*,"(A)")
+
+		END DO
+	
+	END SUBROUTINE CoefSolution_n
 
 END MODULE Estimated_Exact_Solution

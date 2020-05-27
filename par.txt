@@ -8,9 +8,10 @@
 	w_frac = 1.       ! without source: 1.
 	r_x = 0.5
 	r_t = 0.5
-	pt = 10
+	pt = 5
 	init = "cos"
 	numSch = "BW"
-	study = "coef_2"
-	p_exp = 1         ! used for coef_2
+	study = "coef_n"
+	p_exp = 1         ! used for coef_2,n
+	n_ret = 3         ! used for coef_n
 /

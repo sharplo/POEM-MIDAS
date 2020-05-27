@@ -8,12 +8,13 @@ PROGRAM Advection_1D
 
 	IMPLICIT NONE
 
-	INTEGER :: p_exp, errorFlag
+	INTEGER :: p_exp, n_ret, nc, errorFlag, i
 	REAL :: w_frac
 	CHARACTER(LEN=6) :: study
+	CHARACTER(LEN=2), ALLOCATABLE :: sub(:)
 
 	NAMELIST /inputs/ x_f, t_f, sigma_i, a_adv, nx_i, &
-		pt, r_x, r_t, w_frac, init, numSch, study, p_exp
+		pt, r_x, r_t, w_frac, init, numSch, study, p_exp, n_ret
 	
 	OPEN(1, FILE="par.txt", STATUS="old", IOSTAT=errorFLAG)
 	IF (errorFlag /= 0) THEN
@@ -30,124 +31,177 @@ PROGRAM Advection_1D
 
 	k = 2.*Pi/x_f; w = a_adv*k*w_frac
 
+	! Determine refinement method
 	IF (r_x == r_t .AND. r_x == 0.5) THEN
-		refine = "c"
+		refine = "c" ! constant cfl
 	ELSE IF (r_x == 1. .AND. r_t /= 1.) THEN
 		refine = "t"
 	ELSE IF (r_x == 0.5 .AND. r_t == 1.) THEN
 		refine = "x"
 	ELSE IF (r_x == 0.5 .AND. r_t /= 1.) THEN
-		refine = "m"
+		refine = "m" ! mixed
 	ELSE
 		WRITE(*,*) "Error: Unaccepted values of r_x, r_t!"
 		STOP
 	END IF
 
+	! Write name of coefficients
+	SELECT CASE (refine)
+	CASE ("t")
+		cName = "C"
+	CASE ("c")
+		cName = "D"
+	END SELECT
+
 	SELECT CASE (study)
+	CASE ("normal")
 
-		CASE ("normal")
+		WRITE(*,"(A)") "Calculate Approximate Solutions"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL ApproxSolution()
 
-			WRITE(*,"(A)") "Calculate Approximate Solutions"
-			WRITE(*,"(A)") "----------------------------------------------------------&
-				--------------------------------"
-			CALL ApproxSolution()
+		WRITE(*,"(A)") "Grid Refinement Studies"
+		WRITE(*,"(A)") "where errors are calculated from Analytical Solutions"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL NormalGRS()
 
-			WRITE(*,"(A)") "Grid Refinement Studies"
-			WRITE(*,"(A)") "where errors are calculated from Analytical Solutions"
-			WRITE(*,"(A)") "----------------------------------------------------------&
-				--------------------------------"
-			CALL NormalGRS()
-
-		CASE ("richex")
+	CASE ("richex")
 	
-			pt = pt + 2 ! calculate 2 more levels for extrapolation
-			WRITE(*,"(A)") "Calculate Approximate Solutions"
-			WRITE(*,"(A)") "----------------------------------------------------------&
-				--------------------------------"
-			CALL ApproxSolution()
-			pt = pt - 2 ! change back to original number
+		pt = pt + 2 ! calculate 2 more levels for extrapolation
+		WRITE(*,"(A)") "Calculate Approximate Solutions"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL ApproxSolution()
+		pt = pt - 2 ! change back to original number
 
-			WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
-			WRITE(*,"(A)") "----------------------------------------------------------&
-				--------------------------------"
-			CALL RichSolution()
+		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL RichSolution()
 		
-			WRITE(*,"(A)") "Grid Refinement Studies"
-			WRITE(*,"(A)") "where errors are calculated from &
-				Estimated Exact Solutions by Richardson Extrapolation"
-			WRITE(*,"(A)") "----------------------------------------------------------&
-				--------------------------------"
-			CALL EstimGRS(study)
+		WRITE(*,"(A)") "Grid Refinement Studies"
+		WRITE(*,"(A)") "where errors are calculated from &
+			Estimated Exact Solutions by Richardson Extrapolation"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL EstimGRS(study)
 
-		CASE ("coef_2")
+	CASE ("coef_2")
 	
-			IF (refine == "t") THEN
-				study = "sysC2"
-			ELSE IF (refine == "c") THEN
-				study = "sysD2"
-			ELSE
-				WRITE(*,*) "Error: not written yet!"
-				STOP
-			END IF
-			
-			pt = pt + 2 ! calculate 2 more levels for extrapolation
-			WRITE(*,"(A)") "Calculate Approximate Solutions"
-			WRITE(*,"(A)") "----------------------------------------------------------&
-				--------------------------------"
-			CALL ApproxSolution()
-			pt = pt - 2 ! change back to original number
-		
-			WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
-			WRITE(*,"(A)") "----------------------------------------------------------&
-				--------------------------------"
-			CALL CoefSolution_2(p_exp, study)
-
-			WRITE(*,"(A)") "Grid Refinement Studies"
-			WRITE(*,"(A)") "where errors are calculated from &
-				Estimated Exact Solutions Using Coefficients"
-			WRITE(*,"(A)") "----------------------------------------------------------&
-				--------------------------------"
-			CALL EstimGRS(study)
-		
-			WRITE(*,"(A)") "Analysis of Coefficients"
-			WRITE(*,"(A)") "----------------------------------------------------------&
-				--------------------------------"
-			CALL CoefNorm_2(p_exp)
-
-		CASE ("coef_5")
-			
-			IF (refine /= "m") THEN
-				WRITE(*,*) "Error: coef_5 admits only 'm'!"
-				STOP
-			END IF
-	
-			pt = pt + 5 ! calculate 2 more levels for extrapolation
-			WRITE(*,"(A)") "Calculate Approximate Solutions"
-			WRITE(*,"(A)") "----------------------------------------------------------&
-				--------------------------------"
-			CALL ApproxSolution()
-			pt = pt - 5 ! change back to original number
-		
-			WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
-			WRITE(*,"(A)") "----------------------------------------------------------&
-				--------------------------------"
-			CALL CoefSolution_5()
-		
-			WRITE(*,"(A)") "Grid Refinement Studies"
-			WRITE(*,"(A)") "where errors are calculated from &
-				Estimated Exact Solutions Using Coefficients"
-			WRITE(*,"(A)") "----------------------------------------------------------&
-				--------------------------------"
-			CALL EstimGRS(study)
-			
-			WRITE(*,"(A)") "Analysis of Coefficients"
-			WRITE(*,"(A)") "----------------------------------------------------------&
-				--------------------------------"
-			CALL CoefNorm_5()
-
-		CASE DEFAULT
-			WRITE(*,*) "Error: study has no this option!"
+		IF (refine == "t") THEN
+			study = "analyC2"
+		ELSE IF (refine == "c") THEN
+			study = "analyD2"
+		ELSE
+			WRITE(*,*) "Error: not written yet!"
 			STOP
+		END IF
+			
+		pt = pt + 2 ! calculate 2 more levels for extrapolation
+		WRITE(*,"(A)") "Calculate Approximate Solutions"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL ApproxSolution()
+		pt = pt - 2 ! change back to original number
+		
+		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL CoefSolution_2(p_exp, study)
+
+		WRITE(*,"(A)") "Grid Refinement Studies"
+		WRITE(*,"(A)") "where errors are calculated from &
+			Estimated Exact Solutions Using Coefficients"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL EstimGRS(study)
+	
+		WRITE(*,"(A)") "Analysis of Coefficients"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL CoefNorm_2(p_exp)
+
+	CASE ("coef_5")
+			
+		IF (refine /= "m") THEN
+			WRITE(*,*) "Error: coef_5 admits only 'm'!"
+			STOP
+		END IF
+
+		pt = pt + 5 ! calculate 5 more levels for extrapolation
+		WRITE(*,"(A)") "Calculate Approximate Solutions"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL ApproxSolution()
+		pt = pt - 5 ! change back to original number
+		
+		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL CoefSolution_5()
+		
+		WRITE(*,"(A)") "Grid Refinement Studies"
+		WRITE(*,"(A)") "where errors are calculated from &
+			Estimated Exact Solutions Using Coefficients"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL EstimGRS(study)
+			
+		WRITE(*,"(A)") "Analysis of Coefficients"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL CoefNorm_5()
+
+	CASE ("coef_n")
+			
+		IF (refine /= "t" .AND. refine /= "c") THEN
+			WRITE(*,*) "Error: coef_n admits only 't' or 'c'!"
+			STOP
+		END IF
+	
+		! Number of coefficients
+		nc = n_ret - p_exp + 1
+
+		! Write subscript of coefficients
+		ALLOCATE(sub(nc), STAT=errorFlag)
+		IF (errorFlag /= 0) THEN
+			WRITE(*,*) "Error: Could not allocate sub!"
+			STOP
+		END IF
+
+		DO i = 1, nc
+			WRITE(sub(i), "(I0.2)") p_exp + i-1
+		END DO
+
+		pt = pt + nc ! calculate nc more levels for extrapolation
+		WRITE(*,"(A)") "Calculate Approximate Solutions"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL ApproxSolution()
+		pt = pt - nc ! change back to original number
+		
+		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL CoefSolution_n(p_exp, nc, sub)
+	
+		WRITE(*,"(A)") "Grid Refinement Studies"
+		WRITE(*,"(A)") "where errors are calculated from &
+			Estimated Exact Solutions Using Coefficients"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL EstimGRS(study)
+			
+		WRITE(*,"(A)") "Analysis of Coefficients"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL CoefNorm_n(p_exp, nc, sub)
+
+	CASE DEFAULT
+		WRITE(*,*) "Error: study has no this option!"
+		STOP
 	END SELECT
 
 END PROGRAM Advection_1D

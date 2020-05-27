@@ -15,7 +15,7 @@ def Plot_Line(fileName):
 	plt.xlabel(axisLabel[0])
 	plt.ylabel(axisLabel[1])
 	plt.legend(lineLabel[1:])
-	plt.ticklabel_format(axis="y", style="sci")
+	plt.ticklabel_format(axis="y", style="sci", scilimits=(0,0))
 
 	plt.savefig("./figures/" + fileName[0:-4] + ".png")
 	plt.close()
@@ -82,39 +82,40 @@ def Plot_Compare(fileName_1, fileName_2, figName):
 Plot_Line("XErr.dat")
 Plot_LineSlope("XErr.dat")
 Plot_Line("XLoc.dat")
+Plot_Line("esErr.dat")
+Plot_LineSlope("esErr.dat")
 #Plot_Compare("exSol-05.dat", "appSol-05.dat", "phi")
 
 # For richex
 #Plot_Line("p_es-10.dat")
 #Plot_Compare("p_es-10.dat", "order-pgf-10.txt", "p_es")
 #Plot_Compare("exSol-10.dat", "richSol-10.dat", "phi")
-
+"""
 # For sysC2
-#Plot_Line("norm.dat")
-#Plot_LineSlope("norm.dat")
-#Plot_Compare("c1-03.dat", "c2-03.dat", "c1c2-03")
-#Plot_Compare("c1-05.dat", "c2-05.dat", "c1c2-05")
-#Plot_Compare("exSol-05.dat", "coefSol_2-05.dat", "phi")
+Plot_Line("norm.dat")
+Plot_LineSlope("norm.dat")
+Plot_Compare("c1-03.dat", "c2-03.dat", "c1c2-03")
+Plot_Compare("c1-05.dat", "c2-05.dat", "c1c2-05")
+Plot_Compare("exSol-05.dat", "coefSol_2-05.dat", "phi")
 
 # For comparing richex and coef_2
 #Plot_Line("esErr.dat")
 #Plot_LineSlope("esErr.dat")
 #Plot_Compare("esErr.dat", "XErr.dat", "coef-rich")
-"""
+
 # For sysC5
-Plot_Line("cAll-06.dat")
-Plot_Line("cAll-09.dat")
-Plot_Line("cAll-11.dat")
+Plot_Line("cAll-02.dat")
+Plot_Line("cAll-05.dat")
 Plot_Line("norm.dat")
 Plot_Compare("c10-02.dat", "c20-02.dat", "c10c20-02")
-Plot_Compare("exSol-02.dat", "coefSol_5-02.dat", "phi")
-"""
+
 # For sysD2
 Plot_Line("norm.dat")
-Plot_Compare("d1-03.dat", "d2-03.dat", "d1d2-03")
-Plot_Compare("d1-05.dat", "d2-05.dat", "d1d2-05")
-Plot_Compare("d1-07.dat", "d2-07.dat", "d1d2-07")
-Plot_Compare("d1-10.dat", "d2-10.dat", "d1d2-10")
-Plot_Compare("exSol-05.dat", "coefSol_2-05.dat", "phi")
-Plot_Line("esErr.dat")
-Plot_LineSlope("esErr.dat")
+"""
+# For sys_n
+Plot_Line("cAll-03.dat")
+Plot_Line("cAll-10.dat")
+Plot_Line("norm.dat")
+Plot_LineSlope("norm.dat")
+Plot_Compare("exSol-05.dat", "coefSol_n-05.dat", "phi")
+

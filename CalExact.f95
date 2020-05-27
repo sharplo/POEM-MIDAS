@@ -277,4 +277,93 @@ CONTAINS
 
 	END SUBROUTINE Coef_5
 
+	SUBROUTINE Coef_n(level, p, nc, coef)
+
+		IMPLICIT NONE
+
+		INTEGER, INTENT(IN) :: level, p, nc
+		REAL, INTENT(INOUT) :: coef(nc+1,nx)
+
+		REAL, ALLOCATABLE :: arr(:), phi(:,:), matR(:,:), invR(:,:)
+		INTEGER :: errorFlag, i, j, ratio
+		CHARACTER(LEN=20) :: fileName
+
+		ALLOCATE(phi(nc+1,nx), matR(nc+1,nc+1), invR(nc+1,nc+1), STAT=errorFlag)
+		IF (errorFlag /= 0) THEN
+			WRITE(*,*) "Error: Could not allocate phi_es, matR, invR!"
+			STOP
+		END IF
+			
+		! Read approximate solution from file
+		DO i = 1, nc+1
+			
+			ALLOCATE(arr(nx), STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not allocate arr!"
+				STOP
+			END IF
+
+			WRITE(fileName, "(A,I0.2,A)") "appSol-",  level+i-1, ".dat"
+			arr(:) = ReadSol(1, fileName, nx)
+
+			! Choose spatial grid points co-existing on all levels
+			SELECT CASE(refine)
+			CASE ("t")
+				ratio = 1.
+			CASE ("c")
+				ratio = 2**(i-1)
+			CASE DEFAULT
+				WRITE(*,*) "Not written yet!"
+				STOP
+			END SELECT
+
+			DO j = 1, SIZE(phi,2)
+				phi(i,j) = arr((j-1)*ratio+1)
+			END DO
+		
+			DEALLOCATE(arr, STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not deallocate arr!"
+				STOP
+			END IF
+	
+			CALL RefineLevel("next")
+
+		END DO
+
+		! Step down to the original level
+		DO i = 1, nc+1
+			CALL RefineLevel("prev")
+		END DO
+
+		! Construct matrix of refinement ratios
+		matR(1,:) = 1.
+		matR(2,1) = 1.
+		
+		SELECT CASE(refine)
+		CASE ("t")
+			DO j = 2, nc+1
+				matR(2,j) = r_t**(p+j-2)
+			END DO
+		CASE ("c")
+			DO j = 2, nc+1
+				matR(2,j) = r_x**(p+j-2)
+			END DO
+		CASE DEFAULT
+			WRITE(*,*) "Not written yet!"
+			STOP
+		END SELECT
+
+		DO i = 3, nc+1
+			matR(i,:) = matR(i-1,:)*matR(2,:)
+		END DO
+
+		! Invert matrix
+		invR(:,:) = inv(matR)
+
+		! Compute solutions
+		coef(:,:) = MATMUL(invR, phi)
+
+	END SUBROUTINE Coef_n
+
 END MODULE Calculate_Exact

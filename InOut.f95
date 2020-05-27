@@ -8,7 +8,7 @@ MODULE Input_Output
 	REAL :: a_adv, x_f, t_f, sigma_i, r_x, r_t, sigma, dx, dt, k, w
 	CHARACTER(LEN=5) :: init
 	CHARACTER(LEN=2) :: numSch
-	CHARACTER :: refine
+	CHARACTER :: refine, cName
 
 CONTAINS
 

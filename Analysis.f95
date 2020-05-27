@@ -15,7 +15,6 @@ CONTAINS
 		INTEGER :: errorFlag, i
 		CHARACTER(LEN=10) :: axes(2), label(2)
 		CHARACTER(LEN=20) :: fileName, title
-		CHARACTER :: coefName
 		CHARACTER :: increName
 
 		sigma = sigma_i
@@ -31,7 +30,7 @@ CONTAINS
 
 		DO i = 1, pt
 			
-			WRITE(*,"(A,1X,I2,1X,A,1X,I5,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
 				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
 
 			ALLOCATE(c1(nx), c2(nx), STAT=errorFlag)
@@ -43,18 +42,18 @@ CONTAINS
 			! Write name of coefficients
 			SELECT CASE (refine)
 				CASE ("t")
-					coefName = "c"
+					cName = "c"
 					increName = "t"
 				CASE ("c")
-					coefName = "d"
+					cName = "d"
 					increName = "x"
 			END SELECT
 
 			! Read coefficient from file
-			WRITE(fileName, "(2A,I0.2,A)") coefName, "1-",  i, ".dat"
+			WRITE(fileName, "(A,I0.2,A)") "c1-",  i, ".dat"
 			c1(:) = ReadSol(1, fileName, nx)
 			
-			WRITE(fileName, "(2A,I0.2,A)") coefName, "2-",  i, ".dat"
+			WRITE(fileName, "(A,I0.2,A)") "c2-",  i, ".dat"
 			c2(:) = ReadSol(2, fileName, nx)
 		
 			! Calculate L2-norm of coefficients
@@ -79,8 +78,8 @@ CONTAINS
 
 		WRITE(title, "(A,F4.2,A,F4.2)") "r_x=", r_x, ",r_t=", r_t
 		axes(1) = "log(dt)"; axes(2) = "log(L2)"
-		WRITE(label(1), "(A,I1,2A,I1)") coefName, p_exp, "d", increName, p_exp
-		WRITE(label(2), "(A,I1,2A,I1)") coefName, p_exp+1, "d", increName, p_exp+1
+		WRITE(label(1), "(A,I1,2A,I1)") cName, p_exp, "d", increName, p_exp
+		WRITE(label(2), "(A,I1,2A,I1)") cName, p_exp+1, "d", increName, p_exp+1
 		CALL PlotFigure(3, "norm.dat", title, axes, label, norm)
 		
 	END SUBROUTINE CoefNorm_2
@@ -107,7 +106,7 @@ CONTAINS
 
 		DO i = 1, pt
 			
-			WRITE(*,"(A,1X,I2,1X,A,1X,I5,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
 				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
 
 			ALLOCATE(c10(nx), c01(nx), c11(nx), c20(nx), c02(nx), STAT=errorFlag)
@@ -163,5 +162,73 @@ CONTAINS
 		CALL PlotFigure(8, "norm.dat", title, axes, label, norm)
 		
 	END SUBROUTINE CoefNorm_5
+
+	SUBROUTINE CoefNorm_n(p_exp, nc, sub)
+
+		IMPLICIT NONE
+
+		INTEGER, INTENT(IN) :: p_exp, nc
+		CHARACTER(LEN=2), INTENT(IN) :: sub(nc)
+
+		REAL, ALLOCATABLE :: arr(:)
+		REAL :: norm(nc+1,pt)
+		INTEGER :: errorFlag, i, j
+		CHARACTER(LEN=10) :: axes(2), label(nc)
+		CHARACTER(LEN=20) :: fileName, title
+
+		sigma = sigma_i
+		nx = nx_i
+		dx = x_f/nx
+		dt = sigma*dx/a_adv
+
+		DO i = 1, pt
+			
+			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
+
+			ALLOCATE(arr(nx), STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not allocate arr!"
+				STOP
+			END IF
+
+			norm(1,i) = LOG10(dt)
+			DO j = 2, nc+1
+
+				! Read coefficient from file
+				WRITE(fileName, "(3A,I0.2,A)") "c", sub(j-1), "-",  i, ".dat"
+				arr(:) = ReadSol(j+6, fileName, nx)
+
+				! Calculate L2-norm of coefficient
+				norm(j,i) = LOG10(NORM2(arr)/SQRT(REAL(nx)))
+
+			END DO
+			
+			WRITE(*,"(A,1X,E13.6,$)") "log(dt) =", norm(1,i)
+			DO j = 2, nc+1
+				WRITE(*,"(1X,3A,1X,E13.6,$)") cName, sub(j-1), " =", norm(j,i)
+			END DO
+			WRITE(*,"(A)")
+			
+			DEALLOCATE(arr, STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not deallocate arr!"
+				STOP
+			END IF
+
+			! Refine grids for loop i+1
+			CALL RefineLevel("next")
+			WRITE(*,"(A)")
+
+		END DO
+
+		WRITE(title, "(A,F4.2,A,F4.2)") "r_x=", r_x, ",r_t=", r_t
+		axes(1) = "log(dt)"; axes(2) = "log(L2)"
+		DO j = 1,nc
+			WRITE(label(j), "(6A)") cName, sub(j), "dx", sub(j)(1:1), "dt", sub(j)(2:2)
+		END DO	
+		CALL PlotFigure(3, "norm.dat", title, axes, label, norm)
+		
+	END SUBROUTINE CoefNorm_n
 
 END MODULE Coefficient_Analysis

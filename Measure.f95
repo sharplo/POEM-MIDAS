@@ -21,15 +21,15 @@ CONTAINS
 		DO i = 1,n
 			
 			SELECT CASE (Rel)
-				CASE (.FALSE.)
-					err_i = ABS(arr_f(i) - arr_i(i))
-				CASE (.TRUE.)
-					IF (arr_i(i) /= 0.) THEN
-						err_i = ABS( (arr_f(i) - arr_i(i) ) / arr_i(i) )
-					ELSE
-						WRITE(*,*) "Error: devided by 0!"
-						STOP
-					END IF
+			CASE (.FALSE.)
+				err_i = ABS(arr_f(i) - arr_i(i))
+			CASE (.TRUE.)
+				IF (arr_i(i) /= 0.) THEN
+					err_i = ABS( (arr_f(i) - arr_i(i) ) / arr_i(i) )
+				ELSE
+					WRITE(*,*) "Error: devided by 0!"
+					STOP
+				END IF
 			END SELECT
 			
 			errL1 = errL1 + err_i
