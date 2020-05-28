@@ -10,7 +10,7 @@ PROGRAM Advection_1D
 
 	INTEGER :: p_exp, n_ret, nc, errorFlag, i
 	REAL :: w_frac
-	CHARACTER(LEN=6) :: study
+	CHARACTER(LEN=10) :: study
 	CHARACTER(LEN=2), ALLOCATABLE :: sub(:)
 
 	NAMELIST /inputs/ x_f, t_f, sigma_i, a_adv, nx_i, &
@@ -155,26 +155,28 @@ PROGRAM Advection_1D
 		CALL CoefNorm_5()
 
 	CASE ("coef_n")
-			
-		IF (refine /= "t" .AND. refine /= "c") THEN
+		
+		SELECT CASE (refine)
+		CASE ("t", "c")
+			! Number of coefficients
+			nc = n_ret - p_exp + 1
+
+			! Write subscript of coefficients
+			ALLOCATE(sub(nc), STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not allocate sub!"
+				STOP
+			END IF
+
+			DO i = 1, nc
+				WRITE(sub(i), "(I0.2)") p_exp + i-1
+			END DO
+
+		CASE DEFAULT
 			WRITE(*,*) "Error: coef_n admits only 't' or 'c'!"
 			STOP
-		END IF
+		END SELECT
 	
-		! Number of coefficients
-		nc = n_ret - p_exp + 1
-
-		! Write subscript of coefficients
-		ALLOCATE(sub(nc), STAT=errorFlag)
-		IF (errorFlag /= 0) THEN
-			WRITE(*,*) "Error: Could not allocate sub!"
-			STOP
-		END IF
-
-		DO i = 1, nc
-			WRITE(sub(i), "(I0.2)") p_exp + i-1
-		END DO
-
 		pt = pt + nc ! calculate nc more levels for extrapolation
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&

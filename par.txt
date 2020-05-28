@@ -8,7 +8,7 @@
 	w_frac = 1.       ! without source: 1.
 	r_x = 0.5
 	r_t = 0.5
-	pt = 5
+	pt = 10
 	init = "cos"
 	numSch = "BW"
 	study = "coef_n"

@@ -73,7 +73,7 @@ CONTAINS
 		IMPLICIT NONE
 
 		INTEGER, INTENT(IN) :: p_exp
-		CHARACTER(LEN=6), INTENT(IN) :: study
+		CHARACTER(LEN=10), INTENT(IN) :: study
 	
 		REAL, ALLOCATABLE :: phi_es(:), coef(:,:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
@@ -252,10 +252,24 @@ CONTAINS
 			
 			! Write all coefficients on single file
 			WRITE(fileName, "(A,I0.2,A)") "cAll-", i, ".dat"
-			DO j = 1,nc
-				WRITE(labelnc(j), "(6A)") &
-					cName, sub(j), "dx", sub(j)(1:1), "dt", sub(j)(2:2)
-			END DO
+			SELECT CASE (refine)
+			CASE ("t")
+				DO j = 1,nc
+					WRITE(labelnc(j), "(4A)") cName, sub(j), "dt", sub(j)
+				END DO
+			CASE ("c")
+				DO j = 1,nc
+					WRITE(labelnc(j), "(4A)") cName, sub(j), "dx", sub(j)
+				END DO
+			CASE ("m")
+				DO j = 1,nc
+					WRITE(labelnc(j), "(6A)") &
+						cName, sub(j), "dx", sub(j)(1:1), "dt", sub(j)(2:2)
+				END DO
+			CASE DEFAULT
+				WRITE(*,*) "Error: Not written yet!"
+				STOP
+			END SELECT
 			CALL PlotFigure(2, fileName, "", axes, labelnc, coef)	
 			
 			! Write coefficients separately on file

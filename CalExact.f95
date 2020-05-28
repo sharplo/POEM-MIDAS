@@ -19,18 +19,18 @@ CONTAINS
 		n = SIZE(exSol,1)
 
 		SELECT CASE (init)
-			CASE ("cos")
-				DO i = 1,n
-					exSol(i) = 2. + cos(k*dx*REAL(i-1) - w*time)
-				END DO
-			CASE("gauss")
-				DO i = 1,n
-					x_adv = MODULO(dx*REAL(i-1) - a_adv*time, x_f)
-					exSol(i) = 1./4. + 1./4.*exp(-30.*(x_adv - 1./2.)**2)
-				END DO
-			CASE DEFAULT
-				WRITE(*,*) "Error: init can only be 'cos' or 'gauss'!"
-				STOP
+		CASE ("cos")
+			DO i = 1,n
+				exSol(i) = 2. + cos(k*dx*REAL(i-1) - w*time)
+			END DO
+		CASE("gauss")
+			DO i = 1,n
+				x_adv = MODULO(dx*REAL(i-1) - a_adv*time, x_f)
+				exSol(i) = 1./4. + 1./4.*exp(-30.*(x_adv - 1./2.)**2)
+			END DO
+		CASE DEFAULT
+			WRITE(*,*) "Error: init can only be 'cos' or 'gauss'!"
+			STOP
 		END SELECT
 
 	END SUBROUTINE ExactSolution
@@ -83,41 +83,41 @@ CONTAINS
 		CALL RefineLevel("prev")
 	
 		SELECT CASE (refine)
-			CASE ("t")			
-				DO i = 1,nx
-					e21 = phi_2(i) - phi_1(i)
-					e32 = phi_3(i) - phi_2(i)
-					IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) &
-						.OR. (e21 > 0 .AND. e32 <= 0)) THEN
-						p_es(i) = 0.5 ! no reason of why this number
-					ELSE
-						p_es(i) = LOG10(e32/e21)/LOG10(r_t)
-					END IF
-					IF (p_es(i) < 0.5) THEN
-						p_es(i) = 0.5
-					ELSE IF (p_es(i) > 2.5) THEN
-						p_es(i) = 2.5
-					END IF
-					rp = r_t**p_es(i)
-					phi_es(i) = phi_3(i) + e32*rp/(1. - rp)
-				END DO
-			CASE ("c", "x", "m")
-				DO i = 1,nx
-					e21 = phi_2((i-1)*2+1) - phi_1(i)
-					e32 = phi_3((i-1)*4+1) - phi_2((i-1)*2+1)
-					IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) &
-						.OR. (e21 > 0 .AND. e32 <= 0)) THEN
-						p_es(i) = 2.
-					ELSE
-						p_es(i) = -LOG10(e32/e21)
-					END IF
-					IF (p_es(i) < 0.5) THEN
-						p_es(i) = 0.5
-					ELSE IF (p_es(i) > 2.5) THEN
-						p_es(i) = 2.5
-					END IF
-					phi_es(i) = phi_3((i-1)*4+1) - e21/(1./2.**p_es(i) - 1.)
-				END DO
+		CASE ("t")			
+			DO i = 1,nx
+				e21 = phi_2(i) - phi_1(i)
+				e32 = phi_3(i) - phi_2(i)
+				IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) &
+					.OR. (e21 > 0 .AND. e32 <= 0)) THEN
+					p_es(i) = 0.5 ! no reason of why this number
+				ELSE
+					p_es(i) = LOG10(e32/e21)/LOG10(r_t)
+				END IF
+				IF (p_es(i) < 0.5) THEN
+					p_es(i) = 0.5
+				ELSE IF (p_es(i) > 2.5) THEN
+					p_es(i) = 2.5
+				END IF
+				rp = r_t**p_es(i)
+				phi_es(i) = phi_3(i) + e32*rp/(1. - rp)
+			END DO
+		CASE ("c", "x", "m")
+			DO i = 1,nx
+				e21 = phi_2((i-1)*2+1) - phi_1(i)
+				e32 = phi_3((i-1)*4+1) - phi_2((i-1)*2+1)
+				IF (e21 == 0 .OR. (e21 <= 0 .AND. e32 >= 0) &
+					.OR. (e21 > 0 .AND. e32 <= 0)) THEN
+					p_es(i) = 2.
+				ELSE
+					p_es(i) = -LOG10(e32/e21)
+				END IF
+				IF (p_es(i) < 0.5) THEN
+					p_es(i) = 0.5
+				ELSE IF (p_es(i) > 2.5) THEN
+					p_es(i) = 2.5
+				END IF
+				phi_es(i) = phi_3((i-1)*4+1) - e21/(1./2.**p_es(i) - 1.)
+			END DO
 		END SELECT
 
 	END SUBROUTINE Extrapolation

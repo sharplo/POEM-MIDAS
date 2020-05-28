@@ -15,7 +15,7 @@ def Plot_Line(fileName):
 	plt.xlabel(axisLabel[0])
 	plt.ylabel(axisLabel[1])
 	plt.legend(lineLabel[1:])
-	plt.ticklabel_format(axis="y", style="sci", scilimits=(0,0))
+	plt.ticklabel_format(axis="y", style="sci")
 
 	plt.savefig("./figures/" + fileName[0:-4] + ".png")
 	plt.close()
@@ -90,14 +90,14 @@ Plot_LineSlope("esErr.dat")
 #Plot_Line("p_es-10.dat")
 #Plot_Compare("p_es-10.dat", "order-pgf-10.txt", "p_es")
 #Plot_Compare("exSol-10.dat", "richSol-10.dat", "phi")
-"""
-# For sysC2
-Plot_Line("norm.dat")
-Plot_LineSlope("norm.dat")
-Plot_Compare("c1-03.dat", "c2-03.dat", "c1c2-03")
-Plot_Compare("c1-05.dat", "c2-05.dat", "c1c2-05")
-Plot_Compare("exSol-05.dat", "coefSol_2-05.dat", "phi")
 
+# For analyC2
+#Plot_Line("norm.dat")
+#Plot_LineSlope("norm.dat")
+#Plot_Compare("c1-03.dat", "c2-03.dat", "c1c2-03")
+#Plot_Compare("c1-05.dat", "c2-05.dat", "c1c2-05")
+#Plot_Compare("exSol-05.dat", "coefSol_2-05.dat", "phi")
+"""
 # For comparing richex and coef_2
 #Plot_Line("esErr.dat")
 #Plot_LineSlope("esErr.dat")
@@ -109,12 +109,12 @@ Plot_Line("cAll-05.dat")
 Plot_Line("norm.dat")
 Plot_Compare("c10-02.dat", "c20-02.dat", "c10c20-02")
 
-# For sysD2
+# For analyD2
 Plot_Line("norm.dat")
 """
 # For sys_n
 Plot_Line("cAll-03.dat")
-Plot_Line("cAll-10.dat")
+Plot_Line("cAll-07.dat")
 Plot_Line("norm.dat")
 Plot_LineSlope("norm.dat")
 Plot_Compare("exSol-05.dat", "coefSol_n-05.dat", "phi")

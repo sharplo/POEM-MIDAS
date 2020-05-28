@@ -224,9 +224,24 @@ CONTAINS
 
 		WRITE(title, "(A,F4.2,A,F4.2)") "r_x=", r_x, ",r_t=", r_t
 		axes(1) = "log(dt)"; axes(2) = "log(L2)"
-		DO j = 1,nc
-			WRITE(label(j), "(6A)") cName, sub(j), "dx", sub(j)(1:1), "dt", sub(j)(2:2)
-		END DO	
+		SELECT CASE (refine)
+		CASE ("t")
+			DO j = 1,nc
+				WRITE(label(j), "(4A)") cName, sub(j), "dt", sub(j)
+			END DO
+		CASE ("c")
+			DO j = 1,nc
+				WRITE(label(j), "(4A)") cName, sub(j), "dx", sub(j)
+			END DO
+		CASE ("m")
+			DO j = 1,nc
+				WRITE(label(j), "(6A)") &
+					cName, sub(j), "dx", sub(j)(1:1), "dt", sub(j)(2:2)
+			END DO
+		CASE DEFAULT
+			WRITE(*,*) "Error: Not written yet!"
+			STOP
+		END SELECT
 		CALL PlotFigure(3, "norm.dat", title, axes, label, norm)
 		
 	END SUBROUTINE CoefNorm_n

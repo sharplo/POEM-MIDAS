@@ -86,7 +86,7 @@ CONTAINS
 
 		IMPLICIT NONE
 
-		CHARACTER(LEN=6) :: study
+		CHARACTER(LEN=10) :: study
 
 		REAL :: discErr(4), esErr(4)
 		REAL, ALLOCATABLE :: exSol(:), phi_1(:), phi_es(:), &
@@ -181,9 +181,7 @@ CONTAINS
 		axes(1) = "x"
 		label1(1) = "L8"
 		CALL PlotFigure(7, "XLoc.dat", "phi_1,phi_es", axes, label1, locArr)
-		
-		axes(2) = "log(error)"
-		label3(1) = "L1-e"; label3(2) = "L2-e"; label3(3) = "L8-e"
+		axes(1) = "log(dt)"
 		CALL PlotFigure(8, "esErr.dat", "phi_es,exSol", axes, label3, esArr)
 
 	END SUBROUTINE EstimGRS
