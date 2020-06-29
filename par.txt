@@ -2,16 +2,16 @@
 ! Higher precision: a_adv as dependent variable
 	x_f = 1.
 	t_f = 2.
-	nx_i = 8
+	nx_i = 512
 	sigma_i = 0.5
 	a_adv = 0.5
 	w_frac = 1.       ! without source: 1.
-	r_x = 0.5
-	r_t = 0.5
+	r_x = 0.666666666666667
+	r_t = 0.666666666666667
 	pt = 10
 	init = "cos"
-	numSch = "BW"
-	study = "coef_n"
+	numSch = "RK"
+	study = "complt"
 	p_exp = 1         ! used for coef_2,n
 	n_ret = 3         ! used for coef_n
 /

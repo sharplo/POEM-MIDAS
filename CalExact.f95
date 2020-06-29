@@ -118,6 +118,9 @@ CONTAINS
 				END IF
 				phi_es(i) = phi_3((i-1)*4+1) - e21/(1./2.**p_es(i) - 1.)
 			END DO
+		CASE DEFAULT
+			WRITE(*,*) "Not written yet!"
+			STOP
 		END SELECT
 
 	END SUBROUTINE Extrapolation
@@ -169,44 +172,44 @@ CONTAINS
 		CALL RefineLevel("prev")
 		
 		SELECT CASE (refine)
-			CASE ("t")
-				! Temporary variables for calculating coef
-				h = dt
-				rp = r_t**p; rp1 = rp*r_t
-				k1 = 1./( rp*(1. - rp)*(1. - r_t) )
-				k2 = 1./( rp*(1. - rp1)*(1. - r_t) )
-				k3 = rp/( (1. - rp)*(1. - r_t) )
-				k4 = rp1*r_t/( (1. - rp1)*(1. - r_t) )
+		CASE ("t")
+			! Temporary variables for calculating coef
+			h = dt
+			rp = r_t**p; rp1 = rp*r_t
+			k1 = 1./( rp*(1. - rp)*(1. - r_t) )
+			k2 = 1./( rp*(1. - rp1)*(1. - r_t) )
+			k3 = rp/( (1. - rp)*(1. - r_t) )
+			k4 = rp1*r_t/( (1. - rp1)*(1. - r_t) )
 
-				DO i = 1,nx
-					e21 = phi_2(i) - phi_1(i)
-					e32 = phi_3(i) - phi_2(i)
-					coef(1,i) = k1*(rp1*e21 - e32)
-					coef(2,i) = k2*(e32 - rp*e21)
-					phi_es(i) = phi_3(i) - k3*(rp1*e21 - e32) - k4*(e32 - rp*e21)
-				END DO
+			DO i = 1,nx
+			e21 = phi_2(i) - phi_1(i)
+			e32 = phi_3(i) - phi_2(i)
+				coef(1,i) = k1*(rp1*e21 - e32)
+				coef(2,i) = k2*(e32 - rp*e21)
+				phi_es(i) = phi_3(i) - k3*(rp1*e21 - e32) - k4*(e32 - rp*e21)
+			END DO
 
-			CASE ("c")
-				! Temporary variables for calculating coef
-				h = dx
-				rp = r_x**p; rp1 = rp*r_x
-				k1 = 1./( rp*(1. - rp)*(1. - r_x) )
-				k2 = 1./( rp*(1. - rp1)*(1. - r_x) )
-				k3 = rp/( (1. - rp)*(1. - r_x) )
-				k4 = rp1*r_x/( (1. - rp1)*(1. - r_x) )
+		CASE ("c")
+			! Temporary variables for calculating coef
+			h = dx
+			rp = r_x**p; rp1 = rp*r_x
+			k1 = 1./( rp*(1. - rp)*(1. - r_x) )
+			k2 = 1./( rp*(1. - rp1)*(1. - r_x) )
+			k3 = rp/( (1. - rp)*(1. - r_x) )
+			k4 = rp1*r_x/( (1. - rp1)*(1. - r_x) )
 
-				DO i = 1,nx
-					e21 = phi_2((i-1)*2+1) - phi_1(i)
-					e32 = phi_3((i-1)*4+1) - phi_2((i-1)*2+1)
-					coef(1,i) = k1*(rp1*e21 - e32)
-					coef(2,i) = k2*(e32 - rp*e21)
-					phi_es(i) = phi_3((i-1)*4+1) &
-						- k3*(rp1*e21 - e32) - k4*(e32 - rp*e21)
-				END DO
+			DO i = 1,nx
+				e21 = phi_2((i-1)*2+1) - phi_1(i)
+				e32 = phi_3((i-1)*4+1) - phi_2((i-1)*2+1)
+				coef(1,i) = k1*(rp1*e21 - e32)
+				coef(2,i) = k2*(e32 - rp*e21)
+				phi_es(i) = phi_3((i-1)*4+1) &
+					- k3*(rp1*e21 - e32) - k4*(e32 - rp*e21)
+			END DO
 
-			CASE DEFAULT
-				WRITE(*,*) "Error: not wriiten yet!"
-				STOP
+		CASE DEFAULT
+			WRITE(*,*) "Error: not wriiten yet!"
+			STOP
 		END SELECT
 
 	END SUBROUTINE Coef_2

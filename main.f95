@@ -41,8 +41,9 @@ PROGRAM Advection_1D
 	ELSE IF (r_x == 0.5 .AND. r_t /= 1.) THEN
 		refine = "m" ! mixed
 	ELSE
-		WRITE(*,*) "Error: Unaccepted values of r_x, r_t!"
-		STOP
+		refine = "z" ! under testing
+!		WRITE(*,*) "Error: Unaccepted values of r_x, r_t!"
+!		STOP
 	END IF
 
 	! Write name of coefficients
@@ -169,7 +170,7 @@ PROGRAM Advection_1D
 			END IF
 
 			DO i = 1, nc
-				WRITE(sub(i), "(I0.2)") p_exp + i-1
+				WRITE(sub(i), "(I1)") p_exp + i-1
 			END DO
 
 		CASE DEFAULT
@@ -200,6 +201,32 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
 		CALL CoefNorm_n(p_exp, nc, sub)
+
+	CASE ("complt")
+	
+		pt = pt + 1 ! calculate 1 more level for extrapolation
+		WRITE(*,"(A)") "Calculate Approximate Solutions"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL ApproxSolution()
+		pt = pt - 1 ! change back to original number
+
+		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL CompleteRichSolution()
+		
+		WRITE(*,"(A)") "Grid Refinement Studies"
+		WRITE(*,"(A)") "where errors are calculated from &
+			Estimated Exact Solutions by Complete Richardson Extrapolation"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL EstimGRS(study)
+
+		WRITE(*,"(A)") "Analysis of Solution"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL OddEvenNorm()
 
 	CASE DEFAULT
 		WRITE(*,*) "Error: study has no this option!"

@@ -3,6 +3,7 @@ MODULE Estimated_Exact_Solution
 	USE Input_Output
 	USE Calculate_Exact
 	USE Refinement_Tools
+	USE Richardson_Extrapolation
 
 CONTAINS
 
@@ -25,8 +26,7 @@ CONTAINS
 			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
 				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
 
-			ALLOCATE(phi_es(nx), p_es(nx), solArr(2,nx), &
-				STAT=errorFlag)
+			ALLOCATE(phi_es(nx), p_es(nx), solArr(2,nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
 				WRITE(*,*) "Error: Could not allocate phi_es, p_es, solArr!"
 				STOP
@@ -67,6 +67,59 @@ CONTAINS
 		END DO
 	
 	END SUBROUTINE RichSolution
+
+	SUBROUTINE CompleteRichSolution()
+
+		IMPLICIT NONE
+
+		REAL, ALLOCATABLE :: phi_es(:), solArr(:,:)
+		INTEGER :: errorFlag, i, j
+		CHARACTER(LEN=10) :: axes(2), label(1)
+		CHARACTER(LEN=20) :: fileName
+
+		sigma = sigma_i
+		nx = nx_i
+		dx = x_f/nx
+		dt = sigma*dx/a_adv
+
+		DO i = 1, pt
+			
+			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
+
+			! Refine grid to the next level
+			CALL RefineLevel("next")
+			
+			ALLOCATE(phi_es(nx), solArr(2,nx), STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not allocate phi_es, solArr!"
+				STOP
+			END IF
+
+			! Estimate phi by complete Richardson extrapolation
+			CALL CompleteRich(i, phi_es)
+			
+			! Write estimated exact solution on file
+			WRITE(fileName, "(A,I0.2,A)") "compSol-", i, ".dat"
+			DO j = 1,nx
+				solArr(1,j) = REAL(j-1)*dx
+				solArr(2,j) = phi_es(j)
+			END DO
+			axes(1) = "x"; axes(2) = "phi"
+			label(1) = "complt"
+			CALL PlotFigure(1, fileName, "", axes, label, solArr)	
+			
+			DEALLOCATE(phi_es, solArr, STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not deallocate phi_es, solArr!"
+				STOP
+			END IF
+
+			WRITE(*,"(A)")
+
+		END DO
+	
+	END SUBROUTINE CompleteRichSolution
 
 	SUBROUTINE CoefSolution_2(p_exp, study)
 
@@ -255,11 +308,11 @@ CONTAINS
 			SELECT CASE (refine)
 			CASE ("t")
 				DO j = 1,nc
-					WRITE(labelnc(j), "(4A)") cName, sub(j), "dt", sub(j)
+					WRITE(labelnc(j), "(4A)") cName, TRIM(sub(j)), "dt", TRIM(sub(j))
 				END DO
 			CASE ("c")
 				DO j = 1,nc
-					WRITE(labelnc(j), "(4A)") cName, sub(j), "dx", sub(j)
+					WRITE(labelnc(j), "(4A)") cName, TRIM(sub(j)), "dx", TRIM(sub(j))
 				END DO
 			CASE ("m")
 				DO j = 1,nc
@@ -275,7 +328,7 @@ CONTAINS
 			! Write coefficients separately on file
 			axes(2) = "coef_term"
 			DO j = 1,nc
-				WRITE(fileName, "(3A,I0.2,A)") "c", sub(j), "-", i, ".dat"
+				WRITE(fileName, "(3A,I0.2,A)") "c", TRIM(sub(j)), "-", i, ".dat"
 				solArr(2,:) = coef(j+1,:)
 				label1(1) = labelnc(j)
 				CALL PlotFigure(j+6, fileName, "", axes, label1, solArr)

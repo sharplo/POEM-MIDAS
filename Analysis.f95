@@ -196,7 +196,7 @@ CONTAINS
 			DO j = 2, nc+1
 
 				! Read coefficient from file
-				WRITE(fileName, "(3A,I0.2,A)") "c", sub(j-1), "-",  i, ".dat"
+				WRITE(fileName, "(3A,I0.2,A)") "c", TRIM(sub(j-1)), "-",  i, ".dat"
 				arr(:) = ReadSol(j+6, fileName, nx)
 
 				! Calculate L2-norm of coefficient
@@ -206,7 +206,7 @@ CONTAINS
 			
 			WRITE(*,"(A,1X,E13.6,$)") "log(dt) =", norm(1,i)
 			DO j = 2, nc+1
-				WRITE(*,"(1X,3A,1X,E13.6,$)") cName, sub(j-1), " =", norm(j,i)
+				WRITE(*,"(1X,3A,1X,E13.6,$)") cName, TRIM(sub(j-1)), " =", norm(j,i)
 			END DO
 			WRITE(*,"(A)")
 			
@@ -227,11 +227,11 @@ CONTAINS
 		SELECT CASE (refine)
 		CASE ("t")
 			DO j = 1,nc
-				WRITE(label(j), "(4A)") cName, sub(j), "dt", sub(j)
+				WRITE(label(j), "(4A)") cName, TRIM(sub(j)), "dt", TRIM(sub(j))
 			END DO
 		CASE ("c")
 			DO j = 1,nc
-				WRITE(label(j), "(4A)") cName, sub(j), "dx", sub(j)
+				WRITE(label(j), "(4A)") cName, TRIM(sub(j)), "dx", TRIM(sub(j))
 			END DO
 		CASE ("m")
 			DO j = 1,nc
@@ -245,5 +245,78 @@ CONTAINS
 		CALL PlotFigure(3, "norm.dat", title, axes, label, norm)
 		
 	END SUBROUTINE CoefNorm_n
+
+	SUBROUTINE OddEvenNorm()
+
+		IMPLICIT NONE
+
+		REAL, ALLOCATABLE :: exSol(:), phi_es(:), norm(:,:)
+		REAL :: err
+		INTEGER :: errorFlag, i, j
+		CHARACTER(LEN=10) :: axes(2), label(2)
+		CHARACTER(LEN=20) :: fileName, title
+
+		sigma = sigma_i
+		nx = nx_i
+		dx = x_f/nx
+		dt = sigma*dx/a_adv
+
+		ALLOCATE(norm(3,pt), STAT=errorFlag)
+		IF (errorFlag /= 0) THEN
+			WRITE(*,*) "Error: Could not allocate norm!"
+			STOP
+		END IF
+
+		DO i = 1, pt
+			
+			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
+
+			! Refine to the next level
+			CALL RefineLevel("next")
+			
+			ALLOCATE(exSol(nx), phi_es(nx), STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not allocate exSol, phi_es!"
+				STOP
+			END IF
+
+			! Read solutions from file
+			WRITE(fileName, "(A,I0.2,A)") "exSol-",  i+1, ".dat"
+			exSol(:) = ReadSol(1, fileName, nx)
+			
+			WRITE(fileName, "(A,I0.2,A)") "compSol-",  i, ".dat"
+			phi_es(:) = ReadSol(1, fileName, nx)
+			
+			! Calculate L2-norm of odd/even points
+			norm(1,i) = LOG10(dt)
+			DO j = 1,nx-1,2
+				err = phi_es(j) - exSol(j)
+				norm(2,i) = norm(2,i) + err*err
+				err = phi_es(j+1) - exSol(j+1)
+				norm(3,i) = norm(3,i) + err*err
+			END DO
+			norm(2,i) = 0.5*LOG10(norm(2,i)/(nx/2.))
+			norm(3,i) = 0.5*LOG10(norm(3,i)/(nx/2.))
+
+			WRITE(*,"(3(A,1X,E13.6,1X))") &
+				"log(dt) =", norm(1,i), "odd =", norm(2,i), "even =", norm(3,i)
+			
+			DEALLOCATE(exSol, phi_es, STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not deallocate exSol, phi_es!"
+				STOP
+			END IF
+
+			WRITE(*,"(A)")
+
+		END DO
+
+		WRITE(title, "(A,F4.2,A,F4.2)") "r_x=", r_x, ",r_t=", r_t
+		axes(1) = "log(dt)"; axes(2) = "log(L2)"
+		label(1) = "odd"; label(2) = "even"
+		CALL PlotFigure(3, "norm.dat", title, axes, label, norm)
+		
+	END SUBROUTINE OddEvenNorm
 
 END MODULE Coefficient_Analysis

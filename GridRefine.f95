@@ -11,8 +11,8 @@ CONTAINS
 
 		IMPLICIT NONE
 
-		REAL :: discErr(4)
-		REAL, ALLOCATABLE :: exSol(:), phi(:), errArr(:,:), locArr(:,:)
+		REAL :: disc(4)
+		REAL, ALLOCATABLE :: exSol(:), phi(:), discErr(:,:), discLoc(:,:)
 		INTEGER :: errorFlag, i, j
 		CHARACTER(LEN=10) :: axes(2), label1(1), label3(3)
 		CHARACTER(LEN=20) :: fileName
@@ -22,9 +22,9 @@ CONTAINS
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
 
-		ALLOCATE(errArr(4,pt), locArr(2,pt), STAT=errorFlag)
+		ALLOCATE(discErr(4,pt), discLoc(2,pt), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
-			WRITE(*,*) "Error: Could not allocate errArr, locArr!"
+			WRITE(*,*) "Error: Could not allocate discErr, discLoc!"
 			STOP
 		END IF
 
@@ -48,18 +48,18 @@ CONTAINS
 			exSol(:) = ReadSol(2, fileName, nx)
 			
 			! Calculate the difference between approximate and manufactured solution
-			discErr(:) = ErrorNorms(nx, phi, exSol, .FALSE.)
+			disc(:) = ErrorNorms(nx, phi, exSol, .FALSE.)
 
 			WRITE(*,"(3(A,1X,E13.6,1X))") &
-				"L1 =", discErr(1), "L2 =", discErr(2), "L8 =", discErr(3)
+				"L1 =", disc(1), "L2 =", disc(2), "L8 =", disc(3)
 
 			! Store the error norms for plotting later
-			errArr(1,i) = LOG10(dt)
-			errArr(2,i) = LOG10(discErr(1))
-			errArr(3,i) = LOG10(discErr(2))
-			errArr(4,i) = LOG10(discErr(3))
-			locArr(1,i) = errArr(1,i)
-			locArr(2,i) = (discErr(4)-1.)*dx
+			discErr(1,i) = LOG10(dt)
+			discErr(2,i) = LOG10(disc(1))
+			discErr(3,i) = LOG10(disc(2))
+			discErr(4,i) = LOG10(disc(3))
+			discLoc(1,i) = discErr(1,i)
+			discLoc(2,i) = (disc(4)-1.)*dx
 		
 			DEALLOCATE(exSol, phi, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -75,10 +75,10 @@ CONTAINS
 	
 		axes(1) = "log(dt)"; axes(2) = "log(error)"
 		label3(1) = "L1"; label3(2) = "L2"; label3(3) = "L8"
-		CALL PlotFigure(3, "XErr.dat", "", axes, label3, errArr)
+		CALL PlotFigure(3, "discErr.dat", "", axes, label3, discErr)
 		axes(2) = "x"
 		label1(1) = "L8"
-		CALL PlotFigure(4, "XLoc.dat", "", axes, label1, locArr)
+		CALL PlotFigure(4, "discLoc.dat", "", axes, label1, discLoc)
 
 	END SUBROUTINE NormalGRS
 	
@@ -88,9 +88,9 @@ CONTAINS
 
 		CHARACTER(LEN=10) :: study
 
-		REAL :: discErr(4), esErr(4)
+		REAL :: disc_es(4), disc(4)
 		REAL, ALLOCATABLE :: exSol(:), phi_1(:), phi_es(:), &
-			errArr(:,:), locArr(:,:), esArr(:,:)
+			esErr(:,:), esLoc(:,:), discErr(:,:), discLoc(:,:)
 		INTEGER :: errorFlag, i, j
 		CHARACTER(LEN=10) :: axes(2), label1(1), label3(3)
 		CHARACTER(LEN=20) :: fileName
@@ -100,9 +100,10 @@ CONTAINS
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
 
-		ALLOCATE(errArr(4,pt), locArr(2,pt), esArr(4,pt), STAT=errorFlag)
+		ALLOCATE(esErr(4,pt), esLoc(2,pt), discErr(4,pt), discLoc(2,pt), &
+			STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
-			WRITE(*,*) "Error: Could not allocate errArr, locArr, esArr!"
+			WRITE(*,*) "Error: Could not allocate esErr, esLoc, discErr!"
 			STOP
 		END IF
 
@@ -117,52 +118,62 @@ CONTAINS
 				STOP
 			END IF
 
-			! Read exact solution from file
-			WRITE(fileName, "(A,I0.2,A)") "exSol-",  i, ".dat"
-			exSol(:) = ReadSol(1, fileName, nx)
+			! Read exact and approximate solution from file
+			SELECT CASE (study)
+			CASE ("complt")
+				WRITE(fileName, "(A,I0.2,A)") "exSol-",  i+1, ".dat"
+				exSol(:) = ReadSol(1, fileName, nx)
+				WRITE(fileName, "(A,I0.2,A)") "appSol-",  i+1, ".dat"
+				phi_1(:) = ReadSol(2, fileName, nx)
+			CASE DEFAULT
+				WRITE(fileName, "(A,I0.2,A)") "exSol-",  i, ".dat"
+				exSol(:) = ReadSol(1, fileName, nx)
+				WRITE(fileName, "(A,I0.2,A)") "appSol-",  i, ".dat"
+				phi_1(:) = ReadSol(2, fileName, nx)
+			END SELECT
 			
-			! Read approximate solution from file
-			WRITE(fileName, "(A,I0.2,A)") "appSol-",  i, ".dat"
-			phi_1(:) = ReadSol(2, fileName, nx)
-		
 			! Read estimated exact solution from file
 			SELECT CASE (study)
-				CASE ("richex")
-					WRITE(fileName, "(A,I0.2,A)") "richSol-",  i, ".dat"
-				CASE ("analyC2", "analyD2")
-					WRITE(fileName, "(A,I0.2,A)") "coefSol_2-",  i, ".dat"
-				CASE ("coef_5")
-					WRITE(fileName, "(A,I0.2,A)") "coefSol_5-",  i, ".dat"
-				CASE ("coef_n")
-					WRITE(fileName, "(A,I0.2,A)") "coefSol_n-",  i, ".dat"
-				CASE DEFAULT
-					WRITE(*,*) "Error: study has no this option!"
-					STOP
+			CASE ("richex")
+				WRITE(fileName, "(A,I0.2,A)") "richSol-",  i, ".dat"
+			CASE ("analyC2", "analyD2")
+				WRITE(fileName, "(A,I0.2,A)") "coefSol_2-",  i, ".dat"
+			CASE ("coef_5")
+				WRITE(fileName, "(A,I0.2,A)") "coefSol_5-",  i, ".dat"
+			CASE ("coef_n")
+				WRITE(fileName, "(A,I0.2,A)") "coefSol_n-",  i, ".dat"
+			CASE ("complt")
+				WRITE(fileName, "(A,I0.2,A)") "compSol-",  i, ".dat"
+			CASE DEFAULT
+				WRITE(*,*) "Error: study has no this option!"
+				STOP
 			END SELECT
 			phi_es(:) = ReadSol(3, fileName, nx)
 			
-			! Calculate the difference between approximate and estimated exact solution
-			discErr(:) = ErrorNorms(nx, phi_1, phi_es, .FALSE.)
-			
 			! Calculate the difference between estimated and real exact solutions
-			esErr(:) = ErrorNorms(nx, phi_es, exSol, .FALSE.)
+			disc(:) = ErrorNorms(nx, phi_es, exSol, .FALSE.)
+			
+			! Calculate the difference between approximate and estimated exact solution
+			disc_es(:) = ErrorNorms(nx, phi_1, phi_es, .FALSE.)
 			
 			WRITE(*,"(3(A,1X,E13.6,1X))") &
-				"L1 =", discErr(1), "L2 =", discErr(2), "L8 =", discErr(3)
+				"L1 =", disc(1), "L2 =", disc(2), "L8 =", disc(3)
 
 			! Store the error norms for plotting later
-			errArr(1,i) = LOG10(dt)
-			errArr(2,i) = LOG10(discErr(1))
-			errArr(3,i) = LOG10(discErr(2))
-			errArr(4,i) = LOG10(discErr(3))
-			locArr(1,i) = errArr(1,i)
-			locArr(2,i) = (discErr(4)-1.)*dx
-		
-			esArr(1,i) = LOG10(dt)
-			esArr(2,i) = LOG10(esErr(1))
-			esArr(3,i) = LOG10(esErr(2))
-			esArr(4,i) = LOG10(esErr(3))
+			discErr(1,i) = LOG10(dt)
+			discErr(2,i) = LOG10(disc(1))
+			discErr(3,i) = LOG10(disc(2))
+			discErr(4,i) = LOG10(disc(3))
+			discLoc(1,i) = discErr(1,i)
+			discLoc(2,i) = (disc(4)-1.)*dx
 
+			esErr(1,i) = LOG10(dt)
+			esErr(2,i) = LOG10(disc_es(1))
+			esErr(3,i) = LOG10(disc_es(2))
+			esErr(4,i) = LOG10(disc_es(3))
+			esLoc(1,i) = esErr(1,i)
+			esLoc(2,i) = (disc_es(4)-1.)*dx
+		
 			DEALLOCATE(exSol, phi_1, phi_es, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
 				WRITE(*,*) "Error: Could not deallocate exSol, phi_1,es!"
@@ -177,12 +188,12 @@ CONTAINS
 	
 		axes(1) = "log(dt)"; axes(2) = "log(error)"
 		label3(1) = "L1"; label3(2) = "L2"; label3(3) = "L8"
-		CALL PlotFigure(4, "XErr.dat", "phi_1,phi_es", axes, label3, errArr)
+		CALL PlotFigure(4, "discErr.dat", "phi_es,exSol", axes, label3, discErr)
+		CALL PlotFigure(7, "esErr.dat", "phi_1,phi_es", axes, label3, esErr)
 		axes(1) = "x"
 		label1(1) = "L8"
-		CALL PlotFigure(7, "XLoc.dat", "phi_1,phi_es", axes, label1, locArr)
-		axes(1) = "log(dt)"
-		CALL PlotFigure(8, "esErr.dat", "phi_es,exSol", axes, label3, esArr)
+		CALL PlotFigure(8, "discLoc.dat", "phi_es,exSol", axes, label1, discLoc)
+		CALL PlotFigure(9, "esLoc.dat", "phi_1,phi_es", axes, label1, esLoc)
 
 	END SUBROUTINE EstimGRS
 

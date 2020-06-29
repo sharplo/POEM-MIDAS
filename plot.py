@@ -79,11 +79,12 @@ def Plot_Compare(fileName_1, fileName_2, figName):
 
 # For any study
 #Plot_Line("phi_T.dat")
-Plot_Line("XErr.dat")
-Plot_LineSlope("XErr.dat")
-Plot_Line("XLoc.dat")
+Plot_Line("discErr.dat")
+Plot_LineSlope("discErr.dat")
+Plot_Line("discLoc.dat")
 Plot_Line("esErr.dat")
 Plot_LineSlope("esErr.dat")
+Plot_Line("esLoc.dat")
 #Plot_Compare("exSol-05.dat", "appSol-05.dat", "phi")
 
 # For richex
@@ -101,7 +102,7 @@ Plot_LineSlope("esErr.dat")
 # For comparing richex and coef_2
 #Plot_Line("esErr.dat")
 #Plot_LineSlope("esErr.dat")
-#Plot_Compare("esErr.dat", "XErr.dat", "coef-rich")
+#Plot_Compare("esErr.dat", "discErr.dat", "coef-rich")
 
 # For sysC5
 Plot_Line("cAll-02.dat")
@@ -111,11 +112,15 @@ Plot_Compare("c10-02.dat", "c20-02.dat", "c10c20-02")
 
 # For analyD2
 Plot_Line("norm.dat")
-"""
+
 # For sys_n
 Plot_Line("cAll-03.dat")
 Plot_Line("cAll-07.dat")
 Plot_Line("norm.dat")
 Plot_LineSlope("norm.dat")
 Plot_Compare("exSol-05.dat", "coefSol_n-05.dat", "phi")
-
+"""
+#For complt
+Plot_Line("norm.dat")
+Plot_LineSlope("norm.dat")
+Plot_Compare("exSol-03.dat", "compSol-02.dat", "phi")
