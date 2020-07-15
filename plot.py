@@ -77,7 +77,7 @@ def Plot_Compare(fileName_1, fileName_2, figName):
 	plt.savefig("./figures/" + figName + ".png")
 	plt.close()
 
-# For any study
+# For any study except interp
 #Plot_Line("phi_T.dat")
 Plot_Line("discErr.dat")
 Plot_LineSlope("discErr.dat")
@@ -85,7 +85,7 @@ Plot_Line("discLoc.dat")
 Plot_Line("esErr.dat")
 Plot_LineSlope("esErr.dat")
 Plot_Line("esLoc.dat")
-#Plot_Compare("exSol-05.dat", "appSol-05.dat", "phi")
+Plot_Compare("exSol-05.dat", "appSol-05.dat", "phi")
 
 # For richex
 #Plot_Line("p_es-10.dat")
@@ -93,11 +93,11 @@ Plot_Line("esLoc.dat")
 #Plot_Compare("exSol-10.dat", "richSol-10.dat", "phi")
 
 # For analyC2
-#Plot_Line("norm.dat")
-#Plot_LineSlope("norm.dat")
-#Plot_Compare("c1-03.dat", "c2-03.dat", "c1c2-03")
-#Plot_Compare("c1-05.dat", "c2-05.dat", "c1c2-05")
-#Plot_Compare("exSol-05.dat", "coefSol_2-05.dat", "phi")
+Plot_Line("norm.dat")
+Plot_LineSlope("norm.dat")
+Plot_Compare("c1-03.dat", "c2-03.dat", "c1c2-03")
+Plot_Compare("c1-05.dat", "c2-05.dat", "c1c2-05")
+Plot_Compare("exSol-05.dat", "coefSol_2-05.dat", "phi")
 """
 # For comparing richex and coef_2
 #Plot_Line("esErr.dat")
@@ -119,8 +119,15 @@ Plot_Line("cAll-07.dat")
 Plot_Line("norm.dat")
 Plot_LineSlope("norm.dat")
 Plot_Compare("exSol-05.dat", "coefSol_n-05.dat", "phi")
-"""
+
 #For complt
 Plot_Line("norm.dat")
 Plot_LineSlope("norm.dat")
 Plot_Compare("exSol-03.dat", "compSol-02.dat", "phi")
+
+#For interp
+Plot_Line("norm.dat")
+Plot_LineSlope("norm.dat")
+Plot_Line("eval.dat")
+Plot_LineSlope("eval.dat")
+"""

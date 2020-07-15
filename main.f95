@@ -8,13 +8,13 @@ PROGRAM Advection_1D
 
 	IMPLICIT NONE
 
-	INTEGER :: p_exp, n_ret, nc, errorFlag, i
+	INTEGER :: p_exp, p_last, nc, errorFlag, i
 	REAL :: w_frac
 	CHARACTER(LEN=10) :: study
 	CHARACTER(LEN=2), ALLOCATABLE :: sub(:)
 
 	NAMELIST /inputs/ x_f, t_f, sigma_i, a_adv, nx_i, &
-		pt, r_x, r_t, w_frac, init, numSch, study, p_exp, n_ret
+		pt, r_x, r_t, w_frac, init, numSch, study, p_exp, p_last
 	
 	OPEN(1, FILE="par.txt", STATUS="old", IOSTAT=errorFLAG)
 	IF (errorFlag /= 0) THEN
@@ -32,7 +32,7 @@ PROGRAM Advection_1D
 	k = 2.*Pi/x_f; w = a_adv*k*w_frac
 
 	! Determine refinement method
-	IF (r_x == r_t .AND. r_x == 0.5) THEN
+	IF (r_x == r_t) THEN
 		refine = "c" ! constant cfl
 	ELSE IF (r_x == 1. .AND. r_t /= 1.) THEN
 		refine = "t"
@@ -41,14 +41,14 @@ PROGRAM Advection_1D
 	ELSE IF (r_x == 0.5 .AND. r_t /= 1.) THEN
 		refine = "m" ! mixed
 	ELSE
-		refine = "z" ! under testing
+		refine = "z" ! r_x > 0.5 (under testing)
 !		WRITE(*,*) "Error: Unaccepted values of r_x, r_t!"
 !		STOP
 	END IF
 
 	! Write name of coefficients
 	SELECT CASE (refine)
-	CASE ("t")
+	CASE ("t", "x", "m", "z")
 		cName = "C"
 	CASE ("c")
 		cName = "D"
@@ -160,7 +160,7 @@ PROGRAM Advection_1D
 		SELECT CASE (refine)
 		CASE ("t", "c")
 			! Number of coefficients
-			nc = n_ret - p_exp + 1
+			nc = p_last - p_exp + 1
 
 			! Write subscript of coefficients
 			ALLOCATE(sub(nc), STAT=errorFlag)
@@ -227,6 +227,20 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
 		CALL OddEvenNorm()
+
+	CASE ("interp")
+	
+		pt = pt + 2 ! calculate 2 more levels for interpolation
+		WRITE(*,"(A)") "Calculate Approximate Solutions"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL ApproxSolution()
+		pt = pt - 2 ! change back to original number
+
+		WRITE(*,"(A)") "Analysis of Coefficient Terms"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL InterpolateNorm(p_exp)
 
 	CASE DEFAULT
 		WRITE(*,*) "Error: study has no this option!"

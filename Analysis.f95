@@ -2,10 +2,11 @@ MODULE Coefficient_Analysis
 	
 	USE Input_Output
 	USE Refinement_Tools
+	USE Interpolate_Difference
 
 CONTAINS
 	
-	SUBROUTINE CoefNorm_2(p_exp)
+	SUBROUTINE CoefNorm_2(p_exp) ! not in use
 
 		IMPLICIT NONE
 
@@ -41,12 +42,12 @@ CONTAINS
 
 			! Write name of coefficients
 			SELECT CASE (refine)
-				CASE ("t")
-					cName = "c"
-					increName = "t"
-				CASE ("c")
-					cName = "d"
-					increName = "x"
+			CASE ("t")
+				cName = "c"
+				increName = "t"
+			CASE ("c")
+				cName = "d"
+				increName = "x"
 			END SELECT
 
 			! Read coefficient from file
@@ -318,5 +319,69 @@ CONTAINS
 		CALL PlotFigure(3, "norm.dat", title, axes, label, norm)
 		
 	END SUBROUTINE OddEvenNorm
+
+	SUBROUTINE InterpolateNorm(p_exp)
+
+		IMPLICIT NONE
+
+		INTEGER, INTENT(IN) :: p_exp
+
+		REAL, ALLOCATABLE :: norm(:,:), eval_mthd(:,:)
+		REAL :: coefnorm(2,3)
+		INTEGER :: errorFlag, i
+		CHARACTER(LEN=10) :: axes(2), label2(2), label6(6)
+		CHARACTER(LEN=20) :: fileName, title
+
+		sigma = sigma_i
+		nx = nx_i
+		dx = x_f/nx
+		dt = sigma*dx/a_adv
+
+		ALLOCATE(norm(3,pt), eval_mthd(7,pt), STAT=errorFlag)
+		IF (errorFlag /= 0) THEN
+			WRITE(*,*) "Error: Could not allocate norm, eval_mthd!"
+			STOP
+		END IF
+
+		DO i = 1, pt
+			
+			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
+
+			! Estimate phi by complete Richardson extrapolation
+			CALL InterpolateCoef(i, p_exp, coefnorm)
+	
+			! For comparing coefficient terms
+			norm(1,i) = LOG10(dt)
+			norm(2,i) = coefnorm(1,3) ! in log10
+			norm(3,i) = coefnorm(2,3)
+
+			! For evaluating the method
+			eval_mthd(1,i) = LOG10(dt)
+			eval_mthd(2,i) = coefnorm(1,1) ! C_p shared
+			eval_mthd(3,i) = coefnorm(2,1) ! C_p+1 shared
+			eval_mthd(4,i) = coefnorm(1,2) ! C_p non-shared
+			eval_mthd(5,i) = coefnorm(2,2) ! C_p+1 non-shared
+			eval_mthd(6,i) = coefnorm(1,3) ! C_p all
+			eval_mthd(7,i) = coefnorm(2,3) ! C_p+1 all
+
+			! Refine grids for loop i+1
+			CALL RefineLevel("next")
+			WRITE(*,"(A)")
+
+		END DO
+	
+		WRITE(title, "(A,F4.2,A,F4.2)") "r_x=", r_x, ",r_t=", r_t
+		axes(1) = "log(dt)"; axes(2) = "log(L2)"
+		WRITE(label2(1), "(A,I1,A,I1)") cName, p_exp, "dx", p_exp
+		WRITE(label2(2), "(A,I1,A,I1)") cName, p_exp+1, "dx", p_exp+1
+		CALL PlotFigure(1, "norm.dat", title, axes, label2, norm)
+		
+		label6(1) = "Cp_sh"; label6(2) = "Cp1_sh"
+		label6(3) = "Cp_non-sh"; label6(4) = "Cp1_non-sh"
+		label6(5) = "Cp_all"; label6(6) = "Cp1_all"
+		CALL PlotFigure(2, "eval.dat", title, axes, label6, eval_mthd)
+		
+	END SUBROUTINE InterpolateNorm
 
 END MODULE Coefficient_Analysis
