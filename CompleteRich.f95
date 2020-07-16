@@ -6,11 +6,11 @@ MODULE Richardson_Extrapolation
 
 CONTAINS
 
-	SUBROUTINE CompleteRich(level, phi_es) ! called on level 2
+	SUBROUTINE CompleteRich(level, p, phi_es) ! called on level 2
 
 		IMPLICIT NONE
 
-		INTEGER, INTENT(IN) :: level
+		INTEGER, INTENT(IN) :: level, p
 		REAL, INTENT(INOUT) :: phi_es(nx)
 
 		INTEGER :: errorFlag, i, j, nx1, nx2, gcd, stp1, stp2
@@ -47,23 +47,24 @@ CONTAINS
 
 			! Intepolate correction to shared points
 			DO i = 1, nx2, stp2
-				corr(i) = ( phi_2(i) - phi_1((i-1)*stp1/stp2+1) )/3.
+				corr(i) = ( phi_2(i) - phi_1((i-1)*stp1/stp2+1) )
+				corr(i) = corr(i) * r_x**p / (1. - r_x**p)
 				phi_es(i) = phi_2(i) + corr(i)
 			END DO
 
 			! Intepolate corrections to non-shared points
 			DO i = 1, nx2-stp2, stp2
-				DO j = i+1, i+stp2-1
-					alpha = REAL(j-i)/stp2
-					corr(j) = (1. - alpha)*corr(i) + alpha*corr(i + stp2)
-					phi_es(j) = phi_2(j) + corr(j)
+				DO j = 1, stp2-1
+					alpha = REAL(j)/stp2
+					corr(i+j) = (1. - alpha)*corr(i) + alpha*corr(i + stp2)
+					phi_es(i+j) = phi_2(i+j) + corr(i+j)
 				END DO
 			END DO
 			i = nx2-stp2+1   ! Last group of points
-			DO j = i+1, nx2
-				alpha = REAL(j-i)/stp2
-				corr(j) = (1. - alpha)*corr(i) + alpha*corr(1)
-				phi_es(j) = phi_2(j) + corr(j)
+			DO j = 1, stp2-1
+				alpha = REAL(j)/stp2
+				corr(i+j) = (1. - alpha)*corr(i) + alpha*corr(1)
+				phi_es(i+j) = phi_2(i+j) + corr(i+j)
 			END DO
 
 		CASE DEFAULT

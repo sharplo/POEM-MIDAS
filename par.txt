@@ -1,17 +1,17 @@
 &inputs
 ! Higher precision: a_adv as dependent variable
 	x_f = 1.
-	t_f = 1.
-	nx_i = 100
-	sigma_i = 1.8
-	a_adv = 1.8
+	t_f = 2.
+	nx_i = 243
+	sigma_i = 0.5
+	a_adv = 0.5
 	w_frac = 1.       ! without source: 1.
-	r_x = 1.
-	r_t = 0.5
-	pt = 10
-	init = "gauss"
-	numSch = "BW"
-	study = "coef_n"
-	p_exp = 1         ! used for coef_2,n, interp
-	p_last = 2        ! used for coef_n
+	r_x = 0.75
+	r_t = 0.75
+	pt = 5
+	init = "cos"
+	numSch = "RK"
+	study = "complt"
+	p_exp = 2         ! used for coef1D, interp
+	p_last = 3        ! used for coef1D
 /

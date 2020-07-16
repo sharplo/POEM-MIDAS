@@ -136,12 +136,10 @@ CONTAINS
 			SELECT CASE (study)
 			CASE ("richex")
 				WRITE(fileName, "(A,I0.2,A)") "richSol-",  i, ".dat"
-			CASE ("analyC2", "analyD2")
-				WRITE(fileName, "(A,I0.2,A)") "coefSol_2-",  i, ".dat"
+			CASE ("coef1D")
+				WRITE(fileName, "(A,I0.2,A)") "coefSol_1D-",  i, ".dat"
 			CASE ("coef_5")
 				WRITE(fileName, "(A,I0.2,A)") "coefSol_5-",  i, ".dat"
-			CASE ("coef_n")
-				WRITE(fileName, "(A,I0.2,A)") "coefSol_n-",  i, ".dat"
 			CASE ("complt")
 				WRITE(fileName, "(A,I0.2,A)") "compSol-",  i, ".dat"
 			CASE DEFAULT

@@ -142,7 +142,7 @@ CONTAINS
 		! ===========================================================================!
 
 		! Sum up coef squared
-		norm(:,:) = 0; k = 0
+		norm(:,:) = 0
 		DO i = 1, n2, s2
 			norm(1,1) = norm(1,1) + coef(1,i)*coef(1,i) ! C_p shared
 			norm(2,1) = norm(2,1) + coef(2,i)*coef(2,i) ! C_p+1 shared
@@ -154,9 +154,9 @@ CONTAINS
 		norm(:,3) = norm(:,1) + norm(:,2) ! all points
 
 		! Equation of L2-norm in log10
-		norm(:,1) = LOG10(SQRT( norm(:,1)/(n2/s2) ))
-		norm(:,2) = LOG10(SQRT( norm(:,2)/(n2 - n2/s2) ))
-		norm(:,3) = LOG10(SQRT( norm(:,3)/n2 ))
+		norm(:,1) = 0.5*LOG10(norm(:,1) / (n2/s2) )
+		norm(:,2) = 0.5*LOG10(norm(:,2) / (n2 - n2/s2) )
+		norm(:,3) = 0.5*LOG10(norm(:,3) / n2 )
 
 	END SUBROUTINE InterpolateCoef
 

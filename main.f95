@@ -48,7 +48,7 @@ PROGRAM Advection_1D
 
 	! Write name of coefficients
 	SELECT CASE (refine)
-	CASE ("t", "x", "m", "z")
+	CASE ("t")
 		cName = "C"
 	CASE ("c")
 		cName = "D"
@@ -89,40 +89,52 @@ PROGRAM Advection_1D
 			--------------------------------"
 		CALL EstimGRS(study)
 
-	CASE ("coef_2")
-	
-		IF (refine == "t") THEN
-			study = "analyC2"
-		ELSE IF (refine == "c") THEN
-			study = "analyD2"
-		ELSE
-			WRITE(*,*) "Error: not written yet!"
+	CASE ("coef1D")
+		
+		SELECT CASE (refine)
+		CASE ("t", "c")
+			! Number of coefficients
+			nc = p_last - p_exp + 1
+
+			! Write subscript of coefficients
+			ALLOCATE(sub(nc), STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not allocate sub!"
+				STOP
+			END IF
+
+			DO i = 1, nc
+				WRITE(sub(i), "(I1)") p_exp + i-1
+			END DO
+
+		CASE DEFAULT
+			WRITE(*,*) "Error: coef1D admits only 't' or 'c'!"
 			STOP
-		END IF
-			
-		pt = pt + 2 ! calculate 2 more levels for extrapolation
+		END SELECT
+	
+		pt = pt + nc ! calculate nc more levels for extrapolation
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
 		CALL ApproxSolution()
-		pt = pt - 2 ! change back to original number
+		pt = pt - nc ! change back to original number
 		
 		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL CoefSolution_2(p_exp, study)
-
+		CALL CoefSolution_1D(p_exp, nc, sub)
+	
 		WRITE(*,"(A)") "Grid Refinement Studies"
 		WRITE(*,"(A)") "where errors are calculated from &
 			Estimated Exact Solutions Using Coefficients"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
 		CALL EstimGRS(study)
-	
+			
 		WRITE(*,"(A)") "Analysis of Coefficients"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL CoefNorm_2(p_exp)
+		CALL CoefNorm_1D(p_exp, nc, sub)
 
 	CASE ("coef_5")
 			
@@ -155,53 +167,6 @@ PROGRAM Advection_1D
 			--------------------------------"
 		CALL CoefNorm_5()
 
-	CASE ("coef_n")
-		
-		SELECT CASE (refine)
-		CASE ("t", "c")
-			! Number of coefficients
-			nc = p_last - p_exp + 1
-
-			! Write subscript of coefficients
-			ALLOCATE(sub(nc), STAT=errorFlag)
-			IF (errorFlag /= 0) THEN
-				WRITE(*,*) "Error: Could not allocate sub!"
-				STOP
-			END IF
-
-			DO i = 1, nc
-				WRITE(sub(i), "(I1)") p_exp + i-1
-			END DO
-
-		CASE DEFAULT
-			WRITE(*,*) "Error: coef_n admits only 't' or 'c'!"
-			STOP
-		END SELECT
-	
-		pt = pt + nc ! calculate nc more levels for extrapolation
-		WRITE(*,"(A)") "Calculate Approximate Solutions"
-		WRITE(*,"(A)") "----------------------------------------------------------&
-			--------------------------------"
-		CALL ApproxSolution()
-		pt = pt - nc ! change back to original number
-		
-		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
-		WRITE(*,"(A)") "----------------------------------------------------------&
-			--------------------------------"
-		CALL CoefSolution_n(p_exp, nc, sub)
-	
-		WRITE(*,"(A)") "Grid Refinement Studies"
-		WRITE(*,"(A)") "where errors are calculated from &
-			Estimated Exact Solutions Using Coefficients"
-		WRITE(*,"(A)") "----------------------------------------------------------&
-			--------------------------------"
-		CALL EstimGRS(study)
-			
-		WRITE(*,"(A)") "Analysis of Coefficients"
-		WRITE(*,"(A)") "----------------------------------------------------------&
-			--------------------------------"
-		CALL CoefNorm_n(p_exp, nc, sub)
-
 	CASE ("complt")
 	
 		pt = pt + 1 ! calculate 1 more level for extrapolation
@@ -214,7 +179,7 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL CompleteRichSolution()
+		CALL CompleteRichSolution(p_exp)
 		
 		WRITE(*,"(A)") "Grid Refinement Studies"
 		WRITE(*,"(A)") "where errors are calculated from &
@@ -226,7 +191,7 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "Analysis of Solution"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL OddEvenNorm()
+		CALL CompleteNorm()
 
 	CASE ("interp")
 	

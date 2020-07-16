@@ -32,7 +32,7 @@ ApproxSol.o: InOut.o CalExact.o Dynamics.o RefineTools.o
 EstimSol.o: InOut.o CalExact.o RefineTools.o CompleteRich.o
 CompleteRich.o: InOut.o RefineTools.o Measure.o
 Interpolate.o: InOut.o RefineTools.o Measure.o Inverse.o
-Analysis.o: InOut.o RefineTools.o Interpolate.o
+Analysis.o: InOut.o RefineTools.o Measure.o Interpolate.o
 CalExact.o: InOut.o RefineTools.o Inverse.o
 RefineTools.o: InOut.o
 Measure.o: InOut.o
