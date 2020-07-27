@@ -29,7 +29,7 @@ PROGRAM Advection_1D
 	END IF
 	WRITE(*, inputs)
 
-	k = 2.*Pi/x_f; w = a_adv*k*w_frac
+	k_wave = 2.*Pi/x_f; w_wave = a_adv*k_wave*w_frac
 
 	! Determine refinement method
 	IF (r_x == r_t) THEN
@@ -60,7 +60,7 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL ApproxSolution()
+		CALL ApproxSolution(1)
 
 		WRITE(*,"(A)") "Grid Refinement Studies"
 		WRITE(*,"(A)") "where errors are calculated from Analytical Solutions"
@@ -74,7 +74,7 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL ApproxSolution()
+		CALL ApproxSolution(1)
 		pt = pt - 2 ! change back to original number
 
 		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
@@ -116,7 +116,7 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL ApproxSolution()
+		CALL ApproxSolution(1)
 		pt = pt - nc ! change back to original number
 		
 		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
@@ -147,7 +147,7 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL ApproxSolution()
+		CALL ApproxSolution(1)
 		pt = pt - 5 ! change back to original number
 		
 		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
@@ -173,7 +173,7 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL ApproxSolution()
+		CALL ApproxSolution(1)
 		pt = pt - 1 ! change back to original number
 
 		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
@@ -195,12 +195,10 @@ PROGRAM Advection_1D
 
 	CASE ("interp")
 	
-		pt = pt + 2 ! calculate 2 more levels for interpolation
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL ApproxSolution()
-		pt = pt - 2 ! change back to original number
+		CALL ApproxSolution(3)
 
 		WRITE(*,"(A)") "Analysis of Coefficient Terms"
 		WRITE(*,"(A)") "----------------------------------------------------------&

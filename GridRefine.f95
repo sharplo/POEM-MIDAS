@@ -40,7 +40,7 @@ CONTAINS
 			END IF
 
 			! Read approximate solution from file
-			WRITE(fileName, "(A,I0.2,A)") "appSol-",  i, ".dat"
+			WRITE(fileName, "(A,I0.2,A)") "appSol-",  i, "-1.dat"
 			phi(:) = ReadSol(1, fileName, nx)
 
 			! Read exact solution from file
@@ -123,12 +123,12 @@ CONTAINS
 			CASE ("complt")
 				WRITE(fileName, "(A,I0.2,A)") "exSol-",  i+1, ".dat"
 				exSol(:) = ReadSol(1, fileName, nx)
-				WRITE(fileName, "(A,I0.2,A)") "appSol-",  i+1, ".dat"
+				WRITE(fileName, "(A,I0.2,A)") "appSol-",  i+1, "-1.dat"
 				phi_1(:) = ReadSol(2, fileName, nx)
 			CASE DEFAULT
 				WRITE(fileName, "(A,I0.2,A)") "exSol-",  i, ".dat"
 				exSol(:) = ReadSol(1, fileName, nx)
-				WRITE(fileName, "(A,I0.2,A)") "appSol-",  i, ".dat"
+				WRITE(fileName, "(A,I0.2,A)") "appSol-",  i, "-1.dat"
 				phi_1(:) = ReadSol(2, fileName, nx)
 			END SELECT
 			

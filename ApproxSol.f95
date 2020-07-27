@@ -7,12 +7,14 @@ MODULE Approx_Solution
 
 CONTAINS
 
-	SUBROUTINE ApproxSolution()
+	SUBROUTINE ApproxSolution(sublevel)
 
 		IMPLICIT NONE
 
+		INTEGER, INTENT(IN) :: sublevel
+
 		REAL, ALLOCATABLE :: phi(:), exSol(:), solArr(:,:)
-		INTEGER :: errorFlag, i, j
+		INTEGER :: errorFlag, i, j, l
 		CHARACTER(LEN=10) :: axes(2), label1(1)
 		CHARACTER(LEN=20) :: fileName
 
@@ -31,8 +33,11 @@ CONTAINS
 
 		DO i = 1, pt
 			
+			DO l = 1, sublevel
+
 			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
 				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,*) "sublevel", l
 
 			ALLOCATE(phi(nx), exSol(nx), solArr(2,nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -56,7 +61,7 @@ CONTAINS
 			END IF
 
 			! Write approximate solution on file
-			WRITE(fileName, "(A,I0.2,A)") "appSol-",  i, ".dat"
+			WRITE(fileName, "(A,I0.2,A,I1,A)") "appSol-",  i, "-", l, ".dat"
 			DO j = 1,nx
 				solArr(1,j) = REAL(j-1)*dx
 				solArr(2,j) = phi(j)
@@ -82,8 +87,18 @@ CONTAINS
 				STOP
 			END IF
 
-			! Refine grids for loop i+1
+			! Refine sublevel
 			CALL RefineLevel("next")
+
+			END DO
+			
+			! Refine sublevel to original
+			DO l = 1, sublevel
+				CALL RefineLevel("prev")
+			END DO
+
+			! Refine grids for loop i+1
+			CALL RefineBigLevel("next")
 			WRITE(*,"(A)")
 
 		END DO

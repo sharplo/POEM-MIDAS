@@ -7,16 +7,18 @@ MODULE Interpolate_Difference
 
 CONTAINS
 
-	SUBROUTINE InterpolateCoef(level, p, norm)
+	SUBROUTINE InterpolateCoef(level, p, norm, disc)
 
 		IMPLICIT NONE
 
 		INTEGER, INTENT(IN) :: level, p
-		REAL, INTENT(OUT) :: norm(2,3)
+		REAL, INTENT(OUT) :: norm(2,3), disc(4)
 
-		INTEGER :: errorFlag, i, j, k, nx1, nx2, nx3, n1, n2, s1, s2
-		REAL, ALLOCATABLE :: phi_2(:), phi_3(:), diff(:), eArr(:,:), coef(:,:)
-		REAL :: phi_1(nx), alpha, rp, rp1, matR(2,2), invR(2,2)
+		INTEGER :: errorFlag, i, j, k, nx1, nx2, nx3, n1, n2, s1, s2, nAll
+		REAL, ALLOCATABLE :: phi_2(:), phi_3(:), diff(:), eArr(:,:), coef(:,:), &
+			exSol(:), phi_es(:)
+		REAL :: phi_1(nx), alpha, rp, rp1, matR(2,2), invR(2,2), dx1, dx2, &
+			x_rest, x_adv
 		CHARACTER(LEN=20) :: fileName
 
 		! ===========================================================================!
@@ -24,28 +26,28 @@ CONTAINS
 		! ===========================================================================!
 
 		! Level 1
-		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level, ".dat"
+		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level, "-1.dat"
 		phi_1(:) = ReadSol(1, fileName, nx)
-		nx1 = nx
+		nx1 = nx; dx1 = dx
 		
 		! Step up to the next level
 		CALL RefineLevel("next")
 		
 		! Level 2
-		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level+1, ".dat"
+		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level, "-2.dat"
 		ALLOCATE(phi_2(nx), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
 			WRITE(*,*) "Error: Could not allocate phi_2!"
 			STOP
 		END IF	
 		phi_2(:) = ReadSol(2, fileName, nx)
-		nx2 = nx
+		nx2 = nx; dx2 = dx
 
 		! Step up to the next level
 		CALL RefineLevel("next")
 		
 		! Level 3
-		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level+2, ".dat"
+		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level, "-3.dat"
 		ALLOCATE(phi_3(nx), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
 			WRITE(*,*) "Error: Could not allocate phi_3!"
@@ -69,11 +71,13 @@ CONTAINS
 		! Crucial constants
 		! ===========================================================================!
 
-		! Find number of shared points and step sizes
+		! Number of shared points
 		n1 = GreatestCommonDivisor(nx1, nx2)
 		n2 = GreatestCommonDivisor(nx2, nx3)
+
+		! Step sizes
 		s1 = nx1/n1; s2 = nx2/n1
-		
+
 		! ===========================================================================!
 		! Interpolation
 		! ===========================================================================!
@@ -157,6 +161,56 @@ CONTAINS
 		norm(:,1) = 0.5*LOG10(norm(:,1) / (n2/s2) )
 		norm(:,2) = 0.5*LOG10(norm(:,2) / (n2 - n2/s2) )
 		norm(:,3) = 0.5*LOG10(norm(:,3) / n2 )
+
+		! ===========================================================================!
+		! Calculate discretization error of estimated exact solution
+		! ===========================================================================!
+
+		ALLOCATE(exSol(n2), phi_es(n2), STAT=errorFlag)
+		IF (errorFlag /= 0) THEN
+			WRITE(*,*) "Error: Could not allocate exSol, phi_es!"
+			STOP
+		END IF
+
+		! Calculate exact solution
+		SELECT CASE (init)
+		CASE ("cos")
+
+			DO i = 1, n2
+				x_rest = dx2*s1*REAL(i-1)
+				exSol(i) = 2. + cos(k_wave*x_rest - w_wave*t_f)
+			END DO
+
+! FOR all possible interpolated points
+!			! Sum of shared and non-shared points
+!			nAll = n1 + n2 - INT(n1/n2)
+!			DO i = 1, nAll-s1-s2+1, s1+s2-1
+!				DO j = 1, s1 ! assumed s2 = s1 + 1
+!					x_rest = dx1*REAL(i-1)/(s1+s2-1)*s1*s1 + dx1*REAL(j-1)*s1
+!					exSol(i+2*j-2) = 2. + cos(k*x_rest - w*t_f)
+!					x_rest = x_rest + dx2*REAL(s2-j)
+!					exSol(i+2*j-1) = 2. + cos(k*x_rest - w*t_f)
+!				END DO
+!			END DO
+
+		CASE("gauss")
+			DO i = 1, n2
+				x_rest = dx2*s1*REAL(i-1)
+				x_adv = MODULO(x_rest - a_adv*t_f, x_f)
+				exSol(i) = 1./4. + 1./4.*exp(-30.*(x_adv - 1./2.)**2)
+			END DO
+		CASE DEFAULT
+			WRITE(*,*) "Error: init can only be 'cos' or 'gauss'!"
+			STOP
+		END SELECT
+
+		! Calculate estimated exact solution
+		DO i = 1, n2
+			phi_es(i) = phi_3((i-1)*s2+1) - coef(1,i)*rp*rp - coef(2,i)*rp1*rp1
+		END DO
+	
+		! Calculate the difference between estimated and real exact solutions
+		disc(:) = ErrorNorms(n2, phi_es, exSol, .FALSE.)
 
 	END SUBROUTINE InterpolateCoef
 

@@ -268,10 +268,10 @@ CONTAINS
 
 		INTEGER, INTENT(IN) :: p_exp
 
-		REAL, ALLOCATABLE :: norm(:,:), eval_mthd(:,:)
-		REAL :: coefnorm(2,3)
+		REAL, ALLOCATABLE :: norm(:,:), eval_mthd(:,:), discErr(:,:), discLoc(:,:)
+		REAL :: coefnorm(2,3), disc(4)
 		INTEGER :: errorFlag, i
-		CHARACTER(LEN=10) :: axes(2), label2(2), label6(6)
+		CHARACTER(LEN=10) :: axes(2), label1(1), label2(2), label3(3), label6(6)
 		CHARACTER(LEN=20) :: fileName, title
 
 		sigma = sigma_i
@@ -279,9 +279,10 @@ CONTAINS
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
 
-		ALLOCATE(norm(3,pt), eval_mthd(7,pt), STAT=errorFlag)
+		ALLOCATE(norm(3,pt), eval_mthd(7,pt), discErr(4,pt), discLoc(2,pt), &
+			STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
-			WRITE(*,*) "Error: Could not allocate norm, eval_mthd!"
+			WRITE(*,*) "Error: Could not allocate norm, eval_mthd, disc!"
 			STOP
 		END IF
 
@@ -291,7 +292,7 @@ CONTAINS
 				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
 
 			! Estimate phi by complete Richardson extrapolation
-			CALL InterpolateCoef(i, p_exp, coefnorm)
+			CALL InterpolateCoef(i, p_exp, coefnorm, disc)
 	
 			! For comparing coefficient terms
 			norm(1,i) = LOG10(dt)
@@ -307,8 +308,16 @@ CONTAINS
 			eval_mthd(6,i) = coefnorm(1,3) ! C_p all
 			eval_mthd(7,i) = coefnorm(2,3) ! C_p+1 all
 
+			! Store the error norms for plotting later
+			discErr(1,i) = LOG10(dt)
+			discErr(2,i) = LOG10(disc(1))
+			discErr(3,i) = LOG10(disc(2))
+			discErr(4,i) = LOG10(disc(3))
+			discLoc(1,i) = discErr(1,i)
+			discLoc(2,i) = (disc(4)-1.)*dx ! should be dx2*s1
+
 			! Refine grids for loop i+1
-			CALL RefineLevel("next")
+			CALL RefineBigLevel("next")
 			WRITE(*,"(A)")
 
 		END DO
@@ -323,7 +332,14 @@ CONTAINS
 		label6(3) = "Cp_non-sh"; label6(4) = "Cp1_non-sh"
 		label6(5) = "Cp_all"; label6(6) = "Cp1_all"
 		CALL PlotFigure(2, "eval.dat", title, axes, label6, eval_mthd)
-		
+
+		axes(1) = "log(dt)"; axes(2) = "log(error)"
+		label3(1) = "L1"; label3(2) = "L2"; label3(3) = "L8"
+		CALL PlotFigure(3, "discErr.dat", "phi_es,exSol", axes, label3, discErr)
+		axes(1) = "x"
+		label1(1) = "L8"
+		CALL PlotFigure(4, "discLoc.dat", "phi_es,exSol", axes, label1, discLoc)
+
 	END SUBROUTINE InterpolateNorm
 
 END MODULE Coefficient_Analysis

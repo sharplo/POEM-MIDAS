@@ -22,27 +22,27 @@ CONTAINS
 		END IF
 
 		! Constants
-		c1 = (w - a_adv*k)*dt
-		c2 = (w*w - a_adv*a_adv*k*k)*dt*dt/2.
+		c1 = (w_wave - a_adv*k_wave)*dt
+		c2 = (w_wave*w_wave - a_adv*a_adv*k_wave*k_wave)*dt*dt/2.
 		
 		BWupdate(:) = 0; source = 0
 		
 		! Left boundary faces with periodic bc
 		temp = - sigma/2.*(3.*phi(1) - 4.*phi(n) + phi(n-1)) &
 			+ sigma*sigma/2.*(phi(1) - 2.*phi(n) + phi(n-1))
-		source = c1*sin(- w*time) - c2*cos(- w*time)
+		source = c1*sin(- w_wave*time) - c2*cos(- w_wave*time)
 		BWupdate(1) = BWupdate(1) + temp + source
 		
 		temp = - sigma/2.*(3.*phi(2) - 4.*phi(1) + phi(n)) &
 			+ sigma*sigma/2.*(phi(2) - 2.*phi(1) + phi(n))
-		source = c1*sin(k*dx - w*time) - c2*cos(k*dx - w*time)
+		source = c1*sin(k_wave*dx - w_wave*time) - c2*cos(k_wave*dx - w_wave*time)
 		BWupdate(2) = BWupdate(2) + temp + source
 		
 		! Interior faces
 		DO i = 3,n
 			temp = - sigma/2.*(3.*phi(i) - 4.*phi(i-1) + phi(i-2)) &
 				+ sigma*sigma/2.*(phi(i) - 2.*phi(i-1) + phi(i-2))
-			source = c1*sin(k*dx*REAL(i-1) - w*time) - c2*cos(k*dx*REAL(i-1) - w*time)
+			source = c1*sin(k_wave*dx*REAL(i-1) - w_wave*time) - c2*cos(k_wave*dx*REAL(i-1) - w_wave*time)
 			BWupdate(i) = BWupdate(i) + temp + source
 		END DO
 

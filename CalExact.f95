@@ -21,7 +21,7 @@ CONTAINS
 		SELECT CASE (init)
 		CASE ("cos")
 			DO i = 1,n
-				exSol(i) = 2. + cos(k*dx*REAL(i-1) - w*time)
+				exSol(i) = 2. + cos(k_wave*dx*REAL(i-1) - w_wave*time)
 			END DO
 		CASE("gauss")
 			DO i = 1,n

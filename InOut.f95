@@ -5,7 +5,7 @@ MODULE Input_Output
 	REAL, PARAMETER :: Pi = 4.*ATAN(1.)
 
 	INTEGER :: nx_i, pt, nx
-	REAL :: a_adv, x_f, t_f, sigma_i, r_x, r_t, sigma, dx, dt, k, w
+	REAL :: a_adv, x_f, t_f, sigma_i, r_x, r_t, sigma, dx, dt, k_wave, w_wave
 	CHARACTER(LEN=5) :: init
 	CHARACTER(LEN=2) :: numSch
 	CHARACTER :: refine, cName

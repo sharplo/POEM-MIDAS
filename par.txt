@@ -2,16 +2,16 @@
 ! Higher precision: a_adv as dependent variable
 	x_f = 1.
 	t_f = 2.
-	nx_i = 243
+	nx_i = 9
 	sigma_i = 0.5
 	a_adv = 0.5
 	w_frac = 1.       ! without source: 1.
 	r_x = 0.75
 	r_t = 0.75
-	pt = 5
+	pt = 3
 	init = "cos"
 	numSch = "RK"
-	study = "complt"
+	study = "interp"
 	p_exp = 2         ! used for coef1D, interp
 	p_last = 3        ! used for coef1D
 /
