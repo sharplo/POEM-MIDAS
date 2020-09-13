@@ -17,8 +17,7 @@ CONTAINS
 		REAL, ALLOCATABLE :: arr(:)
 		REAL :: norm(nc+1,pt)
 		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=10) :: axes(2), label(nc)
-		CHARACTER(LEN=20) :: fileName, title
+		CHARACTER(LEN=10) :: labelnc(nc)
 
 		sigma = sigma_i
 		nx = nx_i
@@ -27,8 +26,9 @@ CONTAINS
 
 		DO i = 1, pt
 			
-			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I2)") "Refinement level", i
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma
 
 			ALLOCATE(arr(nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -71,22 +71,22 @@ CONTAINS
 		SELECT CASE (refine)
 		CASE ("t")
 			DO j = 1,nc
-				WRITE(label(j), "(4A)") cName, TRIM(sub(j)), "dt", TRIM(sub(j))
+				WRITE(labelnc(j), "(4A)") cName, TRIM(sub(j)), "dt", TRIM(sub(j))
 			END DO
 		CASE ("c")
 			DO j = 1,nc
-				WRITE(label(j), "(4A)") cName, TRIM(sub(j)), "dx", TRIM(sub(j))
+				WRITE(labelnc(j), "(4A)") cName, TRIM(sub(j)), "dx", TRIM(sub(j))
 			END DO
 		CASE ("m")
 			DO j = 1,nc
-				WRITE(label(j), "(6A)") &
+				WRITE(labelnc(j), "(6A)") &
 					cName, sub(j), "dx", sub(j)(1:1), "dt", sub(j)(2:2)
 			END DO
 		CASE DEFAULT
 			WRITE(*,*) "Error: Not written yet!"
 			STOP
 		END SELECT
-		CALL PlotFigure(3, "norm.dat", title, axes, label, norm)
+		CALL PlotFigure(3, "norm.dat", title, axes, labelnc, norm)
 		
 	END SUBROUTINE CoefNorm_1D
 
@@ -96,8 +96,6 @@ CONTAINS
 
 		REAL, ALLOCATABLE :: c10(:), c01(:), c11(:), c20(:), c02(:), norm(:,:)
 		INTEGER :: errorFlag, i
-		CHARACTER(LEN=10) :: axes(2), label(5)
-		CHARACTER(LEN=20) :: fileName, title
 
 		sigma = sigma_i
 		nx = nx_i
@@ -112,8 +110,9 @@ CONTAINS
 
 		DO i = 1, pt
 			
-			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I2)") "Refinement level", i
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma
 
 			ALLOCATE(c10(nx), c01(nx), c11(nx), c20(nx), c02(nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -163,9 +162,9 @@ CONTAINS
 
 		WRITE(title, "(A,F4.2,A,F4.2)") "r_x=", r_x, ",r_t=", r_t
 		axes(1) = "log(dt)"; axes(2) = "log(L2)"
-		label(1) = "c10dx"; label(2) = "c01dt"
-		label(3) = "c11dxdt"; label(4) = "c20dx2"; label(5) = "c02dt2"
-		CALL PlotFigure(8, "norm.dat", title, axes, label, norm)
+		label5(1) = "c10dx"; label5(2) = "c01dt"
+		label5(3) = "c11dxdt"; label5(4) = "c20dx2"; label5(5) = "c02dt2"
+		CALL PlotFigure(8, "norm.dat", title, axes, label5, norm)
 		
 	END SUBROUTINE CoefNorm_5
 
@@ -176,8 +175,6 @@ CONTAINS
 		REAL, ALLOCATABLE :: exSol(:), phi_es(:), norm(:,:)
 		REAL :: err
 		INTEGER :: errorFlag, i, j, k, nx1, gcd, stp2
-		CHARACTER(LEN=10) :: axes(2), label(3)
-		CHARACTER(LEN=20) :: fileName, title
 
 		sigma = sigma_i
 		nx = nx_i
@@ -193,8 +190,9 @@ CONTAINS
 
 		DO i = 1, pt
 			
-			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I2)") "Refinement level", i
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma
 
 			! For gcd
 			nx1 = nx
@@ -257,8 +255,8 @@ CONTAINS
 
 		WRITE(title, "(A,F4.2,A,F4.2)") "r_x=", r_x, ",r_t=", r_t
 		axes(1) = "log(dt)"; axes(2) = "log(L2)"
-		label(1) = "shared"; label(2) = "non-sh"; label(3) = "all"
-		CALL PlotFigure(3, "norm.dat", title, axes, label, norm)
+		label3(1) = "shared"; label3(2) = "non-sh"; label3(3) = "all"
+		CALL PlotFigure(3, "norm.dat", title, axes, label3, norm)
 		
 	END SUBROUTINE CompleteNorm
 
@@ -270,9 +268,7 @@ CONTAINS
 
 		REAL, ALLOCATABLE :: norm(:,:), eval_mthd(:,:), discErr(:,:), discLoc(:,:)
 		REAL :: coefnorm(2,3), disc(4)
-		INTEGER :: errorFlag, i
-		CHARACTER(LEN=10) :: axes(2), label1(1), label2(2), label3(3), label6(6)
-		CHARACTER(LEN=20) :: fileName, title
+		INTEGER :: errorFlag, i, l
 
 		sigma = sigma_i
 		nx = nx_i
@@ -288,8 +284,17 @@ CONTAINS
 
 		DO i = 1, pt
 			
-			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I2)") "Refinement level", i
+
+			DO l = 1, sublevel
+
+				nx = grid(i)%nx(l)
+				sigma = grid(i)%cfl(l)
+				dx = grid(i)%dx(l)
+				dt = grid(i)%dt(l)
+
+				WRITE(*,"(A,1X,I1,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+					"sublevel", l, "nx =", nx, "dt =", dt, "sigma =", sigma
 
 			! Estimate phi by complete Richardson extrapolation
 			CALL InterpolateCoef(i, p_exp, coefnorm, disc)
@@ -316,8 +321,8 @@ CONTAINS
 			discLoc(1,i) = discErr(1,i)
 			discLoc(2,i) = (disc(4)-1.)*dx ! should be dx2*s1
 
-			! Refine grids for loop i+1
-			CALL RefineBigLevel("next")
+			END DO
+
 			WRITE(*,"(A)")
 
 		END DO

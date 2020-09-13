@@ -1,6 +1,7 @@
 PROGRAM Advection_1D
 
 	USE Input_Output
+	USE Refinement_Tools
 	USE Approx_Solution
 	USE Estimated_Exact_Solution
 	USE Grid_Refinement_Study
@@ -16,7 +17,7 @@ PROGRAM Advection_1D
 	NAMELIST /inputs/ x_f, t_f, sigma_i, a_adv, nx_i, &
 		pt, r_x, r_t, w_frac, init, numSch, study, p_exp, p_last
 	
-	OPEN(1, FILE="par.txt", STATUS="old", IOSTAT=errorFLAG)
+	OPEN(1, FILE="par.txt", STATUS="old", IOSTAT=errorFlag)
 	IF (errorFlag /= 0) THEN
 		WRITE(*,*) "Error: could not open file!"
 		STOP
@@ -29,7 +30,9 @@ PROGRAM Advection_1D
 	END IF
 	WRITE(*, inputs)
 
-	k_wave = 2.*Pi/x_f; w_wave = a_adv*k_wave*w_frac
+	! Constants for cosine initial condition
+	k_wave = 2.*Pi/x_f
+	w_wave = a_adv*k_wave*w_frac
 
 	! Determine refinement method
 	IF (r_x == r_t) THEN
@@ -41,9 +44,8 @@ PROGRAM Advection_1D
 	ELSE IF (r_x == 0.5 .AND. r_t /= 1.) THEN
 		refine = "m" ! mixed
 	ELSE
-		refine = "z" ! r_x > 0.5 (under testing)
-!		WRITE(*,*) "Error: Unaccepted values of r_x, r_t!"
-!		STOP
+		WRITE(*,*) "Error: Unaccepted values of r_x, r_t!"
+		STOP
 	END IF
 
 	! Write name of coefficients
@@ -57,10 +59,13 @@ PROGRAM Advection_1D
 	SELECT CASE (study)
 	CASE ("normal")
 
+		sublevel = 1
+		CALL GridVariables()
+
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL ApproxSolution(1)
+		CALL ApproxSolution()
 
 		WRITE(*,"(A)") "Grid Refinement Studies"
 		WRITE(*,"(A)") "where errors are calculated from Analytical Solutions"
@@ -71,10 +76,14 @@ PROGRAM Advection_1D
 	CASE ("richex")
 	
 		pt = pt + 2 ! calculate 2 more levels for extrapolation
+		
+		sublevel = 1
+		CALL GridVariables()
+
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL ApproxSolution(1)
+		CALL ApproxSolution()
 		pt = pt - 2 ! change back to original number
 
 		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
@@ -113,10 +122,15 @@ PROGRAM Advection_1D
 		END SELECT
 	
 		pt = pt + nc ! calculate nc more levels for extrapolation
+
+		sublevel = 1
+		CALL GridVariables()
+
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL ApproxSolution(1)
+		CALL ApproxSolution()
+
 		pt = pt - nc ! change back to original number
 		
 		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
@@ -144,10 +158,15 @@ PROGRAM Advection_1D
 		END IF
 
 		pt = pt + 5 ! calculate 5 more levels for extrapolation
+		
+		sublevel = 1
+		CALL GridVariables()
+
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL ApproxSolution(1)
+		CALL ApproxSolution()
+
 		pt = pt - 5 ! change back to original number
 		
 		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
@@ -168,12 +187,17 @@ PROGRAM Advection_1D
 		CALL CoefNorm_5()
 
 	CASE ("complt")
-	
+
 		pt = pt + 1 ! calculate 1 more level for extrapolation
+		
+		sublevel = 1
+		CALL GridVariables()
+
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL ApproxSolution(1)
+		CALL ApproxSolution()
+
 		pt = pt - 1 ! change back to original number
 
 		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
@@ -194,11 +218,14 @@ PROGRAM Advection_1D
 		CALL CompleteNorm()
 
 	CASE ("interp")
-	
+
+		sublevel = 3
+		CALL GridVariables()
+
 		WRITE(*,"(A)") "Calculate Approximate Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL ApproxSolution(3)
+		CALL ApproxSolution()
 
 		WRITE(*,"(A)") "Analysis of Coefficient Terms"
 		WRITE(*,"(A)") "----------------------------------------------------------&

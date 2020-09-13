@@ -55,12 +55,12 @@ CONTAINS
 			
 		!! Read approximate solution from file
 		! Level 1
-		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level, ".dat"
+		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level, "-1.dat"
 		phi_1(:) = ReadSol(1, fileName, nx)
 		
 		! Level 2
 		CALL RefineLevel("next")
-		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level+1, ".dat"
+		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level+1, "-1.dat"
 		ALLOCATE(phi_2(nx), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
 			WRITE(*,*) "Error: Could not allocate phi_2!"
@@ -70,7 +70,7 @@ CONTAINS
 
 		! Level 3
 		CALL RefineLevel("next")
-		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level+2, ".dat"
+		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level+2, "-1.dat"
 		ALLOCATE(phi_3(nx), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
 			WRITE(*,*) "Error: Could not allocate phi_3!"
@@ -151,7 +151,7 @@ CONTAINS
 				STOP
 			END IF
 
-			WRITE(fileName, "(A,I0.2,A)") "appSol-",  level+i-1, ".dat"
+			WRITE(fileName, "(A,I0.2,A)") "appSol-",  level+i-1, "-1.dat"
 			arr(:) = ReadSol(1, fileName, nx)
 
 			! Choose spatial grid points co-existing on all levels
@@ -174,7 +174,7 @@ CONTAINS
 				WRITE(*,*) "Error: Could not deallocate arr!"
 				STOP
 			END IF
-	
+
 			CALL RefineLevel("next")
 
 		END DO
@@ -241,7 +241,7 @@ CONTAINS
 				STOP
 			END IF
 
-			WRITE(fileName, "(A,I0.2,A)") "appSol-",  level+i-1, ".dat"
+			WRITE(fileName, "(A,I0.2,A)") "appSol-",  level+i-1, "-1.dat"
 			arr(:) = ReadSol(1, fileName, nx)
 
 			ratio = 2**(i-1)

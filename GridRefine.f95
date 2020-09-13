@@ -14,8 +14,6 @@ CONTAINS
 		REAL :: disc(4)
 		REAL, ALLOCATABLE :: exSol(:), phi(:), discErr(:,:), discLoc(:,:)
 		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=10) :: axes(2), label1(1), label3(3)
-		CHARACTER(LEN=20) :: fileName
 
 		sigma = sigma_i
 		nx = nx_i
@@ -30,8 +28,9 @@ CONTAINS
 
 		DO i = 1, pt
 			
-			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I2)") "Refinement level", i
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma
 
 			ALLOCATE(exSol(nx), phi(nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -92,8 +91,6 @@ CONTAINS
 		REAL, ALLOCATABLE :: exSol(:), phi_1(:), phi_es(:), &
 			esErr(:,:), esLoc(:,:), discErr(:,:), discLoc(:,:)
 		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=10) :: axes(2), label1(1), label3(3)
-		CHARACTER(LEN=20) :: fileName
 
 		sigma = sigma_i
 		nx = nx_i
@@ -109,8 +106,9 @@ CONTAINS
 
 		DO i = 1, pt
 			
-			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I2)") "Refinement level", i
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma
 
 			ALLOCATE(exSol(nx), phi_1(nx), phi_es(nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -188,7 +186,7 @@ CONTAINS
 		label3(1) = "L1"; label3(2) = "L2"; label3(3) = "L8"
 		CALL PlotFigure(4, "discErr.dat", "phi_es,exSol", axes, label3, discErr)
 		CALL PlotFigure(7, "esErr.dat", "phi_1,phi_es", axes, label3, esErr)
-		axes(1) = "x"
+		axes(2) = "x"
 		label1(1) = "L8"
 		CALL PlotFigure(8, "discLoc.dat", "phi_es,exSol", axes, label1, discLoc)
 		CALL PlotFigure(9, "esLoc.dat", "phi_1,phi_es", axes, label1, esLoc)

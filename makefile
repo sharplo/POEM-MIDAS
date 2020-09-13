@@ -26,7 +26,7 @@ clean:
 	rm $(OBJF95) *.mod $(EXE) *.dat
 
 # Dependencies
-main.o: InOut.o ApproxSol.o EstimSol.o GridRefine.o Analysis.o
+main.o: InOut.o RefineTools.o ApproxSol.o EstimSol.o GridRefine.o Analysis.o
 GridRefine.o: InOut.o CalExact.o Measure.o RefineTools.o
 ApproxSol.o: InOut.o CalExact.o Dynamics.o RefineTools.o
 EstimSol.o: InOut.o CalExact.o RefineTools.o CompleteRich.o

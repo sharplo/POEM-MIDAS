@@ -13,8 +13,6 @@ CONTAINS
 
 		REAL, ALLOCATABLE :: phi_es(:), p_es(:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=10) :: axes(2), label(1)
-		CHARACTER(LEN=20) :: fileName
 
 		sigma = sigma_i
 		nx = nx_i
@@ -23,8 +21,9 @@ CONTAINS
 
 		DO i = 1, pt
 			
-			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I2)") "Refinement level", i
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma
 
 			ALLOCATE(phi_es(nx), p_es(nx), solArr(2,nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -42,8 +41,8 @@ CONTAINS
 				solArr(2,j) = phi_es(j)
 			END DO
 			axes(1) = "x"; axes(2) = "phi"
-			label(1) = "rich"
-			CALL PlotFigure(1, fileName, "", axes, label, solArr)	
+			label1(1) = "richex"
+			CALL PlotFigure(1, fileName, "", axes, label1, solArr)	
 			
 			! Write estimated order p on file
 			WRITE(fileName, "(A,I0.2,A)") "p_es-", i, ".dat"
@@ -51,8 +50,8 @@ CONTAINS
 				solArr(2,j) = p_es(j)
 			END DO
 			axes(2) = "p_es"
-			label(1) = "p_es"
-			CALL PlotFigure(2, fileName, "", axes, label, solArr)	
+			label1(1) = "p_es"
+			CALL PlotFigure(2, fileName, "", axes, label1, solArr)	
 			
 			DEALLOCATE(phi_es, p_es, solArr, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -76,8 +75,6 @@ CONTAINS
 
 		REAL, ALLOCATABLE :: phi_es(:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=10) :: axes(2), label(1)
-		CHARACTER(LEN=20) :: fileName
 
 		sigma = sigma_i
 		nx = nx_i
@@ -86,8 +83,9 @@ CONTAINS
 
 		DO i = 1, pt
 			
-			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I2)") "Refinement level", i
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma
 
 			! Refine grid to the next level
 			CALL RefineLevel("next")
@@ -108,8 +106,8 @@ CONTAINS
 				solArr(2,j) = phi_es(j)
 			END DO
 			axes(1) = "x"; axes(2) = "phi"
-			label(1) = "complt"
-			CALL PlotFigure(1, fileName, "", axes, label, solArr)	
+			label1(1) = "complt"
+			CALL PlotFigure(1, fileName, "", axes, label1, solArr)	
 			
 			DEALLOCATE(phi_es, solArr, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -132,8 +130,7 @@ CONTAINS
 
 		REAL, ALLOCATABLE :: coef(:,:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=10) :: axes(2), label1(1), labelnc(nc)
-		CHARACTER(LEN=20) :: fileName
+		CHARACTER(LEN=10) :: labelnc(nc)
 
 		sigma = sigma_i
 		nx = nx_i
@@ -142,8 +139,9 @@ CONTAINS
 
 		DO i = 1, pt
 			
-			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I2)") "Refinement level", i
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma
 
 			ALLOCATE(coef(nc+1,nx), solArr(2,nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -216,8 +214,6 @@ CONTAINS
 
 		REAL, ALLOCATABLE :: coef(:,:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=10) :: axes(2), label1(1)
-		CHARACTER(LEN=20) :: fileName
 		CHARACTER(LEN=2) :: sub(5)
 
 		sub(1) = "10"; sub(2) = "01"; sub(3) = "11"; sub(4) = "20"; sub(5) = "02"
@@ -229,8 +225,9 @@ CONTAINS
 
 		DO i = 1, pt
 			
-			WRITE(*,"(A,1X,I2,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"Refinement level", i, "nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I2)") "Refinement level", i
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma
 
 			ALLOCATE(coef(6,nx), solArr(2,nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN

@@ -4,11 +4,20 @@ MODULE Input_Output
 	
 	REAL, PARAMETER :: Pi = 4.*ATAN(1.)
 
-	INTEGER :: nx_i, pt, nx
+	TYPE type_grid
+		INTEGER, ALLOCATABLE :: nx(:)
+		REAL, ALLOCATABLE :: cfl(:), dx(:), dt(:)
+	END TYPE type_grid
+	TYPE(type_grid), ALLOCATABLE :: grid(:)
+
+	INTEGER :: nx_i, pt, sublevel, nx
 	REAL :: a_adv, x_f, t_f, sigma_i, r_x, r_t, sigma, dx, dt, k_wave, w_wave
 	CHARACTER(LEN=5) :: init
 	CHARACTER(LEN=2) :: numSch
 	CHARACTER :: refine, cName
+	CHARACTER(LEN=10) :: axes(2), label1(1), label2(2), label3(3), label5(5), &
+		label6(6)
+	CHARACTER(LEN=20) :: fileName, title
 
 CONTAINS
 

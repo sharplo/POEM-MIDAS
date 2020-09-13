@@ -14,51 +14,45 @@ CONTAINS
 		INTEGER, INTENT(IN) :: level, p
 		REAL, INTENT(OUT) :: norm(2,3), disc(4)
 
-		INTEGER :: errorFlag, i, j, k, nx1, nx2, nx3, n1, n2, s1, s2, nAll
-		REAL, ALLOCATABLE :: phi_2(:), phi_3(:), diff(:), eArr(:,:), coef(:,:), &
-			exSol(:), phi_es(:)
-		REAL :: phi_1(nx), alpha, rp, rp1, matR(2,2), invR(2,2), dx1, dx2, &
-			x_rest, x_adv
-		CHARACTER(LEN=20) :: fileName
+		INTEGER :: errorFlag, i, j, k, nx1, nx2, nx3, n1, n2, s1, s2
+		REAL, ALLOCATABLE :: phi_1(:), phi_2(:), phi_3(:), diff(:), &
+			eArr(:,:), coef(:,:), exSol(:), phi_es(:)
+		REAL :: alpha, rp, rp1, matR(2,2), invR(2,2), dx1, dx2, x_rest, x_adv
 
 		! ===========================================================================!
 		! Read approximate solution from file
 		! ===========================================================================!
 
+		nx1 = grid(level)%nx(1); dx1 = grid(level)%dx(1)
+		nx2 = grid(level)%nx(2); dx2 = grid(level)%dx(2)
+		nx3 = grid(level)%nx(3)
+
 		! Level 1
 		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level, "-1.dat"
-		phi_1(:) = ReadSol(1, fileName, nx)
-		nx1 = nx; dx1 = dx
-		
-		! Step up to the next level
-		CALL RefineLevel("next")
+		ALLOCATE(phi_1(nx1), STAT=errorFlag)
+		IF (errorFlag /= 0) THEN
+			WRITE(*,*) "Error: Could not allocate phi_1!"
+			STOP
+		END IF	
+		phi_1(:) = ReadSol(1, fileName, nx1)
 		
 		! Level 2
 		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level, "-2.dat"
-		ALLOCATE(phi_2(nx), STAT=errorFlag)
+		ALLOCATE(phi_2(nx2), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
 			WRITE(*,*) "Error: Could not allocate phi_2!"
 			STOP
 		END IF	
-		phi_2(:) = ReadSol(2, fileName, nx)
-		nx2 = nx; dx2 = dx
+		phi_2(:) = ReadSol(2, fileName, nx2)
 
-		! Step up to the next level
-		CALL RefineLevel("next")
-		
 		! Level 3
 		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level, "-3.dat"
-		ALLOCATE(phi_3(nx), STAT=errorFlag)
+		ALLOCATE(phi_3(nx3), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
 			WRITE(*,*) "Error: Could not allocate phi_3!"
 			STOP
 		END IF	
-		phi_3(:) = ReadSol(3, fileName, nx)
-		nx3 = nx
-
-		! Step down to the original level
-		CALL RefineLevel("prev")
-		CALL RefineLevel("prev")
+		phi_3(:) = ReadSol(3, fileName, nx3)
 
 		SELECT CASE (refine)
 		CASE ("c", "x", "m", "z")

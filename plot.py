@@ -87,7 +87,7 @@ Plot_Line("discLoc.dat")
 #Plot_Line("esErr.dat")
 #Plot_LineSlope("esErr.dat")
 #Plot_Line("esLoc.dat")
-#Plot_Compare("exSol-05.dat", "appSol-05-1.dat", "phi")
+Plot_Compare("exSol-05.dat", "appSol-05-1.dat", "phi")
 
 # For richex
 #Plot_Line("p_es-10.dat")
@@ -99,13 +99,13 @@ Plot_Line("discLoc.dat")
 #Plot_LineSlope("esErr.dat")
 #Plot_Compare("esErr.dat", "discErr.dat", "coef-rich")
 
-# For sys_n
-#Plot_Compare("c1-05.dat", "c2-05.dat", "c1c2-05")
+# For coef1D
+#Plot_Compare("c2-05.dat", "c3-05.dat", "c2c3-05")
 #Plot_Line("cAll-03.dat")
 #Plot_Line("cAll-05.dat")
 #Plot_Line("norm.dat")
 #Plot_LineSlope("norm.dat")
-#Plot_Compare("exSol-05.dat", "coefSol_n-05.dat", "phi")
+#Plot_Compare("exSol-05.dat", "coefSol_1D-05.dat", "phi")
 
 # For sysC5
 #Plot_Line("cAll-02.dat")
@@ -117,10 +117,10 @@ Plot_Line("discLoc.dat")
 #Plot_Line("norm.dat")
 #Plot_LineSlope("norm.dat")
 #Plot_Compare("exSol-03.dat", "compSol-02.dat", "phi")
-
+"""
 #For interp
 Plot_Line("norm.dat")
 Plot_LineSlope("norm.dat")
 Plot_Line("eval.dat")
 Plot_LineSlope("eval.dat")
-
+"""

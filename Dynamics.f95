@@ -13,7 +13,7 @@ CONTAINS
 
 		INTEGER :: n, i, errorFlag
 		REAL :: c1, c2, temp, source
-
+		
 		n = SIZE(phi,1)
 		ALLOCATE(BWupdate(n), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
@@ -57,7 +57,11 @@ CONTAINS
 		INTEGER :: n, nt, i, errorFlag
 		REAL, ALLOCATABLE :: solArr(:,:)
 		REAL :: time, temp
-		CHARACTER(3) :: label(6)
+
+		IF (sigma > 2.) THEN
+			WRITE(*,*) "CFL number greater than 2 will lead to instability!"
+			STOP
+		END IF
 
 		n = SIZE(phi,1)
 		ALLOCATE(solArr(6,n), STAT=errorFlag)
@@ -117,9 +121,9 @@ CONTAINS
 !			solArr(6,i) = phi(i)
 !		END DO
 !		
-!		label(1) = "x_i"; label(2) = "T1"; label(3) = "T2"; label(4) = "T3"
-!		label(5) = "T4"; label(6) = "T5"
-!		CALL PlotFigure(1, "phi_T.dat", "x", "phi", label, solArr)
+!		label6(1) = "x_i"; label6(2) = "T1"; label6(3) = "T2"; label6(4) = "T3"
+!		label6(5) = "T4"; label6(6) = "T5"
+!		CALL PlotFigure(1, "phi_T.dat", "x", "phi", label6, solArr)
 		WRITE(*,"(A,1X,I6,1X,A,1X,F18.16)") &
 			"After number of time steps", nt, "the time is", time
 
@@ -159,6 +163,11 @@ CONTAINS
 		INTEGER :: n, nt, errorFlag
 		REAL, ALLOCATABLE :: old(:)
 		REAL :: time, temp
+
+		IF (sigma > 1.) THEN
+			WRITE(*,*) "CFL number greater than 1 will lead to instability!"
+			STOP
+		END IF
 
 		n = SIZE(phi,1)
 		ALLOCATE(old(n), STAT=errorFlag)
@@ -229,6 +238,11 @@ CONTAINS
 
 		INTEGER :: nt
 		REAL :: time, temp
+
+		IF (sigma > 1.) THEN
+			WRITE(*,*) "CFL number greater than 1 will lead to instability!"
+			STOP
+		END IF
 
 		time = 0; nt = 0
 		DO WHILE(time < t_f - dt)
