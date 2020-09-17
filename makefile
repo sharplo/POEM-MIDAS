@@ -5,7 +5,7 @@ FLAGS = -g -fimplicit-none -fbounds-check -fbacktrace -ffpe-trap=zero,overflow,u
 #FLAGS = -fdefault-real-8 -llapack -O3
 
 # Source and object
-SRCF95 = Inverse.f95 InOut.f95 Dynamics.f95 Measure.f95 RefineTools.f95 CalExact.f95 Analysis.f95 CompleteRich.f95 Interpolate.f95 EstimSol.f95 ApproxSol.f95 GridRefine.f95 main.f95
+SRCF95 = Inverse.f95 InOut.f95 Dynamics.f95 Measure.f95 RefineTools.f95 CalExact.f95 Analysis.f95 CompletedRich.f95 Interpolate.f95 EstimSol.f95 ApproxSol.f95 GridRefine.f95 main.f95
 
 # Pattern rules
 %.o: %.f95
@@ -29,8 +29,8 @@ clean:
 main.o: InOut.o RefineTools.o ApproxSol.o EstimSol.o GridRefine.o Analysis.o
 GridRefine.o: InOut.o CalExact.o Measure.o RefineTools.o
 ApproxSol.o: InOut.o CalExact.o Dynamics.o RefineTools.o
-EstimSol.o: InOut.o CalExact.o RefineTools.o CompleteRich.o
-CompleteRich.o: InOut.o RefineTools.o Measure.o
+EstimSol.o: InOut.o CalExact.o RefineTools.o CompletedRich.o
+CompletedRich.o: InOut.o RefineTools.o Measure.o
 Interpolate.o: InOut.o RefineTools.o Measure.o Inverse.o
 Analysis.o: InOut.o RefineTools.o Measure.o Interpolate.o
 CalExact.o: InOut.o RefineTools.o Inverse.o

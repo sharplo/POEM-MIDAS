@@ -67,7 +67,7 @@ CONTAINS
 	
 	END SUBROUTINE RichSolution
 
-	SUBROUTINE CompleteRichSolution(p_exp)
+	SUBROUTINE CompletedRichSolution(p_exp)
 
 		IMPLICIT NONE
 
@@ -96,8 +96,8 @@ CONTAINS
 				STOP
 			END IF
 
-			! Estimate phi by complete Richardson extrapolation
-			CALL CompleteRich(i, p_exp, phi_es)
+			! Estimate phi by completed Richardson extrapolation
+			CALL CompletedRich(i, p_exp, phi_es)
 			
 			! Write estimated exact solution on file
 			WRITE(fileName, "(A,I0.2,A)") "compSol-", i, ".dat"
@@ -119,7 +119,7 @@ CONTAINS
 
 		END DO
 	
-	END SUBROUTINE CompleteRichSolution
+	END SUBROUTINE CompletedRichSolution
 
 	SUBROUTINE CoefSolution_1D(p_exp, nc, sub)
 

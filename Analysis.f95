@@ -168,7 +168,7 @@ CONTAINS
 		
 	END SUBROUTINE CoefNorm_5
 
-	SUBROUTINE CompleteNorm()
+	SUBROUTINE CompletedNorm()
 
 		IMPLICIT NONE
 
@@ -258,7 +258,7 @@ CONTAINS
 		label3(1) = "shared"; label3(2) = "non-sh"; label3(3) = "all"
 		CALL PlotFigure(3, "norm.dat", title, axes, label3, norm)
 		
-	END SUBROUTINE CompleteNorm
+	END SUBROUTINE CompletedNorm
 
 	SUBROUTINE InterpolateNorm(p_exp)
 
@@ -296,7 +296,7 @@ CONTAINS
 				WRITE(*,"(A,1X,I1,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
 					"sublevel", l, "nx =", nx, "dt =", dt, "sigma =", sigma
 
-			! Estimate phi by complete Richardson extrapolation
+			! Estimate phi by completed Richardson extrapolation
 			CALL InterpolateCoef(i, p_exp, coefnorm, disc)
 	
 			! For comparing coefficient terms

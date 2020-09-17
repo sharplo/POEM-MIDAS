@@ -203,11 +203,11 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL CompleteRichSolution(p_exp)
+		CALL CompletedRichSolution(p_exp)
 		
 		WRITE(*,"(A)") "Grid Refinement Studies"
 		WRITE(*,"(A)") "where errors are calculated from &
-			Estimated Exact Solutions by Complete Richardson Extrapolation"
+			Estimated Exact Solutions by Completed Richardson Extrapolation"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
 		CALL EstimGRS(study)
@@ -215,7 +215,7 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "Analysis of Solution"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL CompleteNorm()
+		CALL CompletedNorm()
 
 	CASE ("interp")
 
