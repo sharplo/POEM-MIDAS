@@ -129,12 +129,12 @@ CONTAINS
 
 	END SUBROUTINE BeamWarming
 
-	FUNCTION U2(arr)
+	FUNCTION U2(arr, time)
 
 		IMPLICIT NONE
 
 		REAL, ALLOCATABLE :: U2(:)
-		REAL, INTENT(IN) :: arr(:)
+		REAL, INTENT(IN) :: arr(:), time
 
 		INTEGER :: n, i, errorFlag
 
@@ -145,11 +145,14 @@ CONTAINS
 			STOP
 		END IF
 
-		U2(1) = - a_adv*(3.*arr(1) - 4.*arr(n) + arr(n-1))/(2.*dx)
-		U2(2) = - a_adv*(3.*arr(2) - 4.*arr(1) + arr(n))/(2.*dx)
+		U2(1) = - a_adv*(3.*arr(1) - 4.*arr(n) + arr(n-1))/(2.*dx) &
+				+ (w_wave - a_adv*k_wave)*sin(- w_wave*time)
+		U2(2) = - a_adv*(3.*arr(2) - 4.*arr(1) + arr(n))/(2.*dx) &
+				+ (w_wave - a_adv*k_wave)*sin(k_wave*dx - w_wave*time)
 
 		DO i = 3,n
-			U2(i) = - a_adv*(3.*arr(i) - 4.*arr(i-1) + arr(i-2))/(2.*dx)
+			U2(i) = - a_adv*(3.*arr(i) - 4.*arr(i-1) + arr(i-2))/(2.*dx) &
+					+ (w_wave - a_adv*k_wave)*sin(k_wave*dx*REAL(i-1) - w_wave*time)
 		END DO
 
 	END FUNCTION U2
@@ -179,8 +182,8 @@ CONTAINS
 		time = 0; nt = 0
 		DO WHILE(time < t_f - dt)
 			old(:) = phi(:)
-			phi(:) = old(:) + 0.5*dt*U2(phi)
-			phi(:) = old(:) + dt*U2(phi)
+			phi(:) = old(:) + 0.5*dt*U2(phi, time)
+			phi(:) = old(:) + dt*U2(phi, time + 0.5*dt)
 			time = time + dt
 			nt = nt + 1
 		END DO
@@ -192,8 +195,8 @@ CONTAINS
 
 		! Stop at t_f in exact
 		old(:) = phi(:)
-		phi(:) = old(:) + 0.5*dt*U2(phi)
-		phi(:) = old(:) + dt*U2(phi)
+		phi(:) = old(:) + 0.5*dt*U2(phi, time)
+		phi(:) = old(:) + dt*U2(phi, time + 0.5*dt)
 		time = time + dt
 		nt = nt + 1
 
@@ -206,12 +209,12 @@ CONTAINS
 
 	END SUBROUTINE RK2_U2
 
-	FUNCTION U1(arr)
+	FUNCTION U1(arr, time)
 
 		IMPLICIT NONE
 
 		REAL, ALLOCATABLE :: U1(:)
-		REAL, INTENT(IN) :: arr(:)
+		REAL, INTENT(IN) :: arr(:), time
 
 		INTEGER :: n, i, errorFlag
 
@@ -222,10 +225,12 @@ CONTAINS
 			STOP
 		END IF
 
-		U1(1) = - a_adv*(arr(1) - arr(n))/dx
+		U1(1) = - a_adv*(arr(1) - arr(n))/dx &
+				+ (w_wave - a_adv*k_wave)*sin(- w_wave*time)
 
 		DO i = 2,n
-			U1(i) = - a_adv*(arr(i) - arr(i-1))/dx
+			U1(i) = - a_adv*(arr(i) - arr(i-1))/dx &
+					+ (w_wave - a_adv*k_wave)*sin(k_wave*dx*REAL(i-1) - w_wave*time)
 		END DO
 
 	END FUNCTION U1
@@ -246,7 +251,7 @@ CONTAINS
 
 		time = 0; nt = 0
 		DO WHILE(time < t_f - dt)
-			phi(:) = phi(:) + dt*U1(phi)
+			phi(:) = phi(:) + dt*U1(phi, time)
 			time = time + dt
 			nt = nt + 1
 		END DO
@@ -257,7 +262,7 @@ CONTAINS
 		sigma = a_adv*dt/dx
 
 		! Stop at t_f in exact
-		phi(:) = phi(:) + dt*U1(phi)
+		phi(:) = phi(:) + dt*U1(phi, time)
 		time = time + dt
 		nt = nt + 1
 
