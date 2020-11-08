@@ -84,10 +84,10 @@ def Plot_Compare(fileName_1, fileName_2, figName):
 Plot_Line("discErr.dat")
 Plot_LineSlope("discErr.dat")
 Plot_Line("discLoc.dat")
-#Plot_Line("esErr.dat")
-#Plot_LineSlope("esErr.dat")
-#Plot_Line("esLoc.dat")
-Plot_Compare("exSol-05.dat", "appSol-05-1.dat", "phi")
+Plot_Line("esErr.dat")
+Plot_LineSlope("esErr.dat")
+Plot_Line("esLoc.dat")
+Plot_Compare("exSol-02.dat", "appSol-02-1.dat", "phi")
 
 # For richex
 #Plot_Line("p_es-10.dat")
@@ -101,7 +101,7 @@ Plot_Compare("exSol-05.dat", "appSol-05-1.dat", "phi")
 
 # For coef1D
 #Plot_Compare("c2-05.dat", "c3-05.dat", "c2c3-05")
-#Plot_Line("cAll-03.dat")
+#Plot_Line("cAll-02.dat")
 #Plot_Line("cAll-05.dat")
 #Plot_Line("norm.dat")
 #Plot_LineSlope("norm.dat")
@@ -112,6 +112,12 @@ Plot_Compare("exSol-05.dat", "appSol-05-1.dat", "phi")
 #Plot_Line("cAll-05.dat")
 #Plot_Line("norm.dat")
 #Plot_Compare("c10-02.dat", "c20-02.dat", "c10c20-02")
+
+# For sysM
+Plot_Line("cAll-02.dat")
+Plot_Line("cAll-05.dat")
+Plot_Line("norm.dat")
+Plot_LineSlope("norm.dat")
 
 #For complt
 #Plot_Line("norm.dat")

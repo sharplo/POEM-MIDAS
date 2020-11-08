@@ -14,8 +14,8 @@ PROGRAM Advection_1D
 	CHARACTER(LEN=10) :: study
 	CHARACTER(LEN=2), ALLOCATABLE :: sub(:)
 
-	NAMELIST /inputs/ x_f, t_f, sigma_i, a_adv, nx_i, &
-		pt, r_x, r_t, w_frac, init, numSch, study, p_exp, p_last
+	NAMELIST /inputs/ x_f, t_f, nx_i, sigma_i, a_adv, nu, &
+		w_frac, pt, r_x, r_t, init, numSch, study, p_exp, p_last
 	
 	OPEN(1, FILE="par.txt", STATUS="old", IOSTAT=errorFlag)
 	IF (errorFlag /= 0) THEN
@@ -50,7 +50,7 @@ PROGRAM Advection_1D
 
 	! Write name of coefficients
 	SELECT CASE (refine)
-	CASE ("t")
+	CASE ("t", "x")
 		cName = "C"
 	CASE ("c")
 		cName = "D"
@@ -101,7 +101,7 @@ PROGRAM Advection_1D
 	CASE ("coef1D")
 		
 		SELECT CASE (refine)
-		CASE ("t", "c")
+		CASE ("t", "c", "x")
 			! Number of coefficients
 			nc = p_last - p_exp + 1
 
@@ -117,7 +117,7 @@ PROGRAM Advection_1D
 			END DO
 
 		CASE DEFAULT
-			WRITE(*,*) "Error: coef1D admits only 't' or 'c'!"
+			WRITE(*,*) "Error: coef1D admits only 't' or 'c' or 'x'!"
 			STOP
 		END SELECT
 	
@@ -186,6 +186,42 @@ PROGRAM Advection_1D
 			--------------------------------"
 		CALL CoefNorm_5()
 
+	CASE ("coef_m")
+			
+		IF (refine /= "m") THEN
+			WRITE(*,*) "Error: coef_m admits only 'm'!"
+			STOP
+		END IF
+
+		pt = pt + 3 ! calculate 3 more levels for extrapolation
+		
+		sublevel = 1
+		CALL GridVariables()
+
+		WRITE(*,"(A)") "Calculate Approximate Solutions"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL ApproxSolution()
+
+		pt = pt - 3 ! change back to original number
+		
+		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL CoefSolution_m()
+		
+		WRITE(*,"(A)") "Grid Refinement Studies"
+		WRITE(*,"(A)") "where errors are calculated from &
+			Estimated Exact Solutions Using Coefficients"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL EstimGRS(study)
+			
+		WRITE(*,"(A)") "Analysis of Coefficients"
+		WRITE(*,"(A)") "----------------------------------------------------------&
+			--------------------------------"
+		CALL CoefNorm_m()
+
 	CASE ("complt")
 
 		pt = pt + 1 ! calculate 1 more level for extrapolation
@@ -233,7 +269,7 @@ PROGRAM Advection_1D
 		CALL InterpolateNorm(p_exp)
 
 	CASE DEFAULT
-		WRITE(*,*) "Error: study has no this option!"
+    WRITE(*,*) "Error: study does not have this option!"
 		STOP
 	END SELECT
 

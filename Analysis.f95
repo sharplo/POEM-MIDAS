@@ -36,7 +36,13 @@ CONTAINS
 				STOP
 			END IF
 
-			norm(1,i) = LOG10(dt)
+      SELECT CASE (refine)
+      CASE ("x")
+        norm(1,i) = LOG10(dx)
+      CASE DEFAULT
+			  norm(1,i) = LOG10(dt)
+      END SELECT
+
 			DO j = 2, nc+1
 
 				! Read coefficient from file
@@ -74,6 +80,11 @@ CONTAINS
 				WRITE(labelnc(j), "(4A)") cName, TRIM(sub(j)), "dt", TRIM(sub(j))
 			END DO
 		CASE ("c")
+			DO j = 1,nc
+				WRITE(labelnc(j), "(4A)") cName, TRIM(sub(j)), "dx", TRIM(sub(j))
+			END DO
+		CASE ("x")
+      axes(1) = "log(dx)"
 			DO j = 1,nc
 				WRITE(labelnc(j), "(4A)") cName, TRIM(sub(j)), "dx", TRIM(sub(j))
 			END DO
@@ -167,6 +178,75 @@ CONTAINS
 		CALL PlotFigure(8, "norm.dat", title, axes, label5, norm)
 		
 	END SUBROUTINE CoefNorm_5
+
+	SUBROUTINE CoefNorm_m()
+
+		IMPLICIT NONE
+
+		REAL, ALLOCATABLE :: c22(:), c32(:), c42(:), norm(:,:)
+		INTEGER :: errorFlag, i
+
+		sigma = sigma_i
+		nx = nx_i
+		dx = x_f/nx
+		dt = sigma*dx/a_adv
+
+		ALLOCATE(norm(4,pt), STAT=errorFlag)
+		IF (errorFlag /= 0) THEN
+			WRITE(*,*) "Error: Could not allocate norm!"
+			STOP
+		END IF
+
+		DO i = 1, pt
+			
+			WRITE(*,"(A,1X,I2)") "Refinement level", i
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma
+
+			ALLOCATE(c22(nx), c32(nx), c42(nx), STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not allocate cXX!"
+				STOP
+			END IF
+
+			! Read coefficient from file
+			WRITE(fileName, "(A,I0.2,A)") "c22-",  i, ".dat"
+			c22(:) = ReadSol(1, fileName, nx)
+			
+			WRITE(fileName, "(A,I0.2,A)") "c32-",  i, ".dat"
+			c32(:) = ReadSol(2, fileName, nx)
+		
+			WRITE(fileName, "(A,I0.2,A)") "c42-",  i, ".dat"
+			c42(:) = ReadSol(3, fileName, nx)
+		
+			! Calculate L2-norm of coefficients
+			norm(1,i) = LOG10(dt)
+			norm(2,i) = LOG10(NORM2(c22)/SQRT(REAL(nx)))
+			norm(3,i) = LOG10(NORM2(c32)/SQRT(REAL(nx)))
+			norm(4,i) = LOG10(NORM2(c42)/SQRT(REAL(nx)))
+
+			WRITE(*,"(6(A,1X,E13.6,1X))") &
+				"log(dt) =", norm(1,i), "c22 =", norm(2,i), "c32 =", norm(3,i), &
+				"c42 =", norm(4,i)
+			
+			DEALLOCATE(c22, c32, c42, STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not deallocate cXX!"
+				STOP
+			END IF
+
+			! Refine grids for loop i+1
+			CALL RefineLevel("next")
+			WRITE(*,"(A)")
+
+		END DO
+
+		WRITE(title, "(A,F4.2,A,F4.2)") "r_x=", r_x, ",r_t=", r_t
+		axes(1) = "log(dt)"; axes(2) = "log(L2)"
+		label3(1) = "c22dx2dt2"; label3(2) = "c32dx3dt2"; label3(3) = "c42dx4dt2"
+		CALL PlotFigure(8, "norm.dat", title, axes, label3, norm)
+		
+	END SUBROUTINE CoefNorm_m
 
 	SUBROUTINE CompletedNorm()
 

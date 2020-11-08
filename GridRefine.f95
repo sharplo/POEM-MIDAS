@@ -46,14 +46,19 @@ CONTAINS
 			WRITE(fileName, "(A,I0.2,A)") "exSol-",  i, ".dat"
 			exSol(:) = ReadSol(2, fileName, nx)
 			
-			! Calculate the difference between approximate and manufactured solution
+			! Calculate the difference between approximate and exact solution
 			disc(:) = ErrorNorms(nx, phi, exSol, .FALSE.)
 
 			WRITE(*,"(3(A,1X,E13.6,1X))") &
 				"L1 =", disc(1), "L2 =", disc(2), "L8 =", disc(3)
 
 			! Store the error norms for plotting later
-			discErr(1,i) = LOG10(dt)
+      SELECT CASE (refine)
+      CASE ("x")
+			  discErr(1,i) = LOG10(dx)
+      CASE DEFAULT
+			  discErr(1,i) = LOG10(dt)
+      END SELECT
 			discErr(2,i) = LOG10(disc(1))
 			discErr(3,i) = LOG10(disc(2))
 			discErr(4,i) = LOG10(disc(3))
@@ -72,7 +77,13 @@ CONTAINS
 
 		END DO
 	
-		axes(1) = "log(dt)"; axes(2) = "log(error)"
+    SELECT CASE (refine)
+    CASE ("x")
+		  axes(1) = "log(dx)"
+    CASE DEFAULT
+		  axes(1) = "log(dt)"
+    END SELECT
+		axes(2) = "log(error)"
 		label3(1) = "L1"; label3(2) = "L2"; label3(3) = "L8"
 		CALL PlotFigure(3, "discErr.dat", "", axes, label3, discErr)
 		axes(2) = "x"
@@ -138,6 +149,8 @@ CONTAINS
 				WRITE(fileName, "(A,I0.2,A)") "coefSol_1D-",  i, ".dat"
 			CASE ("coef_5")
 				WRITE(fileName, "(A,I0.2,A)") "coefSol_5-",  i, ".dat"
+			CASE ("coef_m")
+				WRITE(fileName, "(A,I0.2,A)") "coefSol_m-",  i, ".dat"
 			CASE ("complt")
 				WRITE(fileName, "(A,I0.2,A)") "compSol-",  i, ".dat"
 			CASE DEFAULT
@@ -156,14 +169,19 @@ CONTAINS
 				"L1 =", disc(1), "L2 =", disc(2), "L8 =", disc(3)
 
 			! Store the error norms for plotting later
-			discErr(1,i) = LOG10(dt)
+      SELECT CASE (refine)
+      CASE ("x")
+			  discErr(1,i) = LOG10(dx)
+      CASE DEFAULT
+			  discErr(1,i) = LOG10(dt)
+      END SELECT
 			discErr(2,i) = LOG10(disc(1))
 			discErr(3,i) = LOG10(disc(2))
 			discErr(4,i) = LOG10(disc(3))
 			discLoc(1,i) = discErr(1,i)
 			discLoc(2,i) = (disc(4)-1.)*dx
 
-			esErr(1,i) = LOG10(dt)
+			esErr(1,i) = discErr(1,i)
 			esErr(2,i) = LOG10(disc_es(1))
 			esErr(3,i) = LOG10(disc_es(2))
 			esErr(4,i) = LOG10(disc_es(3))
@@ -182,7 +200,13 @@ CONTAINS
 
 		END DO
 	
-		axes(1) = "log(dt)"; axes(2) = "log(error)"
+    SELECT CASE (refine)
+    CASE ("x")
+		  axes(1) = "log(dx)"
+    CASE DEFAULT
+		  axes(1) = "log(dt)"
+    END SELECT
+    axes(2) = "log(error)"
 		label3(1) = "L1"; label3(2) = "L2"; label3(3) = "L8"
 		CALL PlotFigure(4, "discErr.dat", "phi_es,exSol", axes, label3, discErr)
 		CALL PlotFigure(7, "esErr.dat", "phi_1,phi_es", axes, label3, esErr)

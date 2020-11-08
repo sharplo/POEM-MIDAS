@@ -149,7 +149,7 @@ CONTAINS
 				STOP
 			END IF
 
-			! Estimate exact solution using coefficients of order p_exp to n_ret
+			! Estimate exact solution using coefficients of order p_exp to p_last
 			CALL Coef_1D(i, p_exp, nc, coef)
 
 			! Write estimated exact solution on file
@@ -171,7 +171,7 @@ CONTAINS
 				DO j = 1,nc
 					WRITE(labelnc(j), "(4A)") cName, TRIM(sub(j)), "dt", TRIM(sub(j))
 				END DO
-			CASE ("c")
+			CASE ("c", "x")
 				DO j = 1,nc
 					WRITE(labelnc(j), "(4A)") cName, TRIM(sub(j)), "dx", TRIM(sub(j))
 				END DO
@@ -274,5 +274,72 @@ CONTAINS
 		END DO
 	
 	END SUBROUTINE CoefSolution_5
+
+	SUBROUTINE CoefSolution_m()
+
+		IMPLICIT NONE
+
+		REAL, ALLOCATABLE :: coef(:,:), solArr(:,:)
+		INTEGER :: errorFlag, i, j
+		CHARACTER(LEN=2) :: sub(3)
+
+		sub(1) = "22"; sub(2) = "32"; sub(3) = "42"
+
+		sigma = sigma_i
+		nx = nx_i
+		dx = x_f/nx
+		dt = sigma*dx/a_adv
+
+		DO i = 1, pt
+			
+			WRITE(*,"(A,1X,I2)") "Refinement level", i
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma
+
+			ALLOCATE(coef(4,nx), solArr(2,nx), STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not allocate coef, solArr!"
+				STOP
+			END IF
+
+			! Estimate exact solution using 3 coefficients and specified p_exp
+			CALL Coef_m(i, coef)
+
+			! Write estimated exact solution on file
+			WRITE(fileName, "(A,I0.2,A)") "coefSol_m-", i, ".dat"
+			DO j = 1,nx
+				solArr(1,j) = REAL(j-1)*dx
+				solArr(2,j) = coef(1,j)
+				coef(1,j) = solArr(1,j)
+			END DO
+			axes(1) = "x"; axes(2) = "phi"
+			label1(1) = "sysM"
+			CALL PlotFigure(1, fileName, "", axes, label1, solArr)	
+			
+			! Write coefficients on file
+			axes(2) = "coef_term"
+			DO j = 1,3
+				WRITE(fileName, "(A,A,A,I0.2,A)") "c", sub(j), "-", i, ".dat"
+				solArr(2,:) = coef(j+1,:)
+				label1(1) = sub(j)
+				CALL PlotFigure(j+6, fileName, "", axes, label1, solArr)
+			END DO
+			
+			WRITE(fileName, "(A,I0.2,A)") "cAll-", i, ".dat"
+			CALL PlotFigure(2, fileName, "", axes, sub, coef)	
+			
+			DEALLOCATE(coef, solArr, STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not deallocate coef, solArr!"
+				STOP
+			END IF
+
+			! Refine grids for loop i+1
+			CALL RefineLevel("next")
+			WRITE(*,"(A)")
+
+		END DO
+	
+	END SUBROUTINE CoefSolution_m
 
 END MODULE Estimated_Exact_Solution

@@ -158,7 +158,7 @@ CONTAINS
 			SELECT CASE(refine)
 			CASE ("t")
 				ratio = 1.
-			CASE ("c")
+			CASE ("c", "x")
 				ratio = 2**(i-1)
 			CASE DEFAULT
 				WRITE(*,*) "Not written yet!"
@@ -193,7 +193,7 @@ CONTAINS
 			DO j = 2, nc+1
 				matR(2,j) = r_t**(p+j-2)
 			END DO
-		CASE ("c")
+		CASE ("c", "x")
 			DO j = 2, nc+1
 				matR(2,j) = r_x**(p+j-2)
 			END DO
@@ -279,5 +279,71 @@ CONTAINS
 		coef(:,:) = MATMUL(invR, phi)
 
 	END SUBROUTINE Coef_5
+
+	SUBROUTINE Coef_m(level, coef)
+
+		IMPLICIT NONE
+
+		INTEGER, INTENT(IN) :: level
+		REAL, INTENT(INOUT) :: coef(4,nx)
+
+		INTEGER :: errorFlag, i, j, ratio
+		REAL, ALLOCATABLE :: arr(:), phi(:,:)
+		REAL :: matR(4,4), invR(4,4)
+		CHARACTER(LEN=20) :: fileName
+
+		ALLOCATE(phi(4,nx), STAT=errorFlag)
+		IF (errorFlag /= 0) THEN
+			WRITE(*,*) "Error: Could not allocate phi_es!"
+			STOP
+		END IF
+			
+		! Read approximate solution from file
+		DO i = 1, 4
+			
+			ALLOCATE(arr(nx), STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not allocate arr!"
+				STOP
+			END IF
+
+			WRITE(fileName, "(A,I0.2,A)") "appSol-",  level+i-1, "-1.dat"
+			arr(:) = ReadSol(1, fileName, nx)
+
+			ratio = 2**(i-1)
+			DO j = 1, SIZE(phi,2)
+				phi(i,j) = arr((j-1)*ratio+1)
+			END DO
+		
+			DEALLOCATE(arr, STAT=errorFlag)
+			IF (errorFlag /= 0) THEN
+				WRITE(*,*) "Error: Could not deallocate arr!"
+				STOP
+			END IF
+	
+			CALL RefineLevel("next")
+
+		END DO
+
+		! Step down to the original level
+		DO i = 1, 4
+			CALL RefineLevel("prev")
+		END DO
+
+		! Construct matrix of refinement ratios
+		matR(1,:) = 1.
+		matR(2,1) = 1.;                matR(2,2) = (r_x**2)*(r_t**2)
+    matR(2,3) = (r_x**3)*(r_t**2); matR(2,4) = (r_x**4)*(r_t**2)
+		DO i = 3, 4
+			matR(i,:) = matR(i-1,:)*matR(2,:)
+		END DO
+
+		! Invert matrix
+		invR(:,:) = inv(matR)
+
+		! Compute solutions
+		coef(:,:) = MATMUL(invR, phi)
+
+	END SUBROUTINE Coef_m
 
 END MODULE Calculate_Exact
