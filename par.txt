@@ -6,13 +6,13 @@
 	sigma_i = 0.4
 	a_adv = 0.4
   nu = 0.01
-	w_frac = 0.8      ! without source: 1.
+	w_frac = 0.8      ! without source: 1.0
 	r_x = 0.5
 	r_t = 0.25
-	pt = 5
+	pt = 8
 	init = "cos"
 	numSch = "RK"
-	study = "coef_m"
+	study = "normal"
 	p_exp = 1         ! required for coef1D, interp
 	p_last = 3        ! required for coef1D
 /

@@ -152,9 +152,9 @@ CONTAINS
 
 		REAL, INTENT(INOUT) :: phi(:)
 
-		INTEGER :: n, nt, i, errorFlag
+		INTEGER :: n, nt, i, j, errorFlag
 		REAL, ALLOCATABLE :: solArr(:,:)
-		REAL :: time, temp
+		REAL :: time
 
 		IF (sigma > 2.) THEN
 			WRITE(*,*) "CFL number greater than 2 will lead to instability!"
@@ -168,12 +168,11 @@ CONTAINS
 			STOP
 		END IF
 
-		time = 0; nt = 0
-		DO WHILE(time < t_f - dt)
+		time = 0; nt = NINT(t_f/dt)
+		DO j = 1, nt
 
 			phi(:) = phi(:) + BWupdate(phi, time) + BWdiff(phi, time)
-			time = time + dt
-			nt = nt + 1
+			time = REAL(j)*dt
 
 !			IF (time >= 0.2*t_f .AND. time < 0.2*t_f+dt) THEN
 !				WRITE(*,*) "Time step", nt, "time", time, "phi(4)", phi(4)
@@ -200,20 +199,6 @@ CONTAINS
 
 		END DO
 
-		! Tiny time difference from t_f
-		temp = dt
-		dt = t_f - time
-		sigma = a_adv*dt/dx
-
-		! Stop at t_f in exact
-		phi(:) = phi(:) + BWupdate(phi, time) + BWdiff(phi, time)
-		time = time + dt
-		nt = nt + 1
-
-		! Change back to original settings
-		dt = temp
-		sigma = a_adv*dt/dx
-
 !		WRITE(*,*) "Time step", nt, "time", time, "phi(4)", phi(4)
 !		DO i = 1,n
 !			solArr(6,i) = phi(i)
@@ -222,7 +207,7 @@ CONTAINS
 !		label6(1) = "x_i"; label6(2) = "T1"; label6(3) = "T2"; label6(4) = "T3"
 !		label6(5) = "T4"; label6(6) = "T5"
 !		CALL PlotFigure(1, "phi_T.dat", "x", "phi", label6, solArr)
-		WRITE(*,"(A,1X,I6,1X,A,1X,F18.16)") &
+		WRITE(*,"(A,1X,I6,1X,A,1X,F19.16)") &
 			"After number of time steps", nt, "the time is", time
 
 	END SUBROUTINE BeamWarming
@@ -301,9 +286,9 @@ CONTAINS
 
 		REAL, INTENT(INOUT) :: phi(:)
 
-		INTEGER :: n, nt, errorFlag
+		INTEGER :: n, nt, i, errorFlag
 		REAL, ALLOCATABLE :: old(:)
-		REAL :: time, temp
+		REAL :: time
 
 		IF (sigma > 0.5) THEN
 			WRITE(*,*) "CFL number greater than 0.5 will lead to instability!"
@@ -317,32 +302,15 @@ CONTAINS
 			STOP
 		END IF
 		
-		time = 0; nt = 0
-		DO WHILE(time < t_f - dt)
+		time = 0; nt = NINT(t_f/dt)
+		DO i = 1, nt
 			old(:) = phi(:)
 			phi(:) = old(:) + 0.5*dt*(U2(phi, time) + D4(phi, time))
 			phi(:) = old(:) + dt*(U2(phi, time + 0.5*dt) + D4(phi, time + 0.5*dt))
-			time = time + dt
-			nt = nt + 1
+      time = REAL(i)*dt
 		END DO
 
-		! Tiny time difference from t_f
-		temp = dt
-		dt = t_f - time
-		sigma = a_adv*dt/dx
-
-		! Stop at t_f in exact
-		old(:) = phi(:)
-		phi(:) = old(:) + 0.5*dt*(U2(phi, time) + D4(phi, time))
-		phi(:) = old(:) + dt*(U2(phi, time + 0.5*dt) + D4(phi, time + 0.5*dt))
-		time = time + dt
-		nt = nt + 1
-
-		! Change back to original settings
-		dt = temp
-		sigma = a_adv*dt/dx
-
-		WRITE(*,"(A,1X,I6,1X,A,1X,F18.16)") &
+		WRITE(*,"(A,1X,I6,1X,A,1X,F19.16)") &
 			"After number of time steps", nt, "the time is", time
 
 	END SUBROUTINE RK2_U2
@@ -379,36 +347,21 @@ CONTAINS
 
 		REAL, INTENT(INOUT) :: phi(:)
 
-		INTEGER :: nt
-		REAL :: time, temp
+		INTEGER :: nt, i
+		REAL :: time
 
 		IF (sigma > 1.) THEN
 			WRITE(*,*) "CFL number greater than 1 will lead to instability!"
 			STOP
 		END IF
 
-		time = 0; nt = 0
-		DO WHILE(time < t_f - dt)
+		time = 0; nt = NINT(t_f/dt)
+		DO i = 1, nt
 			phi(:) = phi(:) + dt*U1(phi, time)
-			time = time + dt
-			nt = nt + 1
+			time = REAL(i)*dt
 		END DO
 
-		! Tiny time difference from t_f
-		temp = dt
-		dt = t_f - time
-		sigma = a_adv*dt/dx
-
-		! Stop at t_f in exact
-		phi(:) = phi(:) + dt*U1(phi, time)
-		time = time + dt
-		nt = nt + 1
-
-		! Change back to original settings
-		dt = temp
-		sigma = a_adv*dt/dx
-
-		WRITE(*,"(A,1X,I6,1X,A,1X,F18.16)") &
+		WRITE(*,"(A,1X,I6,1X,A,1X,F19.16)") &
 			"After number of time steps", nt, "the time is", time
 
 	END SUBROUTINE EU_U1

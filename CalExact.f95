@@ -332,8 +332,7 @@ CONTAINS
 
 		! Construct matrix of refinement ratios
 		matR(1,:) = 1.
-		matR(2,1) = 1.;                matR(2,2) = (r_x**2)*(r_t**2)
-    matR(2,3) = (r_x**3)*(r_t**2); matR(2,4) = (r_x**4)*(r_t**2)
+		matR(2,1) = 1.; matR(2,2) = r_x**2; matR(2,3) = r_x**3; matR(2,4) = r_t**2
 		DO i = 3, 4
 			matR(i,:) = matR(i-1,:)*matR(2,:)
 		END DO

@@ -11,7 +11,7 @@ MODULE Input_Output
 	TYPE(type_grid), ALLOCATABLE :: grid(:)
 
 	INTEGER :: nx_i, pt, sublevel, nx
-	REAL :: a_adv, nu, x_f, t_f, sigma_i, r_x, r_t, sigma, dx, dt, k_wave, w_wave
+	REAL :: a_adv, nu, x_f, t_f, sigma_i, r_x, r_t, sigma, d_dif, dx, dt, k_wave, w_wave
 	CHARACTER(LEN=5) :: init
 	CHARACTER(LEN=2) :: numSch
 	CHARACTER :: refine, cName

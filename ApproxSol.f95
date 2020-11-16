@@ -24,9 +24,10 @@ CONTAINS
 				sigma = grid(i)%cfl(l)
 				dx = grid(i)%dx(l)
 				dt = grid(i)%dt(l)
+        d_dif = nu*dt/(dx*dx)
 
-				WRITE(*,"(A,1X,I1,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-					"sublevel", l, "nx =", nx, "dt =", dt, "sigma =", sigma
+				WRITE(*,"(A,1X,I1,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+					"sublevel", l, "nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
 
 				ALLOCATE(phi(nx), exSol(nx), solArr(2,nx), STAT=errorFlag)
 				IF (errorFlag /= 0) THEN

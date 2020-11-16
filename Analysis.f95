@@ -23,12 +23,13 @@ CONTAINS
 		nx = nx_i
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
+    d_dif = nu*dt/(dx*dx)
 
 		DO i = 1, pt
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
-			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
 
 			ALLOCATE(arr(nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -112,6 +113,7 @@ CONTAINS
 		nx = nx_i
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
+    d_dif = nu*dt/(dx*dx)
 
 		ALLOCATE(norm(6,pt), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
@@ -122,8 +124,8 @@ CONTAINS
 		DO i = 1, pt
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
-			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
 
 			ALLOCATE(c10(nx), c01(nx), c11(nx), c20(nx), c02(nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -183,13 +185,14 @@ CONTAINS
 
 		IMPLICIT NONE
 
-		REAL, ALLOCATABLE :: c22(:), c32(:), c42(:), norm(:,:)
+		REAL, ALLOCATABLE :: c20(:), c30(:), c02(:), norm(:,:)
 		INTEGER :: errorFlag, i
 
 		sigma = sigma_i
 		nx = nx_i
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
+    d_dif = nu*dt/(dx*dx)
 
 		ALLOCATE(norm(4,pt), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
@@ -200,36 +203,36 @@ CONTAINS
 		DO i = 1, pt
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
-			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
 
-			ALLOCATE(c22(nx), c32(nx), c42(nx), STAT=errorFlag)
+			ALLOCATE(c20(nx), c30(nx), c02(nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
 				WRITE(*,*) "Error: Could not allocate cXX!"
 				STOP
 			END IF
 
 			! Read coefficient from file
-			WRITE(fileName, "(A,I0.2,A)") "c22-",  i, ".dat"
-			c22(:) = ReadSol(1, fileName, nx)
+			WRITE(fileName, "(A,I0.2,A)") "c20-",  i, ".dat"
+			c20(:) = ReadSol(1, fileName, nx)
 			
-			WRITE(fileName, "(A,I0.2,A)") "c32-",  i, ".dat"
-			c32(:) = ReadSol(2, fileName, nx)
+			WRITE(fileName, "(A,I0.2,A)") "c30-",  i, ".dat"
+			c30(:) = ReadSol(2, fileName, nx)
 		
-			WRITE(fileName, "(A,I0.2,A)") "c42-",  i, ".dat"
-			c42(:) = ReadSol(3, fileName, nx)
+			WRITE(fileName, "(A,I0.2,A)") "c02-",  i, ".dat"
+			c02(:) = ReadSol(3, fileName, nx)
 		
 			! Calculate L2-norm of coefficients
 			norm(1,i) = LOG10(dt)
-			norm(2,i) = LOG10(NORM2(c22)/SQRT(REAL(nx)))
-			norm(3,i) = LOG10(NORM2(c32)/SQRT(REAL(nx)))
-			norm(4,i) = LOG10(NORM2(c42)/SQRT(REAL(nx)))
+			norm(2,i) = LOG10(NORM2(c20)/SQRT(REAL(nx)))
+			norm(3,i) = LOG10(NORM2(c30)/SQRT(REAL(nx)))
+			norm(4,i) = LOG10(NORM2(c02)/SQRT(REAL(nx)))
 
 			WRITE(*,"(6(A,1X,E13.6,1X))") &
-				"log(dt) =", norm(1,i), "c22 =", norm(2,i), "c32 =", norm(3,i), &
-				"c42 =", norm(4,i)
+				"log(dt) =", norm(1,i), "c20 =", norm(2,i), "c30 =", norm(3,i), &
+				"c02 =", norm(4,i)
 			
-			DEALLOCATE(c22, c32, c42, STAT=errorFlag)
+			DEALLOCATE(c20, c30, c02, STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
 				WRITE(*,*) "Error: Could not deallocate cXX!"
 				STOP
@@ -243,7 +246,7 @@ CONTAINS
 
 		WRITE(title, "(A,F4.2,A,F4.2)") "r_x=", r_x, ",r_t=", r_t
 		axes(1) = "log(dt)"; axes(2) = "log(L2)"
-		label3(1) = "c22dx2dt2"; label3(2) = "c32dx3dt2"; label3(3) = "c42dx4dt2"
+		label3(1) = "c20dx2"; label3(2) = "c30dx3"; label3(3) = "c02dt2"
 		CALL PlotFigure(8, "norm.dat", title, axes, label3, norm)
 		
 	END SUBROUTINE CoefNorm_m
@@ -260,6 +263,7 @@ CONTAINS
 		nx = nx_i
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
+    d_dif = nu*dt/(dx*dx)
 
 		ALLOCATE(norm(4,pt), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
@@ -271,8 +275,8 @@ CONTAINS
 		DO i = 1, pt
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
-			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
 
 			! For gcd
 			nx1 = nx

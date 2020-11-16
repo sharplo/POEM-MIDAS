@@ -18,12 +18,13 @@ CONTAINS
 		nx = nx_i
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
+    d_dif = nu*dt/(dx*dx)
 
 		DO i = 1, pt
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
-			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
 
 			ALLOCATE(phi_es(nx), p_es(nx), solArr(2,nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -80,12 +81,13 @@ CONTAINS
 		nx = nx_i
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
+    d_dif = nu*dt/(dx*dx)
 
 		DO i = 1, pt
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
-			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
 
 			! Refine grid to the next level
 			CALL RefineLevel("next")
@@ -136,12 +138,13 @@ CONTAINS
 		nx = nx_i
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
+    d_dif = nu*dt/(dx*dx)
 
 		DO i = 1, pt
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
-			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
 
 			ALLOCATE(coef(nc+1,nx), solArr(2,nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -222,12 +225,13 @@ CONTAINS
 		nx = nx_i
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
+    d_dif = nu*dt/(dx*dx)
 
 		DO i = 1, pt
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
-			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
 
 			ALLOCATE(coef(6,nx), solArr(2,nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -283,18 +287,19 @@ CONTAINS
 		INTEGER :: errorFlag, i, j
 		CHARACTER(LEN=2) :: sub(3)
 
-		sub(1) = "22"; sub(2) = "32"; sub(3) = "42"
+		sub(1) = "20"; sub(2) = "30"; sub(3) = "02"
 
 		sigma = sigma_i
 		nx = nx_i
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
+    d_dif = nu*dt/(dx*dx)
 
 		DO i = 1, pt
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
-			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
 
 			ALLOCATE(coef(4,nx), solArr(2,nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN

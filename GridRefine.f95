@@ -19,6 +19,7 @@ CONTAINS
 		nx = nx_i
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
+    d_dif = nu*dt/(dx*dx)
 
 		ALLOCATE(discErr(4,pt), discLoc(2,pt), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
@@ -29,8 +30,8 @@ CONTAINS
 		DO i = 1, pt
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
-			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
 
 			ALLOCATE(exSol(nx), phi(nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -107,6 +108,7 @@ CONTAINS
 		nx = nx_i
 		dx = x_f/nx
 		dt = sigma*dx/a_adv
+    d_dif = nu*dt/(dx*dx)
 
 		ALLOCATE(esErr(4,pt), esLoc(2,pt), discErr(4,pt), discLoc(2,pt), &
 			STAT=errorFlag)
@@ -118,8 +120,8 @@ CONTAINS
 		DO i = 1, pt
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
-			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
 
 			ALLOCATE(exSol(nx), phi_1(nx), phi_es(nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN

@@ -15,11 +15,13 @@ CONTAINS
 			dx = dx*r_x
 			dt = dt*r_t
 			sigma = a_adv*dt/dx
+      d_dif = nu*dt/(dx*dx)
 			nx = NINT(x_f/dx)
 		CASE ("prev")
 			dx = dx/r_x
 			dt = dt/r_t
 			sigma = a_adv*dt/dx
+      d_dif = nu*dt/(dx*dx)
 			nx = NINT(x_f/dx)
 		CASE DEFAULT
 			WRITE(*,*) "Error: move can only be 'next' or 'prev'!"
