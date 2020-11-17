@@ -9,9 +9,9 @@
 	w_frac = 0.8      ! without source: 1.0
 	r_x = 0.5
 	r_t = 0.25
-	pt = 8
+	pt = 7
 	init = "cos"
-	numSch = "RK"
+	numSch = "BW"
 	study = "normal"
 	p_exp = 1         ! required for coef1D, interp
 	p_last = 3        ! required for coef1D
