@@ -9,13 +9,16 @@ PROGRAM Advection_1D
 
 	IMPLICIT NONE
 
-	INTEGER :: p_exp, p_last, nc, errorFlag, i
+	INTEGER :: p_exp, p_last, p_xt(10), nc, errorFlag, i
 	REAL :: w_frac
 	CHARACTER(LEN=10) :: study
 	CHARACTER(LEN=2), ALLOCATABLE :: sub(:)
 
 	NAMELIST /inputs/ x_f, t_f, nx_i, sigma_i, a_adv, nu, &
-		w_frac, pt, r_x, r_t, init, numSch, study, p_exp, p_last
+		w_frac, pt, r_x, r_t, init, numSch, study, p_exp, p_last, p_xt
+
+!!!add default namelist
+  p_xt(:) = -1
 	
 	OPEN(1, FILE="par.txt", STATUS="old", IOSTAT=errorFlag)
 	IF (errorFlag /= 0) THEN
@@ -29,7 +32,7 @@ PROGRAM Advection_1D
 		STOP
 	END IF
 	WRITE(*, inputs)
-
+  
 	! Constants for cosine initial condition
 	k_wave = 2.*Pi/x_f
 	w_wave = a_adv*k_wave*w_frac
@@ -50,10 +53,13 @@ PROGRAM Advection_1D
 
 	! Write name of coefficients
 	SELECT CASE (refine)
-	CASE ("t", "x")
+	CASE ("t", "x", "m")
 		cName = "C"
 	CASE ("c")
 		cName = "D"
+  CASE DEFAULT
+    WRITE(*,*) "Error: refine does not have this option!"
+		STOP
 	END SELECT
 
 	SELECT CASE (study)
@@ -150,14 +156,31 @@ PROGRAM Advection_1D
 			--------------------------------"
 		CALL CoefNorm_1D(p_exp, nc, sub)
 
-	CASE ("coef_5")
+  CASE ("coef2D")
 			
 		IF (refine /= "m") THEN
-			WRITE(*,*) "Error: coef_5 admits only 'm'!"
+			WRITE(*,*) "Error: coef2D admits only 'm'!"
 			STOP
 		END IF
 
-		pt = pt + 5 ! calculate 5 more levels for extrapolation
+		! Number of coefficients
+    nc = 0
+    DO i = 1, SIZE(p_xt), 2
+      IF (p_xt(i) >= 0 .AND. p_xt(i) >= 0) nc = nc + 1
+    END DO
+
+		! Write subscript of coefficients
+		ALLOCATE(sub(nc), STAT=errorFlag)
+		IF (errorFlag /= 0) THEN
+			WRITE(*,*) "Error: Could not allocate sub!"
+			STOP
+		END IF
+
+		DO i = 1, nc
+			WRITE(sub(i), "(I0.2)") p_xt((i-1)*2+1)*10 + p_xt((i-1)*2+2)
+		END DO
+	
+		pt = pt + nc ! calculate nc more levels for extrapolation
 		
 		sublevel = 1
 		CALL GridVariables()
@@ -167,12 +190,12 @@ PROGRAM Advection_1D
 			--------------------------------"
 		CALL ApproxSolution()
 
-		pt = pt - 5 ! change back to original number
+		pt = pt - nc ! change back to original number
 		
 		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL CoefSolution_5()
+		CALL CoefSolution_2D(p_xt, nc, sub)
 		
 		WRITE(*,"(A)") "Grid Refinement Studies"
 		WRITE(*,"(A)") "where errors are calculated from &
@@ -184,43 +207,7 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "Analysis of Coefficients"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL CoefNorm_5()
-
-	CASE ("coef_m")
-			
-		IF (refine /= "m") THEN
-			WRITE(*,*) "Error: coef_m admits only 'm'!"
-			STOP
-		END IF
-
-		pt = pt + 3 ! calculate 3 more levels for extrapolation
-		
-		sublevel = 1
-		CALL GridVariables()
-
-		WRITE(*,"(A)") "Calculate Approximate Solutions"
-		WRITE(*,"(A)") "----------------------------------------------------------&
-			--------------------------------"
-		CALL ApproxSolution()
-
-		pt = pt - 3 ! change back to original number
-		
-		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
-		WRITE(*,"(A)") "----------------------------------------------------------&
-			--------------------------------"
-		CALL CoefSolution_m()
-		
-		WRITE(*,"(A)") "Grid Refinement Studies"
-		WRITE(*,"(A)") "where errors are calculated from &
-			Estimated Exact Solutions Using Coefficients"
-		WRITE(*,"(A)") "----------------------------------------------------------&
-			--------------------------------"
-		CALL EstimGRS(study)
-			
-		WRITE(*,"(A)") "Analysis of Coefficients"
-		WRITE(*,"(A)") "----------------------------------------------------------&
-			--------------------------------"
-		CALL CoefNorm_m()
+		CALL CoefNorm_2D(p_xt, nc, sub)
 
 	CASE ("complt")
 

@@ -149,10 +149,8 @@ CONTAINS
 				WRITE(fileName, "(A,I0.2,A)") "richSol-",  i, ".dat"
 			CASE ("coef1D")
 				WRITE(fileName, "(A,I0.2,A)") "coefSol_1D-",  i, ".dat"
-			CASE ("coef_5")
-				WRITE(fileName, "(A,I0.2,A)") "coefSol_5-",  i, ".dat"
-			CASE ("coef_m")
-				WRITE(fileName, "(A,I0.2,A)") "coefSol_m-",  i, ".dat"
+			CASE ("coef2D")
+				WRITE(fileName, "(A,I0.2,A)") "coefSol_2D-",  i, ".dat"
 			CASE ("complt")
 				WRITE(fileName, "(A,I0.2,A)") "compSol-",  i, ".dat"
 			CASE DEFAULT
