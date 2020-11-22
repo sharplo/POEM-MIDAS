@@ -9,16 +9,16 @@ PROGRAM Advection_1D
 
 	IMPLICIT NONE
 
-	INTEGER :: p_exp, p_last, p_xt(10), nc, errorFlag, i
+	INTEGER :: p_xt(10), nc, errorFlag, i
 	REAL :: w_frac
 	CHARACTER(LEN=10) :: study
 	CHARACTER(LEN=2), ALLOCATABLE :: sub(:)
 
-	NAMELIST /inputs/ x_f, t_f, nx_i, sigma_i, a_adv, nu, &
-		w_frac, pt, r_x, r_t, init, numSch, study, p_exp, p_last, p_xt
+	NAMELIST /inputs/ x_f, t_f, nx_i, cfl_i, a_adv, nu, &
+		w_frac, pt, r_x, r_t, init, numSch, study, p_xt
 
-!!!add default namelist
-  p_xt(:) = -1
+  x_f = 1.; t_f = 2.5; nx_i = 8; cfl_i = 0.4; a_adv = cfl_i; nu = 0.; w_frac = 1.;
+  r_x = 0.5; r_t = 0.5; pt = 5; numSch = "RK"; study = "normal"; p_xt(:) = -1
 	
 	OPEN(1, FILE="par.txt", STATUS="old", IOSTAT=errorFlag)
 	IF (errorFlag /= 0) THEN
@@ -104,12 +104,22 @@ PROGRAM Advection_1D
 			--------------------------------"
 		CALL EstimGRS(study)
 
-	CASE ("coef1D")
+	CASE ("coef")
 		
 		SELECT CASE (refine)
 		CASE ("t", "c", "x")
+
+      study = "coef1D"
+
 			! Number of coefficients
-			nc = p_last - p_exp + 1
+      nc = 0
+      DO i = 1, SIZE(p_xt)
+        IF (p_xt(i) > 0) THEN
+          nc = nc + 1
+        ELSE
+          EXIT
+        END IF
+      END DO
 
 			! Write subscript of coefficients
 			ALLOCATE(sub(nc), STAT=errorFlag)
@@ -119,12 +129,34 @@ PROGRAM Advection_1D
 			END IF
 
 			DO i = 1, nc
-				WRITE(sub(i), "(I1)") p_exp + i-1
+				WRITE(sub(i), "(I1)") p_xt(i)
 			END DO
 
-		CASE DEFAULT
-			WRITE(*,*) "Error: coef1D admits only 't' or 'c' or 'x'!"
-			STOP
+    CASE ("m")
+
+      study = "coef2D"
+
+      ! Number of coefficients
+      nc = 0
+      DO i = 1, SIZE(p_xt), 2
+        IF (p_xt(i) >= 0 .AND. p_xt(i+1) >= 0) THEN
+          nc = nc + 1
+        ELSE
+          EXIT
+        END IF
+      END DO
+
+		  ! Write subscript of coefficients
+		  ALLOCATE(sub(nc), STAT=errorFlag)
+		  IF (errorFlag /= 0) THEN
+			  WRITE(*,*) "Error: Could not allocate sub!"
+			  STOP
+		  END IF
+
+		  DO i = 1, nc
+			  WRITE(sub(i), "(I0.2)") p_xt((i-1)*2+1)*10 + p_xt((i-1)*2+2)
+		  END DO
+
 		END SELECT
 	
 		pt = pt + nc ! calculate nc more levels for extrapolation
@@ -142,7 +174,7 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL CoefSolution_1D(p_exp, nc, sub)
+		CALL CoefSolution(study, p_xt, nc, sub)
 	
 		WRITE(*,"(A)") "Grid Refinement Studies"
 		WRITE(*,"(A)") "where errors are calculated from &
@@ -154,60 +186,7 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "Analysis of Coefficients"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL CoefNorm_1D(p_exp, nc, sub)
-
-  CASE ("coef2D")
-			
-		IF (refine /= "m") THEN
-			WRITE(*,*) "Error: coef2D admits only 'm'!"
-			STOP
-		END IF
-
-		! Number of coefficients
-    nc = 0
-    DO i = 1, SIZE(p_xt), 2
-      IF (p_xt(i) >= 0 .AND. p_xt(i) >= 0) nc = nc + 1
-    END DO
-
-		! Write subscript of coefficients
-		ALLOCATE(sub(nc), STAT=errorFlag)
-		IF (errorFlag /= 0) THEN
-			WRITE(*,*) "Error: Could not allocate sub!"
-			STOP
-		END IF
-
-		DO i = 1, nc
-			WRITE(sub(i), "(I0.2)") p_xt((i-1)*2+1)*10 + p_xt((i-1)*2+2)
-		END DO
-	
-		pt = pt + nc ! calculate nc more levels for extrapolation
-		
-		sublevel = 1
-		CALL GridVariables()
-
-		WRITE(*,"(A)") "Calculate Approximate Solutions"
-		WRITE(*,"(A)") "----------------------------------------------------------&
-			--------------------------------"
-		CALL ApproxSolution()
-
-		pt = pt - nc ! change back to original number
-		
-		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
-		WRITE(*,"(A)") "----------------------------------------------------------&
-			--------------------------------"
-		CALL CoefSolution_2D(p_xt, nc, sub)
-		
-		WRITE(*,"(A)") "Grid Refinement Studies"
-		WRITE(*,"(A)") "where errors are calculated from &
-			Estimated Exact Solutions Using Coefficients"
-		WRITE(*,"(A)") "----------------------------------------------------------&
-			--------------------------------"
-		CALL EstimGRS(study)
-			
-		WRITE(*,"(A)") "Analysis of Coefficients"
-		WRITE(*,"(A)") "----------------------------------------------------------&
-			--------------------------------"
-		CALL CoefNorm_2D(p_xt, nc, sub)
+		CALL CoefNorm(nc, sub)
 
 	CASE ("complt")
 
@@ -226,7 +205,7 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "Calculate Estimated Exact Solutions"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL CompletedRichSolution(p_exp)
+		CALL CompletedRichSolution(p_xt(1))
 		
 		WRITE(*,"(A)") "Grid Refinement Studies"
 		WRITE(*,"(A)") "where errors are calculated from &
@@ -253,7 +232,7 @@ PROGRAM Advection_1D
 		WRITE(*,"(A)") "Analysis of Coefficient Terms"
 		WRITE(*,"(A)") "----------------------------------------------------------&
 			--------------------------------"
-		CALL InterpolateNorm(p_exp)
+		CALL InterpolateNorm(p_xt(1))
 
 	CASE DEFAULT
     WRITE(*,*) "Error: study does not have this option!"

@@ -7,11 +7,11 @@ MODULE Coefficient_Analysis
 
 CONTAINS
 	
-	SUBROUTINE CoefNorm_1D(p_exp, nc, sub)
+	SUBROUTINE CoefNorm(nc, sub)
 
 		IMPLICIT NONE
 
-		INTEGER, INTENT(IN) :: p_exp, nc
+		INTEGER, INTENT(IN) :: nc
 		CHARACTER(LEN=2), INTENT(IN) :: sub(nc)
 
 		REAL, ALLOCATABLE :: arr(:)
@@ -19,17 +19,17 @@ CONTAINS
 		INTEGER :: errorFlag, i, j
 		CHARACTER(LEN=10) :: labelnc(nc)
 
-		sigma = sigma_i
+		cfl = cfl_i
 		nx = nx_i
 		dx = x_f/nx
-		dt = sigma*dx/a_adv
+		dt = cfl*dx/a_adv
     d_dif = nu*dt/(dx*dx)
 
 		DO i = 1, pt
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
 			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
+				"nx =", nx, "dt =", dt, "cfl =", cfl, "d_dif =", d_dif
 
 			ALLOCATE(arr(nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -40,8 +40,10 @@ CONTAINS
       SELECT CASE (refine)
       CASE ("x")
         norm(1,i) = LOG10(dx)
+			  WRITE(*,"(A,1X,E13.6,$)") "log(dx) =", norm(1,i)
       CASE DEFAULT
 			  norm(1,i) = LOG10(dt)
+			  WRITE(*,"(A,1X,E13.6,$)") "log(dt) =", norm(1,i)
       END SELECT
 
 			DO j = 2, nc+1
@@ -54,8 +56,7 @@ CONTAINS
 				norm(j,i) = LOG10(NORM2(arr)/SQRT(REAL(nx)))
 
 			END DO
-!!!switch case for dt or dx
-			WRITE(*,"(A,1X,E13.6,$)") "log(dt) =", norm(1,i)
+
 			DO j = 2, nc+1
 				WRITE(*,"(1X,3A,1X,E13.6,$)") cName, TRIM(sub(j-1)), " =", norm(j,i)
 			END DO
@@ -72,7 +73,7 @@ CONTAINS
 			WRITE(*,"(A)")
 
 		END DO
-!!!write as global string
+
 		WRITE(title, "(A,F4.2,A,F4.2)") "r_x=", r_x, ",r_t=", r_t
 		axes(1) = "log(dt)"; axes(2) = "log(L2)"
 		SELECT CASE (refine)
@@ -90,88 +91,14 @@ CONTAINS
 				WRITE(labelnc(j), "(4A)") cName, TRIM(sub(j)), "dx", TRIM(sub(j))
 			END DO
 		CASE ("m")
-!!!cannot reach this case
 			DO j = 1,nc
 				WRITE(labelnc(j), "(6A)") &
 					cName, sub(j), "dx", sub(j)(1:1), "dt", sub(j)(2:2)
 			END DO
-		CASE DEFAULT
-			WRITE(*,*) "Error: Not written yet!"
-			STOP
 		END SELECT
 		CALL PlotFigure(3, "norm.dat", title, axes, labelnc, norm)
 		
-	END SUBROUTINE CoefNorm_1D
-
-	SUBROUTINE CoefNorm_2D(p_xt, nc, sub)
-
-		IMPLICIT NONE
-
-		INTEGER, INTENT(IN) :: p_xt(:), nc
-		CHARACTER(LEN=2), INTENT(IN) :: sub(nc)
-
-		REAL, ALLOCATABLE :: arr(:)
-		REAL :: norm(nc+1,pt)
-		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=10) :: labelnc(nc)
-
-		sigma = sigma_i
-		nx = nx_i
-		dx = x_f/nx
-		dt = sigma*dx/a_adv
-    d_dif = nu*dt/(dx*dx)
-
-		DO i = 1, pt
-			
-			WRITE(*,"(A,1X,I2)") "Refinement level", i
-			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
-
-			ALLOCATE(arr(nx), STAT=errorFlag)
-			IF (errorFlag /= 0) THEN
-				WRITE(*,*) "Error: Could not allocate arr!"
-				STOP
-			END IF
-
-			norm(1,i) = LOG10(dt)
-			DO j = 2, nc+1
-
-				! Read coefficient from file
-				WRITE(fileName, "(3A,I0.2,A)") "c", TRIM(sub(j-1)), "-",  i, ".dat"
-				arr(:) = ReadSol(j+6, fileName, nx)
-
-				! Calculate L2-norm of coefficient
-				norm(j,i) = LOG10(NORM2(arr)/SQRT(REAL(nx)))
-
-			END DO
-			
-			WRITE(*,"(A,1X,E13.6,$)") "log(dt) =", norm(1,i)
-			DO j = 2, nc+1
-				WRITE(*,"(1X,3A,1X,E13.6,$)") cName, TRIM(sub(j-1)), " =", norm(j,i)
-			END DO
-			WRITE(*,"(A)")
-			
-			DEALLOCATE(arr, STAT=errorFlag)
-			IF (errorFlag /= 0) THEN
-				WRITE(*,*) "Error: Could not deallocate arr!"
-				STOP
-			END IF
-
-			! Refine grids for loop i+1
-			CALL RefineLevel("next")
-			WRITE(*,"(A)")
-
-		END DO
-
-		WRITE(title, "(A,F4.2,A,F4.2)") "r_x=", r_x, ",r_t=", r_t
-		axes(1) = "log(dt)"; axes(2) = "log(L2)"
-		DO j = 1,nc
-			WRITE(labelnc(j), "(6A)") &
-			cName, sub(j), "dx", sub(j)(1:1), "dt", sub(j)(2:2)
-		END DO
-		CALL PlotFigure(3, "norm.dat", title, axes, labelnc, norm)
-		
-	END SUBROUTINE CoefNorm_2D
+	END SUBROUTINE CoefNorm
 
 	SUBROUTINE CompletedNorm()
 
@@ -181,10 +108,10 @@ CONTAINS
 		REAL :: err
 		INTEGER :: errorFlag, i, j, k, nx1, gcd, stp2
 
-		sigma = sigma_i
+		cfl = cfl_i
 		nx = nx_i
 		dx = x_f/nx
-		dt = sigma*dx/a_adv
+		dt = cfl*dx/a_adv
     d_dif = nu*dt/(dx*dx)
 
 		ALLOCATE(norm(4,pt), STAT=errorFlag)
@@ -198,7 +125,7 @@ CONTAINS
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
 			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
+				"nx =", nx, "dt =", dt, "cfl =", cfl, "d_dif =", d_dif
 
 			! For gcd
 			nx1 = nx
@@ -276,10 +203,10 @@ CONTAINS
 		REAL :: coefnorm(2,3), disc(4)
 		INTEGER :: errorFlag, i, l
 
-		sigma = sigma_i
+		cfl = cfl_i
 		nx = nx_i
 		dx = x_f/nx
-		dt = sigma*dx/a_adv
+		dt = cfl*dx/a_adv
 
 		ALLOCATE(norm(3,pt), eval_mthd(7,pt), discErr(4,pt), discLoc(2,pt), &
 			STAT=errorFlag)
@@ -295,12 +222,12 @@ CONTAINS
 			DO l = 1, sublevel
 
 				nx = grid(i)%nx(l)
-				sigma = grid(i)%cfl(l)
+				cfl = grid(i)%cfl(l)
 				dx = grid(i)%dx(l)
 				dt = grid(i)%dt(l)
 
 				WRITE(*,"(A,1X,I1,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-					"sublevel", l, "nx =", nx, "dt =", dt, "sigma =", sigma
+					"sublevel", l, "nx =", nx, "dt =", dt, "cfl =", cfl
 
 			! Estimate phi by completed Richardson extrapolation
 			CALL InterpolateCoef(i, p_exp, coefnorm, disc)

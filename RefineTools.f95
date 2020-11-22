@@ -14,13 +14,13 @@ CONTAINS
 		CASE ("next")
 			dx = dx*r_x
 			dt = dt*r_t
-			sigma = a_adv*dt/dx
+			cfl = a_adv*dt/dx
       d_dif = nu*dt/(dx*dx)
 			nx = NINT(x_f/dx)
 		CASE ("prev")
 			dx = dx/r_x
 			dt = dt/r_t
-			sigma = a_adv*dt/dx
+			cfl = a_adv*dt/dx
       d_dif = nu*dt/(dx*dx)
 			nx = NINT(x_f/dx)
 		CASE DEFAULT
@@ -67,7 +67,7 @@ CONTAINS
 		END SELECT
 
 		! Coarsest level
-		grid(1)%cfl(1) = sigma_i
+		grid(1)%cfl(1) = cfl_i
 		grid(1)%nx(1)  = nx_i
 		grid(1)%dx(1)  = x_f / grid(1)%nx(1)
 		grid(1)%dt(1)  = grid(1)%cfl(1) * grid(1)%dx(1) / a_adv

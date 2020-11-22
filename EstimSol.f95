@@ -14,17 +14,17 @@ CONTAINS
 		REAL, ALLOCATABLE :: phi_es(:), p_es(:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
 
-		sigma = sigma_i
+		cfl = cfl_i
 		nx = nx_i
 		dx = x_f/nx
-		dt = sigma*dx/a_adv
+		dt = cfl*dx/a_adv
     d_dif = nu*dt/(dx*dx)
 
 		DO i = 1, pt
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
 			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
+				"nx =", nx, "dt =", dt, "cfl =", cfl, "d_dif =", d_dif
 
 			ALLOCATE(phi_es(nx), p_es(nx), solArr(2,nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -77,17 +77,17 @@ CONTAINS
 		REAL, ALLOCATABLE :: phi_es(:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
 
-		sigma = sigma_i
+		cfl = cfl_i
 		nx = nx_i
 		dx = x_f/nx
-		dt = sigma*dx/a_adv
+		dt = cfl*dx/a_adv
     d_dif = nu*dt/(dx*dx)
 
 		DO i = 1, pt
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
 			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
+				"nx =", nx, "dt =", dt, "cfl =", cfl, "d_dif =", d_dif
 
 			! Refine grid to the next level
 			CALL RefineLevel("next")
@@ -123,28 +123,29 @@ CONTAINS
 	
 	END SUBROUTINE CompletedRichSolution
 
-	SUBROUTINE CoefSolution_1D(p_exp, nc, sub)
+	SUBROUTINE CoefSolution(study, p_xt, nc, sub)
 
 		IMPLICIT NONE
 
-		INTEGER, INTENT(IN) :: p_exp, nc
+		INTEGER, INTENT(IN) :: p_xt(:), nc
 		CHARACTER(LEN=2), INTENT(IN) :: sub(nc)
+    CHARACTER(LEN=10), INTENT(IN) :: study
 
 		REAL, ALLOCATABLE :: coef(:,:), solArr(:,:)
 		INTEGER :: errorFlag, i, j
 		CHARACTER(LEN=10) :: labelnc(nc)
 
-		sigma = sigma_i
+		cfl = cfl_i
 		nx = nx_i
 		dx = x_f/nx
-		dt = sigma*dx/a_adv
+		dt = cfl*dx/a_adv
     d_dif = nu*dt/(dx*dx)
 
 		DO i = 1, pt
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
 			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
+				"nx =", nx, "dt =", dt, "cfl =", cfl, "d_dif =", d_dif
 
 			ALLOCATE(coef(nc+1,nx), solArr(2,nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -152,23 +153,21 @@ CONTAINS
 				STOP
 			END IF
 
-			! Estimate exact solution using coefficients of order p_exp to p_last
-			CALL Coef_1D(i, p_exp, nc, coef)
+			! Estimate exact solution using coefficients of order p_xt(:)
+			CALL CalCoef(i, p_xt, nc, coef)
 
 			! Write estimated exact solution on file
-			WRITE(fileName, "(A,I0.2,A)") "coefSol_1D-", i, ".dat"
+			WRITE(fileName, "(A,I0.2,A)") "coefSol-", i, ".dat"
 			DO j = 1,nx
 				solArr(1,j) = REAL(j-1)*dx
 				solArr(2,j) = coef(1,j)
 				coef(1,j) = solArr(1,j)
 			END DO
 			axes(1) = "x"; axes(2) = "phi"
-!!!name with study
-			WRITE(label1(1), "(2A,I0.2)") "sys", cName, nc
+			WRITE(label1(1), "(A)") study
 			CALL PlotFigure(1, fileName, "", axes, label1, solArr)	
 			
 			! Write all coefficients on single file
-!!!too long in legend, write only sub
 			WRITE(fileName, "(A,I0.2,A)") "cAll-", i, ".dat"
 			axes(2) = "coef_term"
 			SELECT CASE (refine)
@@ -181,14 +180,10 @@ CONTAINS
 					WRITE(labelnc(j), "(4A)") cName, TRIM(sub(j)), "dx", TRIM(sub(j))
 				END DO
 			CASE ("m")
-!!!cannot reach this case
 				DO j = 1,nc
 					WRITE(labelnc(j), "(6A)") &
 						cName, sub(j), "dx", sub(j)(1:1), "dt", sub(j)(2:2)
 				END DO
-			CASE DEFAULT
-				WRITE(*,*) "Error: Not written yet!"
-				STOP
 			END SELECT
 			CALL PlotFigure(2, fileName, "", axes, labelnc, coef)	
 			
@@ -212,79 +207,6 @@ CONTAINS
 
 		END DO
 	
-	END SUBROUTINE CoefSolution_1D
-
-	SUBROUTINE CoefSolution_2D(p_xt, nc, sub)
-
-		IMPLICIT NONE
-
-		INTEGER, INTENT(IN) :: p_xt(:), nc
-		CHARACTER(LEN=2), INTENT(IN) :: sub(nc)
-
-		REAL, ALLOCATABLE :: coef(:,:), solArr(:,:)
-		INTEGER :: errorFlag, i, j
-		CHARACTER(LEN=10) :: labelnc(nc)
-
-		sigma = sigma_i
-		nx = nx_i
-		dx = x_f/nx
-		dt = sigma*dx/a_adv
-    d_dif = nu*dt/(dx*dx)
-
-		DO i = 1, pt
-			
-			WRITE(*,"(A,1X,I2)") "Refinement level", i
-			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
-
-			ALLOCATE(coef(nc+1,nx), solArr(2,nx), STAT=errorFlag)
-			IF (errorFlag /= 0) THEN
-				WRITE(*,*) "Error: Could not allocate coef, solArr!"
-				STOP
-			END IF
-
-			! Estimate exact solution using coefficients of order p_xt(:)
-			CALL Coef_2D(i, p_xt, nc, coef)
-
-			! Write estimated exact solution on file
-			WRITE(fileName, "(A,I0.2,A)") "coefSol_2D-", i, ".dat"
-			DO j = 1,nx
-				solArr(1,j) = REAL(j-1)*dx
-				solArr(2,j) = coef(1,j)
-				coef(1,j) = solArr(1,j)
-			END DO
-			axes(1) = "x"; axes(2) = "phi"
-			WRITE(label1(1), "(2A,I0.2)") "sys", cName, nc
-			CALL PlotFigure(1, fileName, "", axes, label1, solArr)	
-			
-			! Write all coefficients on single file
-			WRITE(fileName, "(A,I0.2,A)") "cAll-", i, ".dat"
-			axes(2) = "coef_term"
-			DO j = 1,nc
-				WRITE(labelnc(j), "(6A)") cName, sub(j), "dx", sub(j)(1:1), "dt", sub(j)(2:2)
-			END DO
-			CALL PlotFigure(2, fileName, "", axes, labelnc, coef)	
-			
-			! Write coefficients separately on file
-			DO j = 1,nc
-				WRITE(fileName, "(3A,I0.2,A)") "c", TRIM(sub(j)), "-", i, ".dat"
-				solArr(2,:) = coef(j+1,:)
-				label1(1) = labelnc(j)
-				CALL PlotFigure(j+6, fileName, "", axes, label1, solArr)
-			END DO	
-			
-			DEALLOCATE(coef, solArr, STAT=errorFlag)
-			IF (errorFlag /= 0) THEN
-				WRITE(*,*) "Error: Could not deallocate coef, solArr!"
-				STOP
-			END IF
-
-			! Refine grids for loop i+1
-			CALL RefineLevel("next")
-			WRITE(*,"(A)")
-
-		END DO
-	
-	END SUBROUTINE CoefSolution_2D
+	END SUBROUTINE CoefSolution
 
 END MODULE Estimated_Exact_Solution

@@ -15,10 +15,10 @@ CONTAINS
 		REAL, ALLOCATABLE :: exSol(:), phi(:), discErr(:,:), discLoc(:,:)
 		INTEGER :: errorFlag, i, j
 
-		sigma = sigma_i
+		cfl = cfl_i
 		nx = nx_i
 		dx = x_f/nx
-		dt = sigma*dx/a_adv
+		dt = cfl*dx/a_adv
     d_dif = nu*dt/(dx*dx)
 
 		ALLOCATE(discErr(4,pt), discLoc(2,pt), STAT=errorFlag)
@@ -31,7 +31,7 @@ CONTAINS
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
 			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
+				"nx =", nx, "dt =", dt, "cfl =", cfl, "d_dif =", d_dif
 
 			ALLOCATE(exSol(nx), phi(nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -104,10 +104,10 @@ CONTAINS
 			esErr(:,:), esLoc(:,:), discErr(:,:), discLoc(:,:)
 		INTEGER :: errorFlag, i, j
 
-		sigma = sigma_i
+		cfl = cfl_i
 		nx = nx_i
 		dx = x_f/nx
-		dt = sigma*dx/a_adv
+		dt = cfl*dx/a_adv
     d_dif = nu*dt/(dx*dx)
 
 		ALLOCATE(esErr(4,pt), esLoc(2,pt), discErr(4,pt), discLoc(2,pt), &
@@ -121,7 +121,7 @@ CONTAINS
 			
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
 			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-				"nx =", nx, "dt =", dt, "sigma =", sigma, "d_dif =", d_dif
+				"nx =", nx, "dt =", dt, "cfl =", cfl, "d_dif =", d_dif
 
 			ALLOCATE(exSol(nx), phi_1(nx), phi_es(nx), STAT=errorFlag)
 			IF (errorFlag /= 0) THEN
@@ -147,10 +147,8 @@ CONTAINS
 			SELECT CASE (study)
 			CASE ("richex")
 				WRITE(fileName, "(A,I0.2,A)") "richSol-",  i, ".dat"
-			CASE ("coef1D")
-				WRITE(fileName, "(A,I0.2,A)") "coefSol_1D-",  i, ".dat"
-			CASE ("coef2D")
-				WRITE(fileName, "(A,I0.2,A)") "coefSol_2D-",  i, ".dat"
+			CASE ("coef1D", "coef2D")
+				WRITE(fileName, "(A,I0.2,A)") "coefSol-",  i, ".dat"
 			CASE ("complt")
 				WRITE(fileName, "(A,I0.2,A)") "compSol-",  i, ".dat"
 			CASE DEFAULT

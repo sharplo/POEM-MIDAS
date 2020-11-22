@@ -28,20 +28,20 @@ CONTAINS
 		BWupdate(:) = 0; source = 0
 		
 		! Left boundary faces with periodic bc
-		temp = - sigma/2.*(3.*phi(1) - 4.*phi(n) + phi(n-1)) &
-			+ sigma*sigma/2.*(phi(1) - 2.*phi(n) + phi(n-1))
+		temp = - cfl/2.*(3.*phi(1) - 4.*phi(n) + phi(n-1)) &
+			+ cfl*cfl/2.*(phi(1) - 2.*phi(n) + phi(n-1))
 		source = c1*sin(- w_wave*time) - c2*cos(- w_wave*time)
 		BWupdate(1) = BWupdate(1) + temp + source
 		
-		temp = - sigma/2.*(3.*phi(2) - 4.*phi(1) + phi(n)) &
-			+ sigma*sigma/2.*(phi(2) - 2.*phi(1) + phi(n))
+		temp = - cfl/2.*(3.*phi(2) - 4.*phi(1) + phi(n)) &
+			+ cfl*cfl/2.*(phi(2) - 2.*phi(1) + phi(n))
 		source = c1*sin(k_wave*dx - w_wave*time) - c2*cos(k_wave*dx - w_wave*time)
 		BWupdate(2) = BWupdate(2) + temp + source
 		
 		! Interior faces
 		DO i = 3,n
-			temp = - sigma/2.*(3.*phi(i) - 4.*phi(i-1) + phi(i-2)) &
-				+ sigma*sigma/2.*(phi(i) - 2.*phi(i-1) + phi(i-2))
+			temp = - cfl/2.*(3.*phi(i) - 4.*phi(i-1) + phi(i-2)) &
+				+ cfl*cfl/2.*(phi(i) - 2.*phi(i-1) + phi(i-2))
 			source = c1*sin(k_wave*dx*REAL(i-1) - w_wave*time) &
         - c2*cos(k_wave*dx*REAL(i-1) - w_wave*time)
 			BWupdate(i) = BWupdate(i) + temp + source
@@ -74,7 +74,7 @@ CONTAINS
 		
 		! Left boundary faces with periodic bc
     temp = - d_dif/12.*(phi(3) - 16.*phi(2) + 30.*phi(1) - 16.*phi(n) + phi(n-1)) &
-        + sigma*d_dif/8.*(phi(4) - 8.*phi(3) + 13.*phi(2) &
+        + cfl*d_dif/8.*(phi(4) - 8.*phi(3) + 13.*phi(2) &
                           - 13.*phi(n) + 8.*phi(n-1) - phi(n-2)) &
         - d_dif*d_dif/12.*(phi(4) - 12.*phi(3) + 39.*phi(2) - 56.*phi(1) &
                            + 39.*phi(n) - 12.*phi(n-1) + phi(n-2))
@@ -82,7 +82,7 @@ CONTAINS
     BWdiff(1) = BWdiff(1) + temp + source
 		
     temp = - d_dif/12.*(phi(4) - 16.*phi(3) + 30.*phi(2) - 16.*phi(1) + phi(n)) &
-        + sigma*d_dif/8.*(phi(5) - 8.*phi(4) + 13.*phi(3) &
+        + cfl*d_dif/8.*(phi(5) - 8.*phi(4) + 13.*phi(3) &
                           - 13.*phi(1) + 8.*phi(n) - phi(n-1)) &
         - d_dif*d_dif/12.*(phi(5) - 12.*phi(4) + 39.*phi(3) - 56.*phi(2) &
                            + 39.*phi(1) - 12.*phi(n) + phi(n-1))
@@ -90,7 +90,7 @@ CONTAINS
     BWdiff(2) = BWdiff(2) + temp + source
 		
     temp = - d_dif/12.*(phi(5) - 16.*phi(4) + 30.*phi(3) - 16.*phi(2) + phi(1)) &
-        + sigma*d_dif/8.*(phi(6) - 8.*phi(5) + 13.*phi(4) &
+        + cfl*d_dif/8.*(phi(6) - 8.*phi(5) + 13.*phi(4) &
                           - 13.*phi(2) + 8.*phi(1) - phi(n)) &
         - d_dif*d_dif/12.*(phi(6) - 12.*phi(5) + 39.*phi(4) - 56.*phi(3) &
                            + 39.*phi(2) - 12.*phi(1) + phi(n))
@@ -101,7 +101,7 @@ CONTAINS
 		DO i = 4,n-3
       temp = - d_dif/12.*(phi(i+2) - 16.*phi(i+1) + 30.*phi(i) &
                           - 16.*phi(i-1) + phi(i-2)) &
-        + sigma*d_dif/8.*(phi(i+3) - 8.*phi(i+2) + 13.*phi(i+1) &
+        + cfl*d_dif/8.*(phi(i+3) - 8.*phi(i+2) + 13.*phi(i+1) &
                           - 13.*phi(i-1) + 8.*phi(i-2) - phi(i-3)) &
         - d_dif*d_dif/12.*(phi(i+3) - 12.*phi(i+2) + 39.*phi(i+1) - 56.*phi(i) &
                            + 39.*phi(i-1) - 12.*phi(i-2) + phi(i-3))
@@ -113,8 +113,8 @@ CONTAINS
 		! Right boundary faces with periodic bc
     temp = - d_dif/12.*(phi(n) - 16.*phi(n-1) + 30.*phi(n-2) &
                         - 16.*phi(n-3) + phi(n-4)) &
-        + sigma*d_dif/8.*(phi(1) - 8.*phi(n) + 13.*phi(n-1) &
-                          - 13.*phi(n-3) + 8.*phi(n-4) - phi(n-5)) &
+        + cfl*d_dif/8.*(phi(1) - 8.*phi(n) + 13.*phi(n-1) &
+                        - 13.*phi(n-3) + 8.*phi(n-4) - phi(n-5)) &
         - d_dif*d_dif/12.*(phi(1) - 12.*phi(n) + 39.*phi(n-1) - 56.*phi(n-2) &
                            + 39.*phi(n-3) - 12.*phi(n-4) + phi(n-5))
 		source = c3*sin(k_wave*dx*REAL(n-3) - w_wave*time) &
@@ -122,8 +122,8 @@ CONTAINS
     BWdiff(n-2) = BWdiff(n-2) + temp + source
 
     temp = - d_dif/12.*(phi(1) - 16.*phi(n) + 30.*phi(n-1) - 16.*phi(n-2) + phi(n-3)) &
-        + sigma*d_dif/8.*(phi(2) - 8.*phi(1) + 13.*phi(n) &
-                          - 13.*phi(n-2) + 8.*phi(n-3) - phi(n-4)) &
+        + cfl*d_dif/8.*(phi(2) - 8.*phi(1) + 13.*phi(n) &
+                        - 13.*phi(n-2) + 8.*phi(n-3) - phi(n-4)) &
         - d_dif*d_dif/12.*(phi(2) - 12.*phi(1) + 39.*phi(n) - 56.*phi(n-1) &
                            + 39.*phi(n-2) - 12.*phi(n-3) + phi(n-4))
 		source = c3*sin(k_wave*dx*REAL(n-2) - w_wave*time) &
@@ -131,8 +131,8 @@ CONTAINS
     BWdiff(n-1) = BWdiff(n-1) + temp + source
 
     temp = - d_dif/12.*(phi(2) - 16.*phi(1) + 30.*phi(n) - 16.*phi(n-1) + phi(n-2)) &
-        + sigma*d_dif/8.*(phi(3) - 8.*phi(2) + 13.*phi(1) &
-                          - 13.*phi(n-1) + 8.*phi(n-2) - phi(n-3)) &
+        + cfl*d_dif/8.*(phi(3) - 8.*phi(2) + 13.*phi(1) &
+                        - 13.*phi(n-1) + 8.*phi(n-2) - phi(n-3)) &
         - d_dif*d_dif/12.*(phi(3) - 12.*phi(2) + 39.*phi(1) - 56.*phi(n) &
                            + 39.*phi(n-1) - 12.*phi(n-2) + phi(n-3))
 		source = c3*sin(k_wave*dx*REAL(n-1) - w_wave*time) &
@@ -151,7 +151,7 @@ CONTAINS
 		REAL, ALLOCATABLE :: solArr(:,:)
 		REAL :: time
 
-		IF (sigma > 2.) THEN
+		IF (cfl > 2.) THEN
 			WRITE(*,*) "CFL number greater than 2 will lead to instability!"
 			STOP
 		END IF
@@ -252,16 +252,16 @@ CONTAINS
 		END IF
 
     D4(1) = - nu/(12.*dx*dx)*(arr(3) - 16.*arr(2) + 30.*arr(1) &
-                                - 16.*arr(n) + arr(n-1)) &
+                              - 16.*arr(n) + arr(n-1)) &
             + nu*k_wave*k_wave*cos(- w_wave*time)
 
     D4(2) = - nu/(12.*dx*dx)*(arr(4) - 16.*arr(3) + 30.*arr(2) &
-                                - 16.*arr(1) + arr(n)) &
+                              - 16.*arr(1) + arr(n)) &
             + nu*k_wave*k_wave*cos(k_wave*dx - w_wave*time)
 
 		DO i = 3,n-2
       D4(i) = - nu/(12.*dx*dx)*(arr(i+2) - 16.*arr(i+1) + 30.*arr(i) &
-                                  - 16.*arr(i-1) + arr(i-2)) &
+                                - 16.*arr(i-1) + arr(i-2)) &
               + nu*k_wave*k_wave*cos(k_wave*dx*REAL(i-1) - w_wave*time)
 		END DO
 
@@ -270,7 +270,7 @@ CONTAINS
             + nu*k_wave*k_wave*cos(k_wave*dx*REAL(n-2) - w_wave*time)
 
     D4(n) = - nu/(12.*dx*dx)*(arr(2) - 16.*arr(1) + 30.*arr(n) &
-                                - 16.*arr(n-1) + arr(n-2)) &
+                              - 16.*arr(n-1) + arr(n-2)) &
             + nu*k_wave*k_wave*cos(k_wave*dx*REAL(n-1) - w_wave*time)
 
 	END FUNCTION D4
@@ -285,7 +285,7 @@ CONTAINS
 		REAL, ALLOCATABLE :: old(:)
 		REAL :: time
 
-		IF (sigma > 0.5) THEN
+		IF (cfl > 0.5) THEN
 			WRITE(*,*) "CFL number greater than 0.5 will lead to instability!"
 			STOP
 		END IF
@@ -345,7 +345,7 @@ CONTAINS
 		INTEGER :: nt, i
 		REAL :: time
 
-		IF (sigma > 1.) THEN
+		IF (cfl > 1.) THEN
 			WRITE(*,*) "CFL number greater than 1 will lead to instability!"
 			STOP
 		END IF

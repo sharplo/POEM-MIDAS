@@ -21,7 +21,7 @@ CONTAINS
 		!! Read approximate solution from file
 		! Level 1
 		CALL RefineLevel("prev")
-		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level, ".dat"
+		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level, "-1.dat"
 		ALLOCATE(phi_1(nx), STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
 			WRITE(*,*) "Error: Could not allocate phi_1!"
@@ -34,7 +34,7 @@ CONTAINS
 		CALL RefineLevel("next")
 		
 		! Level 2
-		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level+1, ".dat"
+		WRITE(fileName, "(A,I0.2,A)") "appSol-",  level+1, "-1.dat"
 		phi_2(:) = ReadSol(2, fileName, nx)
 		nx2 = nx
 
