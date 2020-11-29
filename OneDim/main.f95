@@ -1,4 +1,4 @@
-PROGRAM Advection_1D
+PROGRAM Advection_Diffusion_1D
 
 	USE Input_Output
 	USE Refinement_Tools
@@ -104,7 +104,7 @@ PROGRAM Advection_1D
 			--------------------------------"
 		CALL EstimGRS(study)
 
-	CASE ("coef")
+	CASE ("coeffs")
 		
 		SELECT CASE (refine)
 		CASE ("t", "c", "x")
@@ -239,4 +239,4 @@ PROGRAM Advection_1D
 		STOP
 	END SELECT
 
-END PROGRAM Advection_1D
+END PROGRAM Advection_Diffusion_1D

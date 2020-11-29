@@ -275,7 +275,7 @@ CONTAINS
 
 	END FUNCTION D4
 
-	SUBROUTINE RK2_U2(phi)
+	SUBROUTINE RK2_U2_D4(phi)
 
 		IMPLICIT NONE
 
@@ -308,7 +308,7 @@ CONTAINS
 		WRITE(*,"(A,1X,I6,1X,A,1X,F19.16)") &
 			"After number of time steps", nt, "the time is", time
 
-	END SUBROUTINE RK2_U2
+	END SUBROUTINE RK2_U2_D4
 
 	FUNCTION U1(arr, time)
 

@@ -42,7 +42,7 @@ CONTAINS
 				IF (numSch == "BW") THEN
 					CALL BeamWarming(phi)
 				ELSE IF (numSch == "RK") THEN
-					CALL RK2_U2(phi)
+					CALL RK2_U2_D4(phi)
 				ELSE IF (numSch == "EU") THEN
 					CALL EU_U1(phi)
 				ELSE

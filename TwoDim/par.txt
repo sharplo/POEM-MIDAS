@@ -1,0 +1,13 @@
+&inputs
+ tf = 0.6,
+ nx1 = 10,
+ ny1 = 10,
+ cflx1 = 0.5,
+ cfly1 = 0.,
+ dif1 = 0.,
+ rt = 0.5,
+ rx = 0.5,
+ ry = 0.5,
+ study ="normal",
+ init = "gauss"
+ /

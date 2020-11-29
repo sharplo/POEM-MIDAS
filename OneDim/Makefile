@@ -1,5 +1,5 @@
 # Macros
-EXE = advection
+EXE = adv_dif_1D
 F95 = gfortran
 FLAGS = -g -fimplicit-none -fbounds-check -fbacktrace -ffpe-trap=zero,overflow,underflow,invalid -fdefault-real-8 -llapack -O0
 #FLAGS = -fdefault-real-8 -llapack -O3
