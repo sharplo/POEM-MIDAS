@@ -16,6 +16,29 @@ def Plot_Field(fileName, halo):
 	plt.savefig("./figures/" + fileName[0:-4] + ".png")
 	plt.close()
 
+def Compare_Field(fileName1, halo1, fileName2, halo2, figName):
+	with open(fileName1, "r") as f1:
+		title1 = f1.readline().rstrip("\n")
+		axisLabel1 = f1.readline().split()
+		[nx1, ny1] = f1.readline().split()[0:2]
+		field1 = np.loadtxt(f1)
+
+	with open(fileName2, "r") as f2:
+		title2 = f2.readline().rstrip("\n")
+		axisLabel2 = f2.readline().split()
+		[nx2, ny2] = f2.readline().split()[0:2]
+		field2 = np.loadtxt(f2)
+
+	field_dif = field1[halo1 : int(nx1) - halo1, halo1 : int(ny1) - halo1] \
+			      - field2[halo2 : int(nx2) - halo2, halo2 : int(ny2) - halo2]
+
+	plt.pcolormesh(field_dif)
+	plt.colorbar()
+	plt.xlabel(axisLabel2[0])
+	plt.ylabel(axisLabel2[1])
+	plt.savefig("./figures/" + figName + ".png")
+	plt.close()
+
 def Plot_Line(fileName):
 	with open(fileName, "r") as f:
 		title = f.readline().rstrip("\n")
@@ -65,6 +88,9 @@ def Plot_LineSlope(fileName):
 		f2.write("\n")
 
 # normal
-Plot_Field("exSol-01-1.dat", 0)
-Plot_Field("appSol-01-1.dat", 2)
+Plot_Field("exSol-03-1.dat", 0)
+Plot_Field("appSol-03-1.dat", 1)
+#Compare_Field("appSol-03-1.dat", 2, "exSol-03-1.dat", 0, "app-ex-03-1")
 Plot_Line("discErr.dat")
+Plot_LineSlope("discErr.dat")
+Plot_Line("discLoc.dat")

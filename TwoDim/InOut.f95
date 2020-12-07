@@ -96,7 +96,7 @@ CONTAINS
 
 	END SUBROUTINE ReadField
 
-	SUBROUTINE PlotFigure(fileUnit, fileName, title, axisLabel, lineLabel, arr)
+	SUBROUTINE PlotLine(fileUnit, fileName, title, axisLabel, lineLabel, arr)
 		
 		IMPLICIT NONE
 		
@@ -130,9 +130,9 @@ CONTAINS
 		
 		! Write data
 		DO j = 1, d2 
-			WRITE(fileUnit,"(E21.14, $)") arr(1,j)
+			WRITE(fileUnit, "(E24.17, $)") arr(1,j)
 			DO i = 2, d1
-				WRITE(fileUnit, "(1X, E21.14, $)") arr(i,j)
+				WRITE(fileUnit, "(1X, E24.17, $)") arr(i,j)
 			END DO
 			WRITE(fileUnit, "(A)") 
 		END DO
@@ -144,6 +144,6 @@ CONTAINS
 			STOP
 		END IF
 
-	END SUBROUTINE PlotFigure
+	END SUBROUTINE PlotLine
 
 END MODULE Input_Output

@@ -1,36 +1,25 @@
 PROGRAM Advection_Diffusion_2D
 	
 	USE Initialization
-	USE Grid_Levels, ONLY : AllocLevels
-	USE Approx_Solution
 	USE Order_Verification_Study
-
-	IMPLICIT NONE
-
-	INTEGER :: ll = 2
-  
-! =================================================================================== !
-! Read inputs from namelist
-! =================================================================================== !
-
-	CALL ReadNameList()
-
-	CALL AllocLevels(ll, 1, "c")
+	USE Prepare_Solutions
 
 ! =================================================================================== !
-! Compute exact solution (or manufactured solution)
+! Initialization
 ! =================================================================================== !
 
-! =================================================================================== !
-! Compute approximate solution
-! =================================================================================== !
-
-	CALL ApproxSolution(ll)
+	CALL InitStudy()
 
 ! =================================================================================== !
-! Compute error norms
+! Compute exact solutions and approximate solutions of all refinement levels
 ! =================================================================================== !
 
-	CALL NormalOVS(ll)
+	CALL PrepareSolutions()
+
+! =================================================================================== !
+! Perform order verification study
+! =================================================================================== !
+
+	CALL NormalOVS()
 
 END PROGRAM Advection_Diffusion_2D

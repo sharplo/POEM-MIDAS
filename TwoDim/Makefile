@@ -1,10 +1,11 @@
 # Macros
 EXE = adv_dif_2D
 F95 = gfortran
-FLAGS = -g -fimplicit-none -fbounds-check -fbacktrace -ffpe-trap=zero,overflow,underflow,invalid -fdefault-real-8 -O0
+#FLAGS = -g -fimplicit-none -fbounds-check -fbacktrace -ffpe-trap=zero,overflow,underflow,invalid -fdefault-real-8 -O0
+FLAGS = -fdefault-real-8 -O3
 
 # Source and object
-SRCF95 = OrderVerif.f95 ApproxSol.f95 InOut.f95 Init.f95 GridLevels.f95 ExactSol.f95 Dynamics.f95 Measure.f95 main.f95
+SRCF95 = ApproxSol.f95 DataStruct.f95 ExactSol.f95 Init.f95 InOut.f95 Measure.f95 OrderVerif.f95 PrepSol.f95 main.f95
 
 # Pattern rules
 %.o: %.f95
@@ -25,9 +26,9 @@ clean:
 	rm $(OBJF95) *.mod $(EXE) *.dat
 
 # Dependencies
-main.o: Init.o GridLevels.o ApproxSol.o OrderVerif.o
-ExactSol.o: Init.o GridLevels.o
-GridLevels.o: Init.o
-Dynamics.o: Init.o GridLevels.o
-ApproxSol.o: InOut.o ExactSol.o Dynamics.o
-OrderVerif.o: InOut.o Measure.o GridLevels.o
+ApproxSol.o: DataStruct.o ExactSol.o
+ExactSol.o: DataStruct.o
+Init.o: DataStruct.o
+OrderVerif.o: DataStruct.o InOut.o Measure.o
+PrepSol.o: ApproxSol.o DataStruct.o InOut.o ExactSol.o
+main.o: Init.o OrderVerif.o PrepSol.o

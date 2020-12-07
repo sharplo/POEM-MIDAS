@@ -1,13 +1,17 @@
 &inputs
- tf = 0.6,
- nx1 = 10,
- ny1 = 10,
- cflx1 = 0.5,
- cfly1 = 0.,
- dif1 = 0.,
+ nx0 = 10,
+ ny0 = 10,
+ cflx0 = 0.5,
+ cfly0 = 0.5,
+ dif0 = 0.,
+ tf = 2.,
+ ngl = 7,
  rt = 0.5,
  rx = 0.5,
  ry = 0.5,
  study ="normal",
- init = "gauss"
+ tSch = "RK2",
+ xySch = "U2",
+ init = "cos",
+ dsp = 0.8
  /
