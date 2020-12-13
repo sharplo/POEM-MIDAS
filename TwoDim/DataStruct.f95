@@ -7,7 +7,7 @@ MODULE Data_Structure
 
 	! Global variables
   REAL :: tf, rt, rx, ry, ax, ay, omega, dsp
-  INTEGER :: ngl, nsl, halo
+  INTEGER :: ngl, nsl, halo, po(15), nc
   CHARACTER(LEN=6) :: study, xySch, tSch, init
   CHARACTER :: refine
 
@@ -15,7 +15,7 @@ MODULE Data_Structure
   TYPE t_sub_level
     INTEGER :: nt, nx, ny
     REAL :: dt, dx, dy, cflx, cfly, dif
-    REAL, POINTER :: phi(:,:)
+    REAL, POINTER :: exSol(:,:), appSol(:,:)
   END TYPE t_sub_level
 
   TYPE t_global_level

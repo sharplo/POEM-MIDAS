@@ -42,7 +42,6 @@ CONTAINS
 		END DO
 
 		L1 = L1/(d1*d2); L2 = SQRT(L2/(d1*d2))
-		print*, "L1", L1, "L2", L2
 
 		ErrorNorms(1) = L1; ErrorNorms(2) = L2; ErrorNorms(3) = L8
 		ErrorNorms(4) = REAL(L8_loc(1)); ErrorNorms(5) = REAL(L8_loc(2))

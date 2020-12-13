@@ -7,24 +7,26 @@ MODULE Initialization
 
 CONTAINS
 
-	SUBROUTINE InitStudy()
+	SUBROUTINE InitStudy(pt, sub)
 
 		IMPLICIT NONE
 
-		INTEGER :: nx0, ny0
+		INTEGER, INTENT(OUT) :: pt
+		CHARACTER(LEN=3), ALLOCATABLE :: sub(:)
+
+		INTEGER :: nx0, ny0, i, ii, ef
 		REAL :: cflx0, cfly0, dif0
 
 		! Read inputs
-		CALL ReadNameList(nx0, ny0, cflx0, cfly0, dif0)
+		CALL ReadNameList(nx0, ny0, cflx0, cfly0, dif0, pt)
 
 		! Initialize variables
-    ax = cflx0; ay = cfly0 ! so that dx = dt
+    ax = cflx0; ay = cfly0 ! so that dx = dy = dt
     omega = (ax*kx + ay*ky)*dsp ! dsp \= 1: dispersion
 
 		SELECT CASE(study)
-		CASE("normal")
-			nsl = 1
 		CASE("timeOV")
+			ngl = pt
 			nsl = 1
 			xySch = "time"
 			init = "time"
@@ -32,6 +34,37 @@ CONTAINS
 			WRITE(*,*) "The followings are set for 'timeOV':"
 			WRITE(*,*) "xySch = init = 'time', rx = ry = 1."
 			WRITE(*,"(A)")
+		CASE("normal")
+			ngl = pt
+			nsl = 1
+		CASE("coeffs")
+
+			! Count number of coefficients
+			nc = 0
+			DO i = 1, SIZE(po), 3
+				IF (po(i) >= 0 .AND. po(i+1) >= 0 .AND. po(i+2) >= 0) THEN
+					nc = nc +1
+				ELSE
+					EXIT
+				END IF
+			END DO
+
+			! Assign number of grid levels
+			ngl = pt + nc
+			nsl = 1
+
+			! Write subscript of coefficients
+			ALLOCATE(sub(nc), STAT=ef)
+			IF (ef /= 0) THEN
+				WRITE(*,*) "Error: Cannot allocate sub !"
+				STOP
+			END IF
+
+			DO i = 1, nc
+				ii = (i-1)*3
+				WRITE(sub(i), "(I0.3)") po(ii+1)*100 + po(ii+2)*10 + po(ii+3)
+			END DO
+
 		CASE DEFAULT
 			WRITE(*,*) "Error: study does not have this option !"
 			STOP
@@ -64,22 +97,22 @@ CONTAINS
   
 	END SUBROUTINE InitStudy
 
-  SUBROUTINE ReadNameList(nx0, ny0, cflx0, cfly0, dif0)
+  SUBROUTINE ReadNameList(nx0, ny0, cflx0, cfly0, dif0, pt)
 
     IMPLICIT NONE
 
-		INTEGER, INTENT(OUT) :: nx0, ny0
+		INTEGER, INTENT(OUT) :: nx0, ny0, pt
 		REAL, INTENT(OUT) :: cflx0, cfly0, dif0
 
     INTEGER :: ef
 
-    NAMELIST /inputs/ nx0, ny0, cflx0, cfly0, dif0, tf, ngl, rt, rx, ry, &
-			study, tSch, xySch, init, dsp
+    NAMELIST /inputs/ nx0, ny0, cflx0, cfly0, dif0, tf, pt, rt, rx, ry, &
+			study, tSch, xySch, init, dsp, po
   
     ! Default namelist
     nx0 = 8; ny0 = 8; cflx0 = 0.4; cfly0 = 0.; dif0 = 0.
-		tf = 2.; ngl = 3; rt = 0.5; rx = 0.5; ry = rx
-		study = "normal"; tSch = "RK2"; xySch = "U2"; init = "cos"; dsp = 1.
+		tf = 2.; pt = 3; rt = 0.5; rx = 0.5; ry = rx
+		study = "normal"; tSch = "RK2"; xySch = "U2"; init = "cos"; dsp = 1.; po(:) = -1
   
     OPEN(1, FILE="par.txt", STATUS="old", IOSTAT=ef)
     IF (ef /= 0) THEN
@@ -179,23 +212,6 @@ CONTAINS
 				gl(i)%sl(j)%nt = NINT( tf / gl(i)%sl(j)%dt )
 				gl(i)%sl(j)%nx = NINT( xf / gl(i)%sl(j)%dx )
 				gl(i)%sl(j)%ny = NINT( yf / gl(i)%sl(j)%dy )
-			END DO
-		END DO
-
-		! For debug
-		DO i = 1, ngl
-			DO j = 1, nsl
-				print*, "i", i, "j", j, &
-				"dt", gl(i)%sl(j)%dt, &
-				"dx", gl(i)%sl(j)%dx, &
-				"dy", gl(i)%sl(j)%dy, &
-				"cflx", gl(i)%sl(j)%cflx, &
-				"cfly", gl(i)%sl(j)%cfly, &
-				"dif", gl(i)%sl(j)%dif, &
-				"nt", gl(i)%sl(j)%nt, &
-				"nx", gl(i)%sl(j)%nx, &
-				"ny", gl(i)%sl(j)%ny
-				WRITE(*,"(A)")
 			END DO
 		END DO
 

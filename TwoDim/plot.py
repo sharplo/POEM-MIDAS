@@ -89,8 +89,16 @@ def Plot_LineSlope(fileName):
 
 # normal
 Plot_Field("exSol-03-1.dat", 0)
-Plot_Field("appSol-03-1.dat", 1)
-#Compare_Field("appSol-03-1.dat", 2, "exSol-03-1.dat", 0, "app-ex-03-1")
-Plot_Line("discErr.dat")
-Plot_LineSlope("discErr.dat")
-Plot_Line("discLoc.dat")
+Plot_Field("appSol-03-1.dat", 0)
+#Compare_Field("appSol-03-1.dat", 0, "exSol-03-1.dat", 0, "app-ex-03-1")
+Plot_Line("app_ex_DE.dat")
+Plot_LineSlope("app_ex_DE.dat")
+Plot_Line("app_ex_Loc.dat")
+
+# coeffs
+Plot_Line("es_ex_DE.dat")
+Plot_LineSlope("es_ex_DE.dat")
+Plot_Line("app_es_DE.dat")
+Plot_LineSlope("app_es_DE.dat")
+Plot_Line("cNorm.dat")
+Plot_LineSlope("cNorm.dat")

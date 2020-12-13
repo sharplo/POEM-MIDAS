@@ -1,6 +1,22 @@
 MODULE Input_Output
 
+	USE Data_Structure
+
 CONTAINS
+
+	SUBROUTINE LevelInfo(igl, isl)
+
+		IMPLICIT NONE
+
+		INTEGER, INTENT(IN) :: igl, isl
+
+		WRITE(*,"(A,1X,I0.2,A,I1)") "Refinement level:", igl, "-", isl
+		WRITE(*,"(3(A,1X,I5,1X),3(A,1X,E12.6,1X))") &
+			"nt =", gl(igl)%sl(isl)%nt, "nx =", gl(igl)%sl(isl)%nx, &
+			"ny =", gl(igl)%sl(isl)%ny, "cflx =", gl(igl)%sl(isl)%cflx, &
+			"cfly =", gl(igl)%sl(isl)%cfly, "dif =", gl(igl)%sl(isl)%dif
+
+	END SUBROUTINE LevelInfo
 
 	SUBROUTINE WriteField(fileUnit, fileName, title, axisLabel, field)
 

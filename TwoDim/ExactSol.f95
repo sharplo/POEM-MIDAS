@@ -10,7 +10,7 @@ CONTAINS
 
 		INTEGER, INTENT(IN) :: igl, isl
 		REAL, INTENT(IN) :: time
-		REAL, ALLOCATABLE, INTENT(OUT) :: exSol(:,:)
+		REAL, POINTER, INTENT(OUT) :: exSol(:,:)
 
 		INTEGER :: ef, nx, ny, i, j
 		REAL :: dx, dy, x_adv, y_adv
@@ -61,9 +61,8 @@ CONTAINS
 		SELECT CASE(init)
 		CASE("cos")
 			SourceAdv = (omega - ax*kx - ay*ky) * SIN(kx*x_adv + ky*y_adv - omega*time)
-		CASE("gauss") ! not verified
-			SourceAdv = - 15.*( ax*(x_adv - 0.5) + ay*(y_adv - 0.5) ) &
-									* EXP( -30.*((x_adv - 0.5)**2 + (y_adv - 0.5)**2) )
+		CASE("gauss")
+			SourceAdv = 0.
 		CASE DEFAULT
 			WRITE(*,*) "Error: init does not have this option !"
 			STOP
