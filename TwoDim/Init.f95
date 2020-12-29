@@ -1,6 +1,7 @@
 MODULE Initialization
 
 	USE Data_Structure
+	USE Measurements, ONLY: GreatestCommonDivisor
 
 	PRIVATE
 	PUBLIC :: InitStudy
@@ -24,21 +25,31 @@ CONTAINS
     ax = cflx0; ay = cfly0 ! so that dx = dy = dt
     omega = (ax*kx + ay*ky)*dsp ! dsp \= 1: dispersion
 
+		! Determine refinement method
+		IF (rt /= 1. .AND. rx == 1. .AND. ry == 1.) THEN
+			refine = "t"
+		ELSE IF (rt == rx .AND. rt == ry) THEN
+			refine = "c" ! constant cfl
+		ELSE
+			WRITE(*,*) "Error: Not written yet !"
+			STOP
+		END IF
+
+		! Assign number of grid levels
 		SELECT CASE(study)
 		CASE("timeOV")
+			IF (refine /= "t" .OR. xySch /= "time" .OR. init /= "time") THEN
+				WRITE(*,*) "Error: This study requires 't' and 'time' !"
+				STOP
+			END IF
+
 			ngl = pt
 			nsl = 1
-			xySch = "time"
-			init = "time"
-			rx = 1.; ry = 1.
-			WRITE(*,*) "The followings are set for 'timeOV':"
-			WRITE(*,*) "xySch = init = 'time', rx = ry = 1."
-			WRITE(*,"(A)")
+
 		CASE("normal")
 			ngl = pt
 			nsl = 1
 		CASE("coeffs")
-
 			! Count number of coefficients
 			nc = 0
 			DO i = 1, SIZE(po), 3
@@ -49,11 +60,30 @@ CONTAINS
 				END IF
 			END DO
 
-			! Assign number of grid levels
 			ngl = pt + nc
 			nsl = 1
 
-			! Write subscript of coefficients
+		CASE("interp")
+			IF (refine /= "c") THEN
+				WRITE(*,*) "Error: This study amits only 'c' !"
+				STOP
+			END IF
+
+			ngl = pt
+			nsl = 3
+			nc = 2
+
+		CASE DEFAULT
+			WRITE(*,*) "Error: study does not have this option !"
+			STOP
+		END SELECT
+
+		! Allocate grid levels and scalar variables
+		CALL AllocLevels(nx0, ny0, cflx0, cfly0, dif0)
+  
+		! Write subscript of coefficients
+		SELECT CASE(study)
+		CASE("coeffs", "interp")
 			ALLOCATE(sub(nc), STAT=ef)
 			IF (ef /= 0) THEN
 				WRITE(*,*) "Error: Cannot allocate sub !"
@@ -65,11 +95,9 @@ CONTAINS
 				WRITE(sub(i), "(I0.3)") po(ii+1)*100 + po(ii+2)*10 + po(ii+3)
 			END DO
 
-		CASE DEFAULT
-			WRITE(*,*) "Error: study does not have this option !"
-			STOP
 		END SELECT
 
+		! For convenient implementation of boundary conditions
 		SELECT CASE(xySch)
 		CASE("time")
 			halo = 0
@@ -82,19 +110,6 @@ CONTAINS
 			STOP
 		END SELECT
 
-		! Determine refinement method
-		IF (rt /= 1. .AND. rx == 1. .AND. ry == 1.) THEN
-			refine = "t"
-		ELSE IF (rt == rx .AND. rt == ry) THEN
-			refine = "c" ! constant cfl
-		ELSE
-			WRITE(*,*) "Error: Not written yet !"
-			STOP
-		END IF
-
-		! Allocate grid levels and scalar variables
-		CALL AllocLevels(nx0, ny0, cflx0, cfly0, dif0)
-  
 	END SUBROUTINE InitStudy
 
   SUBROUTINE ReadNameList(nx0, ny0, cflx0, cfly0, dif0, pt)
@@ -176,9 +191,12 @@ CONTAINS
 		gl(1)%sl(1)%ny = ny0
 		gl(1)%sl(1)%dx = xf / gl(1)%sl(1)%nx
 		gl(1)%sl(1)%dy = yf / gl(1)%sl(1)%ny
-		gl(1)%sl(1)%dt = 0.5 * (gl(1)%sl(1)%cflx * gl(1)%sl(1)%dx + &
-														gl(1)%sl(1)%cfly * gl(1)%sl(1)%dy) ! bug
+!!! need to change
+		gl(1)%sl(1)%dt = 0.5 * (gl(1)%sl(1)%cflx * gl(1)%sl(1)%dx &
+														+ gl(1)%sl(1)%cfly * gl(1)%sl(1)%dy)
 		gl(1)%sl(1)%nt = NINT( tf / gl(1)%sl(1)%dt )
+		gl(1)%sl(1)%nsx = -1 ! should not access
+		gl(1)%sl(1)%nsy = -1 ! should not access
 		DO j = 2, nsl
 			gl(1)%sl(j)%dt = gl(1)%sl(j-1)%dt * rt
 			gl(1)%sl(j)%dx = gl(1)%sl(j-1)%dx * rx
@@ -189,7 +207,16 @@ CONTAINS
 			gl(1)%sl(j)%nt = NINT( tf / gl(1)%sl(j)%dt )
 			gl(1)%sl(j)%nx = NINT( xf / gl(1)%sl(j)%dx )
 			gl(1)%sl(j)%ny = NINT( yf / gl(1)%sl(j)%dy )
+			gl(1)%sl(j)%nsx = GreatestCommonDivisor(gl(1)%sl(j-1)%nx, gl(1)%sl(j)%nx)
+			gl(1)%sl(j)%nsy = GreatestCommonDivisor(gl(1)%sl(j-1)%ny, gl(1)%sl(j)%ny)
 		END DO
+	
+		! Re-define refinement ratios to have higher accuracy
+		IF (nsl > 1 .AND. refine == "c") THEN
+			rx = REAL(gl(1)%sl(1)%nx) / REAL(gl(1)%sl(2)%nx)
+			ry = rx
+			rt = rx
+		END IF
 
 		! Other levels
 		DO i = 2, ngl
@@ -202,6 +229,8 @@ CONTAINS
 			gl(i)%sl(1)%nt = NINT( tf / gl(i)%sl(1)%dt )
 			gl(i)%sl(1)%nx = NINT( xf / gl(i)%sl(1)%dx )
 			gl(i)%sl(1)%ny = NINT( yf / gl(i)%sl(1)%dy )
+			gl(i)%sl(1)%nsx = -1 ! should not access
+			gl(i)%sl(1)%nsy = -1 ! should not access
 			DO j = 2, nsl
 				gl(i)%sl(j)%dt = gl(i)%sl(j-1)%dt * rt
 				gl(i)%sl(j)%dx = gl(i)%sl(j-1)%dx * rx
@@ -212,6 +241,18 @@ CONTAINS
 				gl(i)%sl(j)%nt = NINT( tf / gl(i)%sl(j)%dt )
 				gl(i)%sl(j)%nx = NINT( xf / gl(i)%sl(j)%dx )
 				gl(i)%sl(j)%ny = NINT( yf / gl(i)%sl(j)%dy )
+				gl(i)%sl(j)%nsx = GreatestCommonDivisor(gl(i)%sl(j-1)%nx, gl(i)%sl(j)%nx)
+				gl(i)%sl(j)%nsy = GreatestCommonDivisor(gl(i)%sl(j-1)%ny, gl(i)%sl(j)%ny)
+			END DO
+		END DO
+
+!!! For debug
+		DO i = 1, ngl
+			DO j = 1, nsl
+				print*, "igl, isl", i, j
+				print*, "nt, nx, ny", gl(i)%sl(j)%nt, gl(i)%sl(j)%nx, gl(i)%sl(j)%ny
+				print*, "nsx, nsy", gl(i)%sl(j)%nsx, gl(i)%sl(j)%nsy
+				print*,
 			END DO
 		END DO
 

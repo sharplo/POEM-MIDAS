@@ -13,7 +13,7 @@ MODULE Data_Structure
 
 	! Grid levels
   TYPE t_sub_level
-    INTEGER :: nt, nx, ny
+    INTEGER :: nt, nx, ny, nsx, nsy
     REAL :: dt, dx, dy, cflx, cfly, dif
     REAL, POINTER :: exSol(:,:), appSol(:,:)
   END TYPE t_sub_level

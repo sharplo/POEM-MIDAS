@@ -55,7 +55,7 @@ CONTAINS
 		phi_3(:) = ReadSol(3, fileName, nx3)
 
 		SELECT CASE (refine)
-		CASE ("c", "x", "m", "z")
+		CASE ("c", "x")
 		CASE DEFAULT
 			WRITE(*,*) "Error: Not applied to Interpolate!"
 			STOP
