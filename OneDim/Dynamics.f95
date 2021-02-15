@@ -202,8 +202,9 @@ CONTAINS
 !		label6(1) = "x_i"; label6(2) = "T1"; label6(3) = "T2"; label6(4) = "T3"
 !		label6(5) = "T4"; label6(6) = "T5"
 !		CALL PlotFigure(1, "phi_T.dat", "x", "phi", label6, solArr)
-		WRITE(*,"(A,1X,I6,1X,A,1X,F19.16)") &
-			"After number of time steps", nt, "the time is", time
+
+		WRITE(*,"(A,1X,I7,1X,A,1X,F19.16)") &
+			"After", nt, "time steps, the time is", time
 
 	END SUBROUTINE BeamWarming
 
@@ -267,7 +268,7 @@ CONTAINS
 
     D4(n-1) = - nu/(12.*dx*dx)*(arr(1) - 16.*arr(n) + 30.*arr(n-1) &
                                 - 16.*arr(n-2) + arr(n-3)) &
-            + nu*k_wave*k_wave*cos(k_wave*dx*REAL(n-2) - w_wave*time)
+            	+ nu*k_wave*k_wave*cos(k_wave*dx*REAL(n-2) - w_wave*time)
 
     D4(n) = - nu/(12.*dx*dx)*(arr(2) - 16.*arr(1) + 30.*arr(n) &
                               - 16.*arr(n-1) + arr(n-2)) &
@@ -305,8 +306,8 @@ CONTAINS
       time = REAL(i)*dt
 		END DO
 
-		WRITE(*,"(A,1X,I6,1X,A,1X,F19.16)") &
-			"After number of time steps", nt, "the time is", time
+		WRITE(*,"(A,1X,I7,1X,A,1X,F19.16)") &
+			"After", nt, "time steps, the time is", time
 
 	END SUBROUTINE RK2_U2_D4
 
@@ -356,8 +357,8 @@ CONTAINS
 			time = REAL(i)*dt
 		END DO
 
-		WRITE(*,"(A,1X,I6,1X,A,1X,F19.16)") &
-			"After number of time steps", nt, "the time is", time
+		WRITE(*,"(A,1X,I7,1X,A,1X,F19.16)") &
+			"After", nt, "time steps, the time is", time
 
 	END SUBROUTINE EU_U1
 

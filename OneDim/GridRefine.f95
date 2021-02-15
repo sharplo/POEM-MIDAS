@@ -55,10 +55,10 @@ CONTAINS
 
 			! Store the error norms for plotting later
       SELECT CASE (refine)
-      CASE ("x")
-			  discErr(1,i) = LOG10(dx)
-      CASE DEFAULT
+      CASE ("t")
 			  discErr(1,i) = LOG10(dt)
+      CASE DEFAULT
+			  discErr(1,i) = LOG10(dx)
       END SELECT
 			discErr(2,i) = LOG10(disc(1))
 			discErr(3,i) = LOG10(disc(2))
@@ -79,10 +79,10 @@ CONTAINS
 		END DO
 	
     SELECT CASE (refine)
-    CASE ("x")
-		  axes(1) = "log(dx)"
-    CASE DEFAULT
+    CASE ("t")
 		  axes(1) = "log(dt)"
+    CASE DEFAULT
+		  axes(1) = "log(dx)"
     END SELECT
 		axes(2) = "log(error)"
 		label3(1) = "L1"; label3(2) = "L2"; label3(3) = "L8"
@@ -168,10 +168,10 @@ CONTAINS
 
 			! Store the error norms for plotting later
       SELECT CASE (refine)
-      CASE ("x")
-			  discErr(1,i) = LOG10(dx)
-      CASE DEFAULT
+      CASE ("t")
 			  discErr(1,i) = LOG10(dt)
+      CASE DEFAULT
+			  discErr(1,i) = LOG10(dx)
       END SELECT
 			discErr(2,i) = LOG10(disc(1))
 			discErr(3,i) = LOG10(disc(2))
@@ -199,10 +199,10 @@ CONTAINS
 		END DO
 	
     SELECT CASE (refine)
-    CASE ("x")
-		  axes(1) = "log(dx)"
-    CASE DEFAULT
+    CASE ("t")
 		  axes(1) = "log(dt)"
+    CASE DEFAULT
+		  axes(1) = "log(dx)"
     END SELECT
     axes(2) = "log(error)"
 		label3(1) = "L1"; label3(2) = "L2"; label3(3) = "L8"

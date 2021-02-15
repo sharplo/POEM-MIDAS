@@ -175,7 +175,7 @@ CONTAINS
 				DO j = 1,nc
 					WRITE(labelnc(j), "(4A)") cName, TRIM(sub(j)), "dt", TRIM(sub(j))
 				END DO
-			CASE ("c", "x")
+			CASE ("x", "c", "d")
 				DO j = 1,nc
 					WRITE(labelnc(j), "(4A)") cName, TRIM(sub(j)), "dx", TRIM(sub(j))
 				END DO

@@ -158,7 +158,7 @@ CONTAINS
 			SELECT CASE(refine)
 			CASE ("t")
 				ratio = 1.
-			CASE ("c", "x", "m")
+			CASE ("c", "d", "x", "m")
 				ratio = 2**(i-1)
 			CASE DEFAULT
 				WRITE(*,*) "Not written yet!"
@@ -193,7 +193,7 @@ CONTAINS
 			DO j = 2, nc+1
 				matR(2,j) = r_t**(p(1)+j-2)
 			END DO
-		CASE ("c", "x")
+		CASE ("x", "c", "d")
 			DO j = 2, nc+1
 				matR(2,j) = r_x**(p(1)+j-2)
 			END DO

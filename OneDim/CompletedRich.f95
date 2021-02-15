@@ -39,7 +39,7 @@ CONTAINS
 		nx2 = nx
 
 		SELECT CASE (refine)
-		CASE ("c", "x", "m", "z")
+		CASE ("c", "x", "m")
 			
 			! Find spatial step size
 			gcd = GreatestCommonDivisor(nx1, nx2)

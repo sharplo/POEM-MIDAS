@@ -30,10 +30,10 @@ CONTAINS
 			app_ex(:) = ErrorNorms(gl(i)%sl(1)%appSol, gl(i)%sl(1)%exSol, .FALSE.)
 
 			SELECT CASE(refine)
-			CASE ("c")
-				app_ex_DE(1,i) = LOG10(dx)
 			CASE ("t")
 				app_ex_DE(1,i) = LOG10(dt)
+			CASE ("c")
+				app_ex_DE(1,i) = LOG10(dx)
 			END SELECT
 			app_ex_DE(2,i) = LOG10(app_ex(1))
 			app_ex_DE(3,i) = LOG10(app_ex(2))
@@ -49,10 +49,10 @@ CONTAINS
 		END DO
 
 		SELECT CASE(refine)
-		CASE ("c")
-			axes(1) = "log(dx)"
 		CASE ("t")
 			axes(1) = "log(dt)"
+		CASE ("c")
+			axes(1) = "log(dx)"
 		END SELECT
 		axes(2) = "log(error)"
 		label3(1) = "L1"; label3(2) = "L2"; label3(3) = "L8"

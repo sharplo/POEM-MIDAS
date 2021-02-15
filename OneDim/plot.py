@@ -40,7 +40,7 @@ def Plot_LineSlope(fileName):
 	plt.xlabel(axisLabel[0])
 	plt.ylabel(r"$\Delta$" + axisLabel[1] + r"/$\Delta$" + axisLabel[0])
 	plt.legend(lineLabel[1:])
-	plt.ticklabel_format(axis="y", style="sci")
+	plt.ticklabel_format(axis="y", style="sci", scilimits=(0,0))
 	
 	plt.savefig("./figures/" + fileName[0:-4] + "_slope.png")
 	plt.close()
@@ -84,9 +84,9 @@ def Plot_Compare(fileName_1, fileName_2, figName):
 Plot_Line("discErr.dat")
 Plot_LineSlope("discErr.dat")
 Plot_Line("discLoc.dat")
-#Plot_Line("esErr.dat")
-#Plot_LineSlope("esErr.dat")
-#Plot_Line("esLoc.dat")
+Plot_Line("esErr.dat")
+Plot_LineSlope("esErr.dat")
+Plot_Line("esLoc.dat")
 Plot_Compare("exSol-02.dat", "appSol-02-1.dat", "phi")
 
 # For richex
@@ -103,18 +103,18 @@ Plot_Compare("exSol-02.dat", "appSol-02-1.dat", "phi")
 #Plot_Compare("c2-05.dat", "c3-05.dat", "c2c3-05")
 #Plot_Line("cAll-02.dat")
 #Plot_Line("cAll-05.dat")
-#Plot_Line("norm.dat")
-#Plot_LineSlope("norm.dat")
+Plot_Line("cNorm.dat")
+Plot_LineSlope("cNorm.dat")
 #Plot_Compare("exSol-02.dat", "coefSol-02.dat", "phi")
 
 #For complt
-#Plot_Line("norm.dat")
-#Plot_LineSlope("norm.dat")
+#Plot_Line("cNorm.dat")
+#Plot_LineSlope("cNorm.dat")
 #Plot_Compare("exSol-03.dat", "compSol-02.dat", "phi")
 
 #For interp
-#Plot_Line("norm.dat")
-#Plot_LineSlope("norm.dat")
+#Plot_Line("cNorm.dat")
+#Plot_LineSlope("cNorm.dat")
 #Plot_Line("eval.dat")
 #Plot_LineSlope("eval.dat")
 

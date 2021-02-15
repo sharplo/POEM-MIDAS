@@ -67,8 +67,8 @@ CONTAINS
 			STOP
 		END IF
 
-		WRITE(*, "(A,1X,I6,1X,A,1X,F22.16)") &
-			"After number of time steps", nt, "the time is", time
+		WRITE(*,"(A,1X,I7,1X,A,1X,F19.16)") &
+			"After", nt, "time steps, the time is", time
 
 	END SUBROUTINE ApproxSolution
 

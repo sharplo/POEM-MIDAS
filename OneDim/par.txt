@@ -1,18 +1,18 @@
 &inputs
 ! Higher precision: a_adv as dependent variable
 	x_f = 1.
-	t_f = 2.1
-	nx_i = 10
+	t_f = 2.
+	nx_i = 8
 	cfl_i = 0.5
 	a_adv = 0.5
   nu = 0.
 	w_frac = 1.0      ! without source: 1.0
 	r_x = 0.5
 	r_t = 0.5
-	pt = 5
+	pt = 8
 	init = "cos"
 	numSch = "RK"
-	study = "normal"
+	study = "coeffs"
 	! coef1D: p1, p2, and so on
 	! coef2D: px1,pt1, px2,pt2, and so on
 	! interp: p

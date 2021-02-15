@@ -39,7 +39,7 @@ CONTAINS
 		SELECT CASE(study)
 		CASE("timeOV")
 			IF (refine /= "t" .OR. xySch /= "time" .OR. init /= "time") THEN
-				WRITE(*,*) "Error: This study requires 't' and 'time' !"
+				WRITE(*,*) "Error: Choose refine == 't', xySch == init == 'time' !"
 				STOP
 			END IF
 

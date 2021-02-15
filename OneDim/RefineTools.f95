@@ -55,6 +55,9 @@ CONTAINS
 		CASE ("c")
 			rx_level = 0.5
 			rt_level = 0.5
+		CASE ("d")
+			rx_level = 0.5
+			rt_level = 0.25
 		CASE ("t")
 			rx_level = 1.
 			rt_level = r_t
@@ -64,6 +67,9 @@ CONTAINS
 		CASE ("m")
 			rx_level = 0.5
 			rt_level = r_t
+		CASE DEFAULT
+			WRITE(*,*) "Not written yet!"
+			STOP
 		END SELECT
 
 		! Coarsest level

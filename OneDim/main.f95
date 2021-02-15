@@ -39,7 +39,9 @@ PROGRAM Advection_Diffusion_1D
 
 	! Determine refinement method
 	IF (r_x == r_t) THEN
-		refine = "c" ! constant cfl
+		refine = "c" ! constant cfl number
+	ELSE IF (r_x*r_x == r_t) THEN
+		refine = "d" ! constant diffusion number
 	ELSE IF (r_x == 1. .AND. r_t /= 1.) THEN
 		refine = "t"
 	ELSE IF (r_x == 0.5 .AND. r_t == 1.) THEN
@@ -55,7 +57,7 @@ PROGRAM Advection_Diffusion_1D
 	SELECT CASE (refine)
 	CASE ("t", "x", "m")
 		cName = "C"
-	CASE ("c")
+	CASE ("c", "d")
 		cName = "D"
   CASE DEFAULT
     WRITE(*,*) "Error: refine does not have this option!"
@@ -107,7 +109,7 @@ PROGRAM Advection_Diffusion_1D
 	CASE ("coeffs")
 		
 		SELECT CASE (refine)
-		CASE ("t", "c", "x")
+		CASE ("c", "d", "t", "x")
 
       study = "coef1D"
 
