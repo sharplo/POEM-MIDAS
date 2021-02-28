@@ -90,43 +90,61 @@ CONTAINS
 
 	END SUBROUTINE POEM
 
-	SUBROUTINE POEM_Interpolate(igl, phi_es, coef, phi_1)
+	SUBROUTINE POEM_Interpolate(igl, phi_es, coef, phi_1, exSol)
 
 		IMPLICIT NONE
 
 		INTEGER, INTENT(IN) :: igl
-		REAL, ALLOCATABLE, INTENT(OUT) :: phi_es(:,:), coef(:,:,:), phi_1(:,:)
+		REAL, ALLOCATABLE, INTENT(OUT) :: phi_es(:,:), coef(:,:,:), phi_1(:,:), exSol(:,:)
 
 		INTEGER :: nsx12, nsy12, nsx23, nsy23, sx1, sy1, sx2, sy2, ef, i, j, k, &
 			ii1, ii2, jj1, jj2, kk1
 		REAL, ALLOCATABLE :: e21(:,:), eArr(:,:,:), matR(:,:), invR(:,:)
 		REAL :: rp
+		TYPE(t_sub_level), POINTER :: l1, l2, l3
+
+! =================================================================================== !
+! Point to Grid Levels
+! =================================================================================== !
+
+		SELECT CASE(study)
+		CASE ("interp")
+			l1 => gl(igl)%sl(1)
+			l2 => gl(igl)%sl(2)
+			l3 => gl(igl)%sl(3)
+		CASE ("coefin")
+			l1 => gl(igl  )%sl(1)
+			l2 => gl(igl+1)%sl(1)
+			l3 => gl(igl+2)%sl(1)
+		CASE DEFAULT
+			WRITE(*,*) "Error: Should not reach here !"
+			STOP
+		END SELECT
 
 ! =================================================================================== !
 ! Define crucial constants
 ! =================================================================================== !
 
 		! Number of shared points between the coarser and finer level
-		nsx12 = gl(igl)%sl(2)%nsx; nsy12 = gl(igl)%sl(2)%nsy
-		nsx23 = gl(igl)%sl(3)%nsx; nsy23 = gl(igl)%sl(3)%nsy
+		nsx12 = l2%nsx; nsy12 = l2%nsy
+		nsx23 = l3%nsx; nsy23 = l3%nsy
 
 		! Step size of the coarser level (numerator of refinement ratio)
-		sx1 = gl(igl)%sl(1)%nx/nsx12; sy1 = gl(igl)%sl(1)%ny/nsy12
+		sx1 = l1%nx/nsx12; sy1 = l1%ny/nsy12
 
 		! Step size of the finer level (denominator of refinement ratio)
-		sx2 = gl(igl)%sl(2)%nx/nsx12; sy2 = gl(igl)%sl(2)%ny/nsy12
-
-		print*, "nsx12, nsx23", nsx12, nsx23
-		print*, "sx1, sx2, sy1, sy2", sx1, sx2, sy1, sy2
+		sx2 = l2%nx/nsx12; sy2 = l2%ny/nsy12
 
 ! =================================================================================== !
 ! Allocate memory
 ! =================================================================================== !
 
-		ALLOCATE(phi_es(nsx23,nsy23), coef(nc,nsx23,nsy23), phi_1(nsy23,nsy23), &
-			e21(nsx12+1,nsy12+1), eArr(nc,nsx23,nsy23), matR(nc,nc), invR(nc,nc), STAT=ef)
+		ALLOCATE(phi_es(nsx23,nsy23), coef(nc,nsx23,nsy23), phi_1(nsx23,nsy23), &
+			exSol(nsx23,nsy23), e21(nsx12+1,nsy12+1), eArr(nc,nsx23,nsy23), matR(nc,nc), &
+			invR(nc,nc), STAT=ef)
 		IF (ef /= 0) THEN
-			WRITE(*,*) "Error: Cannot allocate phi_es, ceof, phi_1, e21, eArr, matR, invR !"
+			WRITE(*,*) "Error: Cannot allocate phi_es, coef, phi_1, exSol, e21, eArr, &
+				matR, invR !"
 			STOP
 		END IF
 
@@ -142,7 +160,7 @@ CONTAINS
 			DO i = 1, nsx12
 				ii1 = (i-1) * sx1 + 1
 				ii2 = (i-1) * sx2 + 1
-				e21(i,j) = gl(igl)%sl(2)%appSol(ii2,jj2) - gl(igl)%sl(1)%appSol(ii1,jj1)
+				e21(i,j) = l2%appSol(ii2,jj2) - l1%appSol(ii1,jj1)
 			END DO
 			e21(nsx12+1,j) = e21(1,j) ! convenient for interpolation
 		END DO
@@ -156,7 +174,7 @@ CONTAINS
 			DO i = 1, nsx23
 				ii1 = (i-1) * sx1 + 1
 				ii2 = (i-1) * sx2 + 1
-				eArr(2,i,j) = gl(igl)%sl(3)%appSol(ii2,jj2) - gl(igl)%sl(2)%appSol(ii1,jj1)
+				eArr(2,i,j) = l3%appSol(ii2,jj2) - l2%appSol(ii1,jj1)
 			END DO
 		END DO
 
@@ -205,7 +223,7 @@ CONTAINS
 			kk1 = (k-1) * sy2 + 1
 			DO j = 1, nsx23
 				jj1 = (j-1) * sx2 + 1
-				phi_es(j,k) = gl(igl)%sl(3)%appSol(jj1,kk1) ! note that 3rd level is used
+				phi_es(j,k) = l3%appSol(jj1,kk1) ! note that 3rd level is used
 				DO i = 1, nc
 					ii1 = (i-1) * 3
 					rp = rt**(po(ii1+1)) * rx**(po(ii1+2)) * ry**(po(ii1+3))
@@ -215,10 +233,19 @@ CONTAINS
 		END DO
 
 ! =================================================================================== !
-! Construct phi_1 for solution verification
+! Construct phi_1 and exSol for solution verification
 ! =================================================================================== !
 
 		phi_1(:,:) = phi_es(:,:) + eArr(1,:,:)
+
+		exSol(:,:) = 0
+		DO k = 1, nsy23
+			kk1 = (k-1) * sy2 + 1
+			DO j = 1, nsx23
+				jj1 = (j-1) * sx2 + 1
+				exSol(j,k) = l3%exSol(jj1,kk1) ! note that 3rd level is used
+			END DO
+		END DO
 
 ! =================================================================================== !
 ! Deallocate memory

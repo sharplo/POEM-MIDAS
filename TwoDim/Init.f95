@@ -49,6 +49,7 @@ CONTAINS
 		CASE("normal")
 			ngl = pt
 			nsl = 1
+
 		CASE("coeffs")
 			! Count number of coefficients
 			nc = 0
@@ -65,13 +66,32 @@ CONTAINS
 
 		CASE("interp")
 			IF (refine /= "c") THEN
-				WRITE(*,*) "Error: This study amits only 'c' !"
+				WRITE(*,*) "Error: 'interp' amits only 'c' !"
 				STOP
 			END IF
 
 			ngl = pt
 			nsl = 3
 			nc = 2
+
+		CASE("coefin")
+			! Count number of coefficients
+			nc = 0
+			DO i = 1, SIZE(po), 3
+				IF (po(i) >= 0 .AND. po(i+1) >= 0 .AND. po(i+2) >= 0) THEN
+					nc = nc +1
+				ELSE
+					EXIT
+				END IF
+			END DO
+
+			IF (nc /= 2) THEN
+				WRITE(*,*) "Error: 'coefin' admits only nc == 2 !"
+				STOP
+			END IF
+
+			ngl = pt + 2
+			nsl = 1
 
 		CASE DEFAULT
 			WRITE(*,*) "Error: study does not have this option !"
@@ -83,7 +103,7 @@ CONTAINS
   
 		! Write subscript of coefficients
 		SELECT CASE(study)
-		CASE("coeffs", "interp")
+		CASE("coeffs", "interp", "coefin")
 			ALLOCATE(sub(nc), STAT=ef)
 			IF (ef /= 0) THEN
 				WRITE(*,*) "Error: Cannot allocate sub !"
@@ -169,18 +189,19 @@ CONTAINS
 		END DO
 
 		! Refinement ratios for global levels
-		SELECT CASE(refine)
-		CASE ("c")
+		SELECT CASE(study)
+		CASE ("interp")
+			IF (refine /= "c") THEN
+				WRITE(*,*) "Error: 'interp' amits only 'c' !"
+				STOP
+			END IF
 			rtg = 0.5
 			rxg = 0.5
 			ryg = 0.5
-		CASE ("t")
-			rtg = rt
-			rxg = 1.
-			ryg = 1.
 		CASE DEFAULT
-			WRITE(*,*) "Not written yet !"
-			STOP
+			rtg = rt
+			rxg = rx
+			ryg = ry
 		END SELECT
 
 		! Coarsest level
@@ -229,8 +250,8 @@ CONTAINS
 			gl(i)%sl(1)%nt = NINT( tf / gl(i)%sl(1)%dt )
 			gl(i)%sl(1)%nx = NINT( xf / gl(i)%sl(1)%dx )
 			gl(i)%sl(1)%ny = NINT( yf / gl(i)%sl(1)%dy )
-			gl(i)%sl(1)%nsx = -1 ! should not access
-			gl(i)%sl(1)%nsy = -1 ! should not access
+			gl(i)%sl(1)%nsx = GreatestCommonDivisor(gl(i-1)%sl(1)%nx, gl(i)%sl(1)%nx)
+			gl(i)%sl(1)%nsy = GreatestCommonDivisor(gl(i-1)%sl(1)%ny, gl(i)%sl(1)%ny)
 			DO j = 2, nsl
 				gl(i)%sl(j)%dt = gl(i)%sl(j-1)%dt * rt
 				gl(i)%sl(j)%dx = gl(i)%sl(j-1)%dx * rx
@@ -247,14 +268,14 @@ CONTAINS
 		END DO
 
 !!! For debug
-		DO i = 1, ngl
-			DO j = 1, nsl
-				print*, "igl, isl", i, j
-				print*, "nt, nx, ny", gl(i)%sl(j)%nt, gl(i)%sl(j)%nx, gl(i)%sl(j)%ny
-				print*, "nsx, nsy", gl(i)%sl(j)%nsx, gl(i)%sl(j)%nsy
-				print*,
-			END DO
-		END DO
+!		DO i = 1, ngl
+!			DO j = 1, nsl
+!				WRITE(*,*) "igl, isl", i, j
+!				WRITE(*,*) "nt, nx, ny", gl(i)%sl(j)%nt, gl(i)%sl(j)%nx, gl(i)%sl(j)%ny
+!				WRITE(*,*) "nsx, nsy", gl(i)%sl(j)%nsx, gl(i)%sl(j)%nsy
+!				WRITE(*,*)
+!			END DO
+!		END DO
 
   END SUBROUTINE AllocLevels
 

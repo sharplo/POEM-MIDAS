@@ -70,10 +70,10 @@ CONTAINS
 		INTEGER, INTENT(IN) :: pt
 		CHARACTER(LEN=3), INTENT(IN) :: sub(:)
 
-		REAL, ALLOCATABLE :: phi_es(:,:), coef(:,:,:), exSol(:,:), appSol(:,:)
+		REAL, ALLOCATABLE :: phi_es(:,:), coef(:,:,:), appSol(:,:), exSol(:,:)
 		REAL :: dx, dt, es_ex(5), es_ex_DE(4,pt), app_es(5), app_es_DE(4,pt), &
 			cNorm(nc+1,pt)
-		INTEGER :: ef, i, j, k, jj, kk, nx, ny, nsx, nsy, sx, sy
+		INTEGER :: ef, i, j, nx, ny
 		CHARACTER(LEN=25) :: fileName, title
 		CHARACTER(LEN=10) :: axes(2), label3(3), labelnc(nc)
 		CHARACTER :: cName
@@ -89,43 +89,13 @@ CONTAINS
 
 			SELECT CASE(study)
 			CASE("coeffs")
-
 				CALL POEM(i, phi_es, coef)
 				es_ex(:) = ErrorNorms(phi_es, gl(i)%sl(1)%exSol, .FALSE.)
 				app_es(:) = ErrorNorms(gl(i)%sl(1)%appSol, phi_es, .FALSE.)
-
-			CASE("interp")
-
-				CALL POEM_Interpolate(i, phi_es, coef, appSol)
-
-				! Number of shared points and step sizes
-				nsx = gl(i)%sl(3)%nsx; nsy = gl(i)%sl(3)%nsy
-				sx = gl(i)%sl(3)%nx/nsx; sy = gl(i)%sl(3)%ny/nsy
-
-				ALLOCATE(exSol(nsx,nsy), STAT=ef)
-				IF (ef /= 0) THEN
-					WRITE(*,*) "Error: Cannot allocate exSol !"
-					STOP
-				END IF
-
-				! Select relevant points for calculation of errors
-				DO k = 1, nsy
-					kk = (k-1) * sy + 1
-					DO j = 1, nsx
-						jj = (j-1) * sx + 1
-						exSol(j,k) = gl(i)%sl(3)%exSol(jj,kk)
-					END DO
-				END DO
-
+			CASE("interp", "coefin")
+				CALL POEM_Interpolate(i, phi_es, coef, appSol, exSol)
 				es_ex(:) = ErrorNorms(phi_es, exSol, .FALSE.)
 				app_es(:) = ErrorNorms(appSol, phi_es, .FALSE.)
-
-				DEALLOCATE(exSol, appSol, STAT=ef)
-				IF (ef /= 0) THEN
-					WRITE(*,*) "Error: Cannot deallocate exSol, appSol !"
-					STOP
-				END IF
-
 			CASE DEFAULT
 				WRITE(*,*) "Not going to perform Solution Verification ..."
 				RETURN

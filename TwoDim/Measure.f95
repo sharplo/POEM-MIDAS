@@ -14,7 +14,6 @@ CONTAINS
 		INTEGER :: L8_loc(2), d1, d2, i, j
 
 		IF (SIZE(arr_i,1) /= SIZE(arr_f,1) .OR. SIZE(arr_i,2) /= SIZE(arr_f,2)) THEN
-			print*, SIZE(arr_i,1), SIZE(arr_f,1) , SIZE(arr_i,2) , SIZE(arr_f,2)
 			WRITE(*,*) "Error: Dimension of arr_i and arr_f do not match !"
 			STOP
 		END IF
