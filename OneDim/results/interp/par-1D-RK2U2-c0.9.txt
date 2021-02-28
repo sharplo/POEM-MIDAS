@@ -1,0 +1,20 @@
+&inputs
+! Higher precision: a_adv as dependent variable
+	x_f = 1.
+	t_f = 2.
+	nx_i = 81
+	cfl_i = 0.5
+	a_adv = 0.5
+  nu = 0.
+	w_frac = 1.0      ! without source: 1.0
+	r_x = 0.9
+	r_t = 0.9
+	pt = 7
+	init = "cos"
+	numSch = "RK"
+	study = "interp"
+	! coef1D: p1, p2, and so on
+	! coef2D: px1,pt1, px2,pt2, and so on
+	! interp: p
+	p_xt = 2
+/

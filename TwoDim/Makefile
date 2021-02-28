@@ -9,7 +9,7 @@ SRCF95 = ApproxSol.f95 DataStruct.f95 EstimSol.f95 ExactSol.f95 Init.f95 InOut.f
 
 # Pattern rules
 %.o: %.f95
-ifeq ($(debug), 0)
+ifeq ($(debug), 0) # i.e. make debug=0
 	$(F95) $(FLAGS) -c $< -o $@
 else
 	$(F95) $(FLAGS_DEBUG) -c $< -o $@
