@@ -3,7 +3,7 @@ MODULE Order_Verification_Study
 	USE Data_Structure
 	USE Estimated_Exact_Solution
 	USE Input_Output, ONLY: LevelInfo, PlotLine
-	USE Measurements
+	USE Measurements, ONLY: ErrorNorms
 
 CONTAINS
 
@@ -118,7 +118,7 @@ CONTAINS
 		
 			cNorm(1,i) = es_ex_DE(1,i)
 			DO j = 2, nc+1
-				cNorm(j,i) = LOG10(NORM2(coef(j-1,:,:))/SQRT(REAL(nx*ny)))
+				cNorm(j,i) = LOG10( NORM2(coef(j-1,:,:)) / SQRT(REAL(SIZE(coef(j-1,:,:)))) )
 			END DO
 
 			WRITE(*,"(A,1X,3(A,1X,E13.6,1X))") &

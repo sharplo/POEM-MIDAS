@@ -50,7 +50,7 @@ CONTAINS
 			ngl = pt
 			nsl = 1
 
-		CASE("coeffs")
+		CASE("coeffs", "coefin")
 			! Count number of coefficients
 			nc = 0
 			DO i = 1, SIZE(po), 3
@@ -60,6 +60,14 @@ CONTAINS
 					EXIT
 				END IF
 			END DO
+
+			IF (study == "coeffs" .AND. refine == "c" .AND. rt /= 0.5) THEN
+				WRITE(*,*) "Error: 'coeffs' with 'c' admits only r == 0.5 !"
+				STOP
+			ELSE IF (study == "coefin" .AND. nc /= 2) THEN
+				WRITE(*,*) "Error: 'coefin' admits only nc == 2 !"
+				STOP
+			END IF
 
 			ngl = pt + nc
 			nsl = 1
@@ -73,25 +81,6 @@ CONTAINS
 			ngl = pt
 			nsl = 3
 			nc = 2
-
-		CASE("coefin")
-			! Count number of coefficients
-			nc = 0
-			DO i = 1, SIZE(po), 3
-				IF (po(i) >= 0 .AND. po(i+1) >= 0 .AND. po(i+2) >= 0) THEN
-					nc = nc +1
-				ELSE
-					EXIT
-				END IF
-			END DO
-
-			IF (nc /= 2) THEN
-				WRITE(*,*) "Error: 'coefin' admits only nc == 2 !"
-				STOP
-			END IF
-
-			ngl = pt + 2
-			nsl = 1
 
 		CASE DEFAULT
 			WRITE(*,*) "Error: study does not have this option !"
@@ -161,6 +150,7 @@ CONTAINS
       STOP
     END IF
     WRITE(*, inputs)
+		WRITE(*,*)
 
   END SUBROUTINE ReadNameList
 
@@ -213,8 +203,8 @@ CONTAINS
 		gl(1)%sl(1)%dx = xf / gl(1)%sl(1)%nx
 		gl(1)%sl(1)%dy = yf / gl(1)%sl(1)%ny
 !!! need to change
-		gl(1)%sl(1)%dt = 0.5 * (gl(1)%sl(1)%cflx * gl(1)%sl(1)%dx &
-														+ gl(1)%sl(1)%cfly * gl(1)%sl(1)%dy)
+		gl(1)%sl(1)%dt = 0.5 * (gl(1)%sl(1)%cflx * gl(1)%sl(1)%dx / ax &
+														+ gl(1)%sl(1)%cfly * gl(1)%sl(1)%dy / ay)
 		gl(1)%sl(1)%nt = NINT( tf / gl(1)%sl(1)%dt )
 		gl(1)%sl(1)%nsx = -1 ! should not access
 		gl(1)%sl(1)%nsy = -1 ! should not access
@@ -267,15 +257,16 @@ CONTAINS
 			END DO
 		END DO
 
-!!! For debug
-!		DO i = 1, ngl
-!			DO j = 1, nsl
-!				WRITE(*,*) "igl, isl", i, j
-!				WRITE(*,*) "nt, nx, ny", gl(i)%sl(j)%nt, gl(i)%sl(j)%nx, gl(i)%sl(j)%ny
-!				WRITE(*,*) "nsx, nsy", gl(i)%sl(j)%nsx, gl(i)%sl(j)%nsy
-!				WRITE(*,*)
-!			END DO
-!		END DO
+		DO i = 1, ngl
+			DO j = 1, nsl
+				WRITE(*,"(A,1X,I0.2,A,I1)") "Refinement level:", i, "-", j
+				WRITE(*,*) "nt, nx, ny", gl(i)%sl(j)%nt, gl(i)%sl(j)%nx, gl(i)%sl(j)%ny
+				WRITE(*,*) "nsx, nsy", gl(i)%sl(j)%nsx, gl(i)%sl(j)%nsy
+				WRITE(*,*) "cflx, cfly", gl(i)%sl(j)%cflx, gl(i)%sl(j)%cfly
+				WRITE(*,*) "dif", gl(i)%sl(j)%dif
+				WRITE(*,*)
+			END DO
+		END DO
 
   END SUBROUTINE AllocLevels
 

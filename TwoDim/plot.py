@@ -13,6 +13,7 @@ def Plot_Field(fileName, halo):
 	plt.title(title)
 	plt.xlabel(axisLabel[0])
 	plt.ylabel(axisLabel[1])
+
 	plt.savefig("./figures/" + fileName[0:-4] + ".png")
 	plt.close()
 
@@ -26,6 +27,8 @@ def Compare_Field(fileName1, halo1, fileName2, halo2, figName):
 	with open(fileName2, "r") as f2:
 		title2 = f2.readline().rstrip("\n")
 		axisLabel2 = f2.readline().split()
+		if axisLabel1 != axisLabel2:
+			exit("Error: axisLabel's are not equal !")
 		[nx2, ny2] = f2.readline().split()[0:2]
 		field2 = np.loadtxt(f2)
 
@@ -34,8 +37,9 @@ def Compare_Field(fileName1, halo1, fileName2, halo2, figName):
 
 	plt.pcolormesh(field_dif)
 	plt.colorbar()
-	plt.xlabel(axisLabel2[0])
-	plt.ylabel(axisLabel2[1])
+	plt.xlabel(axisLabel1[0])
+	plt.ylabel(axisLabel1[1])
+
 	plt.savefig("./figures/" + figName + ".png")
 	plt.close()
 
@@ -79,13 +83,46 @@ def Plot_LineSlope(fileName):
 	plt.ylabel(r"$\Delta$" + axisLabel[1] + r"/$\Delta$" + axisLabel[0])
 	plt.legend(lineLabel[1:])
 	plt.ticklabel_format(axis="y", style="sci")
-	
+
 	plt.savefig("./figures/" + fileName[0:-4] + "_slope.png")
 	plt.close()
 
 	with open(fileName[0:-4] + "_slope.dat", "w") as f2:
 		f2.write(np.array2string(xySlope))
 		f2.write("\n")
+
+def Compare_Line(prefix, files, suffix, figName):
+
+	readOnce = False
+
+	for fileName in files:
+		with open(prefix + fileName + suffix, "r") as f:
+			title = f.readline().rstrip("\n")
+			axis = f.readline().split()
+			line = f.readline().split()
+			for i in range(len(line)):
+				line[i] += "-" + fileName
+			if readOnce:
+				if axisLabel != axis:
+					exit("Error: axisLabel's are not equal !")
+				lineLabel.extend(line[1:])
+			else:
+				axisLabel = axis
+				lineLabel = line
+			xy = np.loadtxt(f, usecols = np.arange(0, len(line) ))
+
+		for i in range(1,len(line)):
+			plt.plot(xy[:,0], xy[:,i], ".-")
+
+		readOnce = True
+
+	plt.xlabel(axisLabel[0])
+	plt.ylabel(axisLabel[1])
+	plt.legend(lineLabel[1:], \
+			bbox_to_anchor=(0,1,1,0), loc="lower left", mode="expand", ncol=len(files))
+	plt.ticklabel_format(axis="y", style="sci")
+	plt.savefig("./figures/" + figName + ".png")
+	plt.close()
 
 # normal
 Plot_Field("exSol-03-1.dat", 0)
@@ -95,10 +132,16 @@ Plot_Line("app_ex_DE.dat")
 Plot_LineSlope("app_ex_DE.dat")
 Plot_Line("app_ex_Loc.dat")
 
-# coeffs
+# coeffs, coefin
 Plot_Line("es_ex_DE.dat")
 Plot_LineSlope("es_ex_DE.dat")
 Plot_Line("app_es_DE.dat")
 Plot_LineSlope("app_es_DE.dat")
 Plot_Line("cNorm.dat")
 Plot_LineSlope("cNorm.dat")
+
+# analysis
+prefix = "./results/coefin/cNorm-2D-RK2U2-"
+files = ["c0.5", "c0.67", "c0.75", "c0.8"]
+Compare_Line(prefix, files, ".dat", "compare_ratios")
+
