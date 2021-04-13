@@ -37,7 +37,7 @@ CONTAINS
 
 		! Assign number of grid levels
 		SELECT CASE(study)
-		CASE("timeOV")
+		CASE("timeOV") ! order verification study on time dimension
 			IF (refine /= "t" .OR. xySch /= "time" .OR. init /= "time") THEN
 				WRITE(*,*) "Error: Choose refine == 't', xySch == init == 'time' !"
 				STOP
@@ -50,7 +50,7 @@ CONTAINS
 			ngl = pt
 			nsl = 1
 
-		CASE("coeffs", "coefin")
+		CASE("coeffs", "coefin") ! coefin is bounded refinement
 			! Count number of coefficients
 			nc = 0
 			DO i = 1, SIZE(po), 3
@@ -72,7 +72,7 @@ CONTAINS
 			ngl = pt + nc
 			nsl = 1
 
-		CASE("interp")
+		CASE("interp") ! unbounded refinement
 			IF (refine /= "c") THEN
 				WRITE(*,*) "Error: 'interp' amits only 'c' !"
 				STOP

@@ -93,7 +93,9 @@ def Plot_LineSlope(fileName):
 
 def Compare_Line(prefix, files, suffix, figName):
 
-	readOnce = False
+	colors = ['tab:blue', 'tab:orange']
+	markers = ["o", "s", "^", "D"]
+	count = 0
 
 	for fileName in files:
 		with open(prefix + fileName + suffix, "r") as f:
@@ -102,7 +104,7 @@ def Compare_Line(prefix, files, suffix, figName):
 			line = f.readline().split()
 			for i in range(len(line)):
 				line[i] += "-" + fileName
-			if readOnce:
+			if count > 0:
 				if axisLabel != axis:
 					exit("Error: axisLabel's are not equal !")
 				lineLabel.extend(line[1:])
@@ -112,9 +114,10 @@ def Compare_Line(prefix, files, suffix, figName):
 			xy = np.loadtxt(f, usecols = np.arange(0, len(line) ))
 
 		for i in range(1,len(line)):
-			plt.plot(xy[:,0], xy[:,i], ".-")
+			plt.plot(xy[:,0], xy[:,i], \
+					linewidth=0.5, color=colors[i-1], marker=markers[count], fillstyle='none')
 
-		readOnce = True
+		count += 1
 
 	plt.xlabel(axisLabel[0])
 	plt.ylabel(axisLabel[1])

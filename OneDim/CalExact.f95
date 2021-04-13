@@ -191,11 +191,11 @@ CONTAINS
 		SELECT CASE(refine)
 		CASE ("t")
 			DO j = 2, nc+1
-				matR(2,j) = r_t**(p(1)+j-2)
+				matR(2,j) = r_t**p(j-1)
 			END DO
 		CASE ("x", "c", "d")
 			DO j = 2, nc+1
-				matR(2,j) = r_x**(p(1)+j-2)
+				matR(2,j) = r_x**p(j-1)
 			END DO
     CASE ("m")
       DO j = 2, nc+1
