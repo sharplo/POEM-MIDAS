@@ -93,7 +93,7 @@ CONTAINS
 				es_ex(:) = ErrorNorms(phi_es, gl(i)%sl(1)%exSol, .FALSE.)
 				app_es(:) = ErrorNorms(gl(i)%sl(1)%appSol, phi_es, .FALSE.)
 			CASE("interp", "coefin")
-				CALL POEM_Interpolate(i, phi_es, coef, appSol, exSol)
+				CALL POEM_MIDAS(i, phi_es, coef, appSol, exSol)
 				es_ex(:) = ErrorNorms(phi_es, exSol, .FALSE.)
 				app_es(:) = ErrorNorms(appSol, phi_es, .FALSE.)
 			CASE DEFAULT

@@ -1,8 +1,8 @@
 &inputs
  nx0 = 10,
  ny0 = 10,
- cflx0 = 0.5,
- cfly0 = 0.5,
+ cflx0 = 0.25,
+ cfly0 = 0.25,
  dif0 = 0.,
  tf = 2.,
  pt = 6,

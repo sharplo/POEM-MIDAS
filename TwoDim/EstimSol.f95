@@ -90,7 +90,7 @@ CONTAINS
 
 	END SUBROUTINE POEM
 
-	SUBROUTINE POEM_Interpolate(igl, phi_es, coef, phi_1, exSol)
+	SUBROUTINE POEM_MIDAS(igl, phi_es, coef, phi_1, exSol)
 
 		IMPLICIT NONE
 
@@ -257,7 +257,7 @@ CONTAINS
 			STOP
 		END IF
 
-	END SUBROUTINE POEM_Interpolate
+	END SUBROUTINE POEM_MIDAS
 
 	FUNCTION Interpolate(sx1, sy1, sx2, sy2, e21)
 
