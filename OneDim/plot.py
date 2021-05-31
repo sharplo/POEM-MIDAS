@@ -44,10 +44,9 @@ def Plot_LineSlope(fileName):
 	
 	plt.savefig("./figures/" + fileName[0:-4] + "_slope.png")
 	plt.close()
-
-	with open(fileName[0:-4] + "_slope.dat", "w") as f2:
-		f2.write(np.array2string(xySlope))
-		f2.write("\n")
+	
+	np.savetxt(fileName[0:-4] + "_slope.dat", xySlope, fmt="%21.14E", \
+			comments="", header=" ".join(lineLabel))
 
 def Plot_Compare(fileName_1, fileName_2, figName):
 	with open(fileName_1, "r") as f1:
@@ -65,11 +64,12 @@ def Plot_Compare(fileName_1, fileName_2, figName):
 	lineLabel = []
 	for i in range(1,len(lineLabel_1)):
 		plt.plot(xy_1[:,0], xy_1[:,i], ".-")
-		plt.plot(xy_2[:,0], xy_2[:,i], ".-")
 		lineLabel.append(lineLabel_1[i])
+	for i in range(1,len(lineLabel_2)):
+		plt.plot(xy_2[:,0], xy_2[:,i], ".-")
 		lineLabel.append(lineLabel_2[i])
 
-	plt.title(title_1 + title_2)
+	plt.title(title_1 + " ; " + title_2)
 	plt.xlabel(axisLabel_1[0])
 	plt.ylabel(axisLabel_1[1])
 	plt.legend(lineLabel[0:])
@@ -84,9 +84,9 @@ def Plot_Compare(fileName_1, fileName_2, figName):
 Plot_Line("discErr.dat")
 Plot_LineSlope("discErr.dat")
 Plot_Line("discLoc.dat")
-#Plot_Line("esErr.dat")
-#Plot_LineSlope("esErr.dat")
-#Plot_Line("esLoc.dat")
+Plot_Line("esErr.dat")
+Plot_LineSlope("esErr.dat")
+Plot_Line("esLoc.dat")
 Plot_Compare("exSol-02.dat", "appSol-02-1.dat", "phi")
 
 # For richex
@@ -115,6 +115,7 @@ Plot_Compare("exSol-02.dat", "appSol-02-1.dat", "phi")
 #For interp
 Plot_Line("cNorm.dat")
 Plot_LineSlope("cNorm.dat")
-Plot_Line("eval.dat")
-Plot_LineSlope("eval.dat")
+Plot_Line("cons.dat")
+Plot_LineSlope("cons.dat")
+Plot_Compare("./results/const_cfl/cNorm-1D-RK2U2-c-cfl.dat", "cons.dat", "eval")
 

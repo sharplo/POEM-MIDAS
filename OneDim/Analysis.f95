@@ -195,35 +195,28 @@ CONTAINS
 
 		INTEGER, INTENT(IN) :: p_exp
 
-		REAL, ALLOCATABLE :: cNorm(:,:), eval_mthd(:,:), discErr(:,:), discLoc(:,:)
+		REAL, ALLOCATABLE :: cNorm(:,:), consArr(:,:), discErr(:,:), discLoc(:,:)
 		REAL :: coefnorm(2,3), disc(4)
-		INTEGER :: errorFlag, i, l
+		INTEGER :: errorFlag, i
 
-		cfl = cfl_i
-		nx = nx_i
-		dx = x_f/nx
-		dt = cfl*dx/a_adv
-
-		ALLOCATE(cNorm(3,pt), eval_mthd(7,pt), discErr(4,pt), discLoc(2,pt), &
+		ALLOCATE(cNorm(3,pt), consArr(5,pt), discErr(4,pt), discLoc(2,pt), &
 			STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
-			WRITE(*,*) "Error: Could not allocate cNorm, eval_mthd, disc!"
+			WRITE(*,*) "Error: Could not allocate cNorm, consArr, disc!"
 			STOP
 		END IF
 
 		DO i = 1, pt
 			
+			nx = grid(i)%nx(1)
+			cfl = grid(i)%cfl(1)
+			dx = grid(i)%dx(1)
+			dt = grid(i)%dt(1)
+      d_dif = nu*dt/(dx*dx)
+
 			WRITE(*,"(A,1X,I2)") "Refinement level", i
-
-			DO l = 1, sublevel
-
-				nx = grid(i)%nx(l)
-				cfl = grid(i)%cfl(l)
-				dx = grid(i)%dx(l)
-				dt = grid(i)%dt(l)
-
-				WRITE(*,"(A,1X,I1,1X,A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
-					"sublevel", l, "nx =", nx, "dt =", dt, "cfl =", cfl
+			WRITE(*,"(A,1X,I6,1X,A,1X,E12.6,1X,A,1X,E12.6,1X,A,1X,E12.6)") &
+				"nx =", nx, "dt =", dt, "cfl =", cfl, "d_dif =", d_dif
 
 			! Estimate phi by completed Richardson extrapolation
 			CALL InterpolateCoef(i, p_exp, coefnorm, disc)
@@ -233,14 +226,12 @@ CONTAINS
 			cNorm(2,i) = coefnorm(1,3) ! in log10
 			cNorm(3,i) = coefnorm(2,3)
 
-			! For evaluating the method
-			eval_mthd(1,i) = cNorm(1,i)
-			eval_mthd(2,i) = coefnorm(1,1) ! C_p shared
-			eval_mthd(3,i) = coefnorm(2,1) ! C_p+1 shared
-			eval_mthd(4,i) = coefnorm(1,2) ! C_p non-shared
-			eval_mthd(5,i) = coefnorm(2,2) ! C_p+1 non-shared
-			eval_mthd(6,i) = coefnorm(1,3) ! C_p all
-			eval_mthd(7,i) = coefnorm(2,3) ! C_p+1 all
+			! For evaluating consistency
+			consArr(1,i) = cNorm(1,i)
+			consArr(2,i) = coefnorm(1,1) ! C_p shared
+			consArr(3,i) = coefnorm(2,1) ! C_p+1 shared
+			consArr(4,i) = coefnorm(1,2) ! C_p interpolated
+			consArr(5,i) = coefnorm(2,2) ! C_p+1 interpolated
 
 			! Store the error norms for plotting later
 			discErr(1,i) = cNorm(1,i)
@@ -248,9 +239,7 @@ CONTAINS
 			discErr(3,i) = LOG10(disc(2))
 			discErr(4,i) = LOG10(disc(3))
 			discLoc(1,i) = discErr(1,i)
-			discLoc(2,i) = (disc(4)-1.)*dx ! should be dx2*s1
-
-			END DO
+			discLoc(2,i) = (disc(4)-1.)*dx ! wrong but complicated to fix
 
 			WRITE(*,"(A)")
 
@@ -262,10 +251,9 @@ CONTAINS
 		WRITE(label2(2), "(A,I1,A,I1)") cName, p_exp+1, "dx", p_exp+1
 		CALL PlotFigure(1, "cNorm.dat", title, axes, label2, cNorm)
 		
-		label6(1) = "Cp_sh"; label6(2) = "Cp1_sh"
-		label6(3) = "Cp_non-sh"; label6(4) = "Cp1_non-sh"
-		label6(5) = "Cp_all"; label6(6) = "Cp1_all"
-		CALL PlotFigure(2, "eval.dat", title, axes, label6, eval_mthd)
+		label5(1) = "Cp_sh"; label5(2) = "Cp1_sh"
+		label5(3) = "Cp_in"; label5(4) = "Cp1_in"
+		CALL PlotFigure(2, "cons.dat", title, axes, label5, consArr)
 
 		axes(2) = "log(error)"
 		label3(1) = "L1"; label3(2) = "L2"; label3(3) = "L8"

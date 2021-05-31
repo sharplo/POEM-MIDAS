@@ -87,9 +87,8 @@ def Plot_LineSlope(fileName):
 	plt.savefig("./figures/" + fileName[0:-4] + "_slope.png")
 	plt.close()
 
-	with open(fileName[0:-4] + "_slope.dat", "w") as f2:
-		f2.write(np.array2string(xySlope))
-		f2.write("\n")
+	np.savetxt(fileName[0:-4] + "_slope.dat", xySlope, fmt="%21.14E", \
+			comments="", header=" ".join(lineLabel))
 
 def Compare_Line(prefix, files, suffix, figName):
 

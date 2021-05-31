@@ -4,6 +4,7 @@ MODULE Interpolate_Difference
 	USE Refinement_Tools
 	USE Measurements
 	USE Matrix_Inverse
+	USE Calculate_Exact
 
 CONTAINS
 
@@ -14,10 +15,10 @@ CONTAINS
 		INTEGER, INTENT(IN) :: level, p
 		REAL, INTENT(OUT) :: norm(2,3), disc(4)
 
-		INTEGER :: errorFlag, i, j, k, nx1, nx2, nx3, n1, n2, s1, s2
-		REAL, ALLOCATABLE :: phi_1(:), phi_2(:), phi_3(:), diff(:), &
-			eArr(:,:), coef(:,:), exSol(:), phi_es(:)
-		REAL :: alpha, rp, rp1, matR(2,2), invR(2,2), dx1, dx2, x_rest, x_adv
+		INTEGER :: errorFlag, i, j, k, l, m, nx1, nx2, nx3, n1, n2, nIU, s1, s2
+		REAL, ALLOCATABLE :: phi_1(:), phi_2(:), phi_3(:), e21(:), e32(:), &
+			eArr(:,:), coef(:,:), exSol_21(:), exSol_32(:), exSol(:), phi_es(:)
+		REAL :: dx1, dx2, rp, rp1, matR(2,2), invR(2,2)
 
 		! =========================================================================== !
 		! Read approximate solution from file
@@ -68,6 +69,7 @@ CONTAINS
 		! Number of shared points
 		n1 = GreatestCommonDivisor(nx1, nx2)
 		n2 = GreatestCommonDivisor(nx2, nx3)
+		nIU = GreatestCommonDivisor(n1, n2) ! gcd(nx1,nx2,nx3)
 
 		! Step sizes
 		s1 = nx1/n1; s2 = nx2/n1
@@ -76,48 +78,30 @@ CONTAINS
 		! Interpolation
 		! =========================================================================== !
 
-		ALLOCATE(diff(n1), eArr(2,n2), coef(2,n2), STAT=errorFlag)
+		ALLOCATE(e21(n1+1), e32(n2+1), eArr(2,(s1+s2-1)*nIU), coef(2,(s1+s2-1)*nIU), &
+			STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
-			WRITE(*,*) "Error: Could not allocate diff, eArr, coef!"
+			WRITE(*,*) "Error: Could not allocate e21, e32, eArr, coef!"
 			STOP
 		END IF
 
-		!!! e21
-		!! Calculate difference between solutions
+		! Calculate differences between solutions
 		DO i = 1, n1
-			diff(i) = phi_2((i-1)*s2+1) - phi_1((i-1)*s1+1)
+			e21(i) = phi_2((i-1)*s2+1) - phi_1((i-1)*s1+1)
 		END DO
+		e21(n1+1) = e21(1)
 
-		!! Interpolate the difference
-		DO i = 1, n2-s2, s2
-
-			! At shared points copy the difference
-			k = (i-1)*s1/s2+1
-			eArr(1,i) = diff(k)
-
-			! At non-shared points do interpolation
-			DO j = 1, s1
-				alpha = REAL(j)/s2
-				eArr(1,i+j) = alpha*diff(k+j-1) + (1. - alpha)*diff(k+j)
-			END DO
-
-		END DO
-			
-		! Last group
-		i = n2-s2+1
-		k = (i-1)*s1/s2+1
-		eArr(1,i) = diff(k)
-
-		DO j = 1, s1-1
-			alpha = REAL(j)/s2
-			eArr(1,i+j) = alpha*diff(k+j-1) + (1. - alpha)*diff(k+j)
-		END DO
-		alpha = REAL(s1)/s2
-		eArr(1,i+s1) = alpha*diff(k+s1-1) + (1. - alpha)*diff(1)
-
-		!!! e32
 		DO i = 1, n2
-			eArr(2,i) = phi_3((i-1)*s2+1) - phi_2((i-1)*s1+1)
+			e32(i) = phi_3((i-1)*s2+1) - phi_2((i-1)*s1+1)
+		END DO
+		e32(n2+1) = e32(1)
+
+		! Fill in eArr
+		DO i = 1, nIU
+			j = (i-1) * (s1+s2-1) + 1
+			k = (i-1) * s1 + 1
+			l = (i-1) * s2 + 1
+			CALL IrreducibleUnit(eArr(:,j:j+s1+s2-2), e21(k:k+s1), e32(l:l+s2), s1, s2)
 		END DO
 
 		! =========================================================================== !
@@ -141,71 +125,92 @@ CONTAINS
 
 		! Sum up coef squared
 		norm(:,:) = 0
-		DO i = 1, n2, s2
+		DO i = 1, SIZE(coef,2), s1+s2-1
 			norm(1,1) = norm(1,1) + coef(1,i)*coef(1,i) ! C_p shared
 			norm(2,1) = norm(2,1) + coef(2,i)*coef(2,i) ! C_p+1 shared
-			DO j = i+1, i+s2-1
-				norm(1,2) = norm(1,2) + coef(1,j)*coef(1,j) ! C_p non-shared
-				norm(2,2) = norm(2,2) + coef(2,j)*coef(2,j) ! C_p+1 non-shared
+			DO j = i+1, i+s1+s2-2
+				norm(1,2) = norm(1,2) + coef(1,j)*coef(1,j) ! C_p interpolated
+				norm(2,2) = norm(2,2) + coef(2,j)*coef(2,j) ! C_p+1 interpolated
 			END DO
 		END DO
 		norm(:,3) = norm(:,1) + norm(:,2) ! all points
 
-		! Equation of L2-norm in log10
-		norm(:,1) = 0.5*LOG10(norm(:,1) / (n2/s2) )
-		norm(:,2) = 0.5*LOG10(norm(:,2) / (n2 - n2/s2) )
-		norm(:,3) = 0.5*LOG10(norm(:,3) / n2 )
+		! Calculate log10 of L2-norm
+		norm(:,1) = 0.5*LOG10( norm(:,1) / nIU )
+		norm(:,2) = 0.5*LOG10( norm(:,2) / (SIZE(coef,2) - nIU) )
+		norm(:,3) = 0.5*LOG10( norm(:,3) / SIZE(coef,2) )
 
 		! =========================================================================== !
 		! Calculate discretization error of estimated exact solution
 		! =========================================================================== !
 
-		ALLOCATE(exSol(n2), phi_es(n2), STAT=errorFlag)
+		ALLOCATE(exSol_21(n1), exSol_32(n2), exSol((s1+s2-1)*nIU), phi_es((s1+s2-1)*nIU), &
+			STAT=errorFlag)
 		IF (errorFlag /= 0) THEN
 			WRITE(*,*) "Error: Could not allocate exSol, phi_es!"
 			STOP
 		END IF
 
-		! Calculate exact solution
-		SELECT CASE (init)
-		CASE ("cos")
+		! Calculate exact solution at shared points
+		dx = dx1*s1
+		CALL ExactSolution(t_f, exSol_21) ! shared by level 1,2
+		dx = dx2*s1
+		CALL ExactSolution(t_f, exSol_32) ! shared by level 2,3
+		dx = dx1 ! back to original
 
-			DO i = 1, n2
-				x_rest = dx2*s1*REAL(i-1)
-				exSol(i) = 2. + cos(k_wave*x_rest - w_wave*t_f)
+		! Fill in exSol
+		DO i = 1, nIU
+			j = (i-1) * (s1+s2-1) + 1
+			k = (i-1) * s1 + 1
+			l = (i-1) * s2 + 1
+			DO m = 0, s1-1
+				exSol(j+m*2) = exSol_21(k+m)
+				exSol(j+m*2+1) = exSol_32(l+m+1)
 			END DO
-
-! FOR all possible interpolated points
-!			! Sum of shared and non-shared points
-!			nAll = n1 + n2 - INT(n1/n2)
-!			DO i = 1, nAll-s1-s2+1, s1+s2-1
-!				DO j = 1, s1 ! assumed s2 = s1 + 1
-!					x_rest = dx1*REAL(i-1)/(s1+s2-1)*s1*s1 + dx1*REAL(j-1)*s1
-!					exSol(i+2*j-2) = 2. + cos(k*x_rest - w*t_f)
-!					x_rest = x_rest + dx2*REAL(s2-j)
-!					exSol(i+2*j-1) = 2. + cos(k*x_rest - w*t_f)
-!				END DO
-!			END DO
-
-		CASE("gauss")
-			DO i = 1, n2
-				x_rest = dx2*s1*REAL(i-1)
-				x_adv = MODULO(x_rest - a_adv*t_f, x_f)
-				exSol(i) = 1./4. + 1./4.*exp(-30.*(x_adv - 1./2.)**2)
-			END DO
-		CASE DEFAULT
-			WRITE(*,*) "Error: init can only be 'cos' or 'gauss'!"
-			STOP
-		END SELECT
+		END DO
 
 		! Calculate estimated exact solution
-		DO i = 1, n2
-			phi_es(i) = phi_3((i-1)*s2+1) - coef(1,i)*rp*rp - coef(2,i)*rp1*rp1
+		DO i = 1, nIU
+			j = (i-1) * (s1+s2-1) + 1
+			k = (i-1) * s1 * s2 + 1
+			l = (i-1) * s2 * s2 + 1
+			DO m = 0, s1-1
+				phi_es(j+m*2) = phi_2(k+m*s2) &
+					- coef(1,j+m*2)*rp - coef(2,j+m*2)*rp1
+				phi_es(j+m*2+1) = phi_3(l+(m+1)*s2) &
+					- coef(1,j+m*2+1)*rp*rp - coef(2,j+m*2+1)*rp1*rp1
+			END DO
 		END DO
-	
+
 		! Calculate the difference between estimated and real exact solutions
-		disc(:) = ErrorNorms(n2, phi_es, exSol, .FALSE.)
+		disc(:) = ErrorNorms(SIZE(phi_es), phi_es, exSol, .FALSE.)
 
 	END SUBROUTINE InterpolateCoef
+
+	SUBROUTINE IrreducibleUnit(eArr, e21, e32, s1, s2)
+
+		IMPLICIT NONE
+
+		REAL, INTENT(INOUT) :: eArr(2,s1+s2-1)
+		REAL, INTENT(IN) :: e21(s1+1), e32(s2+1)
+		INTEGER, INTENT(IN) :: s1, s2
+
+		REAL :: alpha, beta
+		INTEGER :: i
+
+		DO i = 1, s1
+
+			alpha = REAL(i)/s2 ! for e21
+			beta = REAL(i-1)/s1 ! for e32
+
+			eArr(1,i*2-1) = e21(i)
+			eArr(2,i*2-1) = (1. - beta)*e32(i) + beta*e32(i+1)
+
+			eArr(1,i*2) = alpha*e21(i) + (1. - alpha)*e21(i+1)
+			eArr(2,i*2) = e32(i+1)
+			
+		END DO
+
+	END SUBROUTINE IrreducibleUnit
 
 END MODULE Interpolate_Difference

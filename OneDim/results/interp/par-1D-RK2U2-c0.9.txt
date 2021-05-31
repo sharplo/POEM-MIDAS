@@ -9,7 +9,7 @@
 	w_frac = 1.0      ! without source: 1.0
 	r_x = 0.9
 	r_t = 0.9
-	pt = 7
+	pt = 5
 	init = "cos"
 	numSch = "RK"
 	study = "interp"

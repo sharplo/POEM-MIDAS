@@ -31,7 +31,7 @@ GridRefine.o: InOut.o CalExact.o Measure.o RefineTools.o
 ApproxSol.o: InOut.o CalExact.o Dynamics.o RefineTools.o
 EstimSol.o: InOut.o CalExact.o RefineTools.o CompletedRich.o
 CompletedRich.o: InOut.o RefineTools.o Measure.o
-Interpolate.o: InOut.o RefineTools.o Measure.o Inverse.o
+Interpolate.o: InOut.o RefineTools.o Measure.o Inverse.o CalExact.o
 Analysis.o: InOut.o RefineTools.o Measure.o Interpolate.o
 CalExact.o: InOut.o RefineTools.o Inverse.o
 RefineTools.o: InOut.o
