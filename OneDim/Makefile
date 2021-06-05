@@ -23,7 +23,7 @@ run: $(EXE) plot.py
 	python3 plot.py
 
 clean:
-	rm $(OBJF95) *.mod $(EXE) *.dat
+	rm $(OBJF95) *.mod $(EXE) *.dat figures/*
 
 # Dependencies
 main.o: InOut.o RefineTools.o ApproxSol.o EstimSol.o GridRefine.o Analysis.o

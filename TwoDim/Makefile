@@ -27,7 +27,7 @@ run: $(EXE) plot.py
 	   python3 plot.py
 
 clean:
-	rm $(OBJF95) *.mod $(EXE) *.dat
+	rm $(OBJF95) *.mod $(EXE) *.dat figures/*
 
 # Dependencies
 ApproxSol.o: DataStruct.o ExactSol.o
