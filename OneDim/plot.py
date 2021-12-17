@@ -81,13 +81,13 @@ def Plot_Compare(fileName_1, fileName_2, figName):
 #Plot_Line("phi_T.dat")
 
 # For any study except interp
-Plot_Line("discErr.dat")
-Plot_LineSlope("discErr.dat")
-Plot_Line("discLoc.dat")
-Plot_Line("esErr.dat")
-Plot_LineSlope("esErr.dat")
-Plot_Line("esLoc.dat")
-Plot_Compare("exSol-02.dat", "appSol-02-1.dat", "phi")
+#Plot_Line("discErr.dat")
+#Plot_LineSlope("discErr.dat")
+#Plot_Line("discLoc.dat")
+#Plot_Line("esErr.dat")
+#Plot_LineSlope("esErr.dat")
+#Plot_Line("esLoc.dat")
+#Plot_Compare("exSol-02.dat", "appSol-02-1.dat", "phi")
 
 # For richex
 #Plot_Line("p_es-10.dat")
